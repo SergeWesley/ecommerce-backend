@@ -82,5 +82,7 @@ buildNumber.properties
 # JDT-specific (Eclipse Java Development Tools)
 .classpath
 
+/Db
+
 # End of https://www.toptal.com/developers/gitignore/api/java,eclipse,maven
 
