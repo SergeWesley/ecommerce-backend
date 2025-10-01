@@ -1,29 +1,41 @@
-stages:
-  - test
+image: maven:3.9-eclipse-temurin-21
+
+stages: [test, build]
 
 variables:
-  MAVEN_CLI_OPTS: "-B -q"        
-  MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"  
+  MAVEN_CLI_OPTS: "-B -U"
+  MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
 
 cache:
   key: ${CI_COMMIT_REF_SLUG}
   paths:
     - .m2/repository
 
-before_script:
-  - 'export PATH=$PATH:$CI_PROJECT_DIR/.mvn/wrapper' 
-  - chmod +x mvnw || true
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_PIPELINE_SOURCE == "push"
 
 maven-test:
   stage: test
   script:
-    - ./mvnw $MAVEN_CLI_OPTS clean test
+    - mvn ${MAVEN_CLI_OPTS} clean test
+    - echo "----- Found surefire reports -----"
+    - find . -type f -path "*/target/surefire-reports/*.xml" -print || true
   artifacts:
     when: always
     reports:
       junit:
-        - promotion_services/target/surefire-reports/TEST-*.xml
-        - referencement_services/target/surefire-reports/TEST-*.xml
+        - "**/target/surefire-reports/TEST-*.xml"
+        - "**/target/surefire-reports/*.xml"
+
+maven-build:
+  stage: build
+  needs: ["maven-test"]
+  script:
+    - mvn ${MAVEN_CLI_OPTS} -DskipTests package
+  artifacts:
+    when: always
     paths:
-      - promotion_services/target/surefire-reports/
-      - referencement_services/target/surefire-reports/
+      - promotion_services/target/*.jar
+      - referencement_services/target/*.jar
