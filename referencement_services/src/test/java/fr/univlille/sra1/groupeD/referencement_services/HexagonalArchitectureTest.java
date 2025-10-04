@@ -10,7 +10,7 @@ import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
 
-@AnalyzeClasses(packages = "rebelsrescue", importOptions = ImportOption.DoNotIncludeTests.class)
+@AnalyzeClasses(packages = "fr.univlille.sra1.groupeD.referencement_services", importOptions = ImportOption.DoNotIncludeTests.class)
 public class HexagonalArchitectureTest {
 
     @ArchTest
