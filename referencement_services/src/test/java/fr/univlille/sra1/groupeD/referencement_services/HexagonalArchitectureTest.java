@@ -1,0 +1,28 @@
+package fr.univlille.sra1.groupeD.referencement_services;
+
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.library.Architectures.onionArchitecture;
+
+import org.springframework.stereotype.Component;
+
+import com.tngtech.archunit.core.importer.ImportOption;
+import com.tngtech.archunit.junit.AnalyzeClasses;
+import com.tngtech.archunit.junit.ArchTest;
+import com.tngtech.archunit.lang.ArchRule;
+
+@AnalyzeClasses(packages = "rebelsrescue", importOptions = ImportOption.DoNotIncludeTests.class)
+public class HexagonalArchitectureTest {
+
+    @ArchTest
+    ArchRule hexagonal = onionArchitecture()
+            .domainModels("fr.univlille.sra1.groupeD.referencement_services.domain.model")
+            .domainServices("fr.univlille.sra1.groupeD.referencement_services.domain.service")
+            .applicationServices("fr.univlille.sra1.groupeD.referencement_services.application")
+            .adapter("controller", "fr.univlille.sra1.groupeD.referencement_services.controller");
+
+
+    @ArchTest
+    ArchRule domainShouldNotDependOnSpring = classes().that().resideInAPackage("fr.univlille.sra1.groupeD.referencement_services.domain..")
+            .should().notBeMetaAnnotatedWith(Component.class);
+
+}
