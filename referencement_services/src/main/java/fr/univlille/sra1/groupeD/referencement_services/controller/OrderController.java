@@ -18,10 +18,10 @@ import fr.univlille.sra1.groupeD.referencement_services.domain.service.OrderServ
 @RequestMapping("api/{user}/order")
 public class OrderController {
 	
-	private OrderService orderService;
+	private OrderService os;
 	
 	public OrderController(OrderService os) {
-		this.orderService = os;
+		this.os = os;
 	}
 	
 	@PostMapping("/place")
