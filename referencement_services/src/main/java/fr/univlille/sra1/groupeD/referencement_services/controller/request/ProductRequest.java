@@ -1,4 +1,4 @@
-package fr.univlille.sra1.groupeD.referencement_services.controller;
+package fr.univlille.sra1.groupeD.referencement_services.controller.request;
 
 import java.util.Date;
 import java.util.List;
@@ -12,7 +12,7 @@ public class ProductRequest {
 	public String name;
 	public float price;
 	public Date expires;
-	public List<Category> categories;
-	public Type type;
+//	public List<Category> categories;
+//	public Type type;
 
 }

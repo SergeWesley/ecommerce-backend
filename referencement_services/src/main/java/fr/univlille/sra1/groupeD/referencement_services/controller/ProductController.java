@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import fr.univlille.sra1.groupeD.referencement_services.controller.request.ProductRequest;
 import fr.univlille.sra1.groupeD.referencement_services.domain.model.Category;
 import fr.univlille.sra1.groupeD.referencement_services.domain.model.Product;
 import fr.univlille.sra1.groupeD.referencement_services.domain.service.ProductService;
@@ -42,7 +43,8 @@ public class ProductController {
 			@RequestParam int id,
 			int page
 			) {
-		return ResponseEntity.ok(this.ps.searchProduct(categories, name, id, page));
+//		return ResponseEntity.ok(this.ps.searchProduct(categories, name, id, page));
+		return null;
 	}
 	
 	/**
@@ -53,7 +55,8 @@ public class ProductController {
 	 */
 	@PutMapping("/modify/{productID}")
 	public ResponseEntity<Boolean> modifyProduct(@PathVariable int id, @RequestBody ProductRequest productRequest) {
-		return ResponseEntity.ok(this.ps.modifyProduct(id, productRequest));
+		// return ResponseEntity.ok(this.ps.modifyProduct(productRequest));
+		return null;
 	}
 	
 	/**
@@ -63,7 +66,8 @@ public class ProductController {
 	 */
 	@PostMapping("/add") 
 	public ResponseEntity<Boolean> addProduct(@RequestBody ProductRequest productRequest) {
-		return ResponseEntity.ok(this.ps.addProduct(productRequest));
+		// return ResponseEntity.ok(this.ps.addProduct(productRequest)));
+		return null;
 	}
 
 }
