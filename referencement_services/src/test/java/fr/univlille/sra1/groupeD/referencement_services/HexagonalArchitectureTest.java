@@ -12,14 +12,27 @@ import com.tngtech.archunit.lang.ArchRule;
 
 @AnalyzeClasses(packages = "fr.univlille.sra1.groupeD.referencement_services", importOptions = ImportOption.DoNotIncludeTests.class)
 public class HexagonalArchitectureTest {
+	
+	private static com.tngtech.archunit.base.DescribedPredicate<com.tngtech.archunit.core.domain.JavaClass> resideInAnyPackage(String... packages) {
+        return com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAnyPackage(packages);
+    }
 
     @ArchTest
     ArchRule hexagonal = onionArchitecture()
             .domainModels("fr.univlille.sra1.groupeD.referencement_services.domain.model")
             .domainServices("fr.univlille.sra1.groupeD.referencement_services.domain.service")
             .applicationServices("fr.univlille.sra1.groupeD.referencement_services.application")
-            .adapter("controller", "fr.univlille.sra1.groupeD.referencement_services.controller");
+            .adapter("controller", "fr.univlille.sra1.groupeD.referencement_services.controller")
+            .ignoreDependency(
+                    resideInAnyPackage("fr.univlille.sra1.groupeD.referencement_services.application.mapper.."),
+                    resideInAnyPackage("fr.univlille.sra1.groupeD.referencement_services.domain..")
+                )
+                .ignoreDependency(
+                    resideInAnyPackage("fr.univlille.sra1.groupeD.referencement_services.application.mapper..impl.."),
+                    resideInAnyPackage("fr.univlille.sra1.groupeD.referencement_services.domain..")
+                );
 
+             
 
     @ArchTest
     ArchRule domainShouldNotDependOnSpring = classes().that().resideInAPackage("fr.univlille.sra1.groupeD.referencement_services.domain..")

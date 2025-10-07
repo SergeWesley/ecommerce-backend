@@ -1,0 +1,16 @@
+package fr.univlille.sra1.groupeD.referencement_services.application.mapper;
+
+import org.mapstruct.Mapper;
+
+import fr.univlille.sra1.groupeD.referencement_services.controller.request.ProductRequest;
+import fr.univlille.sra1.groupeD.referencement_services.controller.response.ProductResponse;
+import fr.univlille.sra1.groupeD.referencement_services.domain.model.Product;
+
+@Mapper(componentModel = "spring", uses = {CategoryMapper.class, TypeMapper.class})
+public interface ProductMapper {
+	
+	public Product toDomain(ProductRequest productRequest);
+	
+	public ProductResponse toResponse(Product product);
+
+}
