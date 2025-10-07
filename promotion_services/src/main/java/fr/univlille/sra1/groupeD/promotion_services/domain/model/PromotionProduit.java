@@ -1,0 +1,25 @@
+package fr.univlille.sra1.groupeD.promotion_services.domain.model;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(schema = "promotions")
+public class PromotionProduit {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private Long produitId;  // Référence par ID uniquement
+
+    private LocalDate dateDebut;
+    private LocalDate dateFin;
+    private BigDecimal reductionPourcentage;
+    private BigDecimal reductionValeur;
+}

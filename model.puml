@@ -1,0 +1,155 @@
+@startuml
+
+package "produits_stock" {
+
+  entity Categorie {
+    +id: BIGINT <<PK>>
+    nom: VARCHAR
+  }
+
+  entity Marque {
+    +id: BIGINT <<PK>>
+    nom: VARCHAR
+  }
+
+  entity Produit {
+    +id: BIGINT <<PK>>
+    reference: VARCHAR
+    nom: VARCHAR
+    prix: DECIMAL
+    categorie_id: BIGINT <<FK>>
+    marque_id: BIGINT <<FK>>
+    perissable: BOOLEAN
+  }
+
+  entity StockProduit {
+    +id: BIGINT <<PK>>
+    produit_id: BIGINT <<FK>>
+    quantite: INT
+    dernier_mise_a_jour: TIMESTAMP
+  }
+
+  entity StockPerissable {
+    +id: BIGINT <<PK>>
+    produit_id: BIGINT <<FK>>
+    date_peremption: DATE
+    lot: VARCHAR
+    quantite: INT
+  }
+
+  Produit }o--|| Categorie
+  Produit }o--|| Marque
+  Produit ||--o{ StockProduit
+  Produit ||--o{ StockPerissable
+}
+
+
+package "promotions_panier" {
+
+  entity Utilisateur {
+    +id: BIGINT <<PK>>
+    nom: VARCHAR
+    email: VARCHAR
+    role: VARCHAR
+  }
+
+  entity Panier {
+    +id: BIGINT <<PK>>
+    utilisateur_id: BIGINT <<FK>>
+    montant_avant_reduction: DECIMAL
+    montant_apres_reduction: DECIMAL
+  }
+
+  entity PanierItem {
+    +id: BIGINT <<PK>>
+    panier_id: BIGINT <<FK>>
+    produit_id: BIGINT
+    quantite: INT
+    prix_unitaire: DECIMAL
+    reduction_appliquee: DECIMAL
+  }
+
+  entity PromotionProduit {
+    +id: BIGINT <<PK>>
+    produit_id: BIGINT <<FK>>
+    date_debut: DATE
+    date_fin: DATE
+    reduction_pourcentage: DECIMAL
+    reduction_valeur: DECIMAL
+  }
+
+  entity PromotionGroupe {
+    +id: BIGINT <<PK>>
+    type_critere: VARCHAR
+    valeur_critere: VARCHAR
+    date_debut: DATE
+    date_fin: DATE
+    reduction_pourcentage: DECIMAL
+    reduction_valeur: DECIMAL
+  }
+
+  entity PromotionGroupeProduit {
+    +id: BIGINT <<PK>>
+    promotion_groupe_id: BIGINT <<FK>>
+    produit_id: BIGINT <<FK>>
+  }
+
+  entity OperationMarketingSimple {
+    +id: BIGINT <<PK>>
+    code_promo: VARCHAR
+    date_debut: DATE
+    date_fin: DATE
+    reduction_pourcentage: DECIMAL
+    reduction_valeur: DECIMAL
+    limite_utilisation: INT
+    utilisation_par_client_unique: BOOLEAN
+  }
+
+  entity OperationMarketingClient {
+    +id: BIGINT <<PK>>
+    operation_id: BIGINT <<FK>>
+    client_id: BIGINT <<FK>>
+    date_utilisation: DATE
+  }
+
+  entity OperationMarketingAvancee {
+    +id: BIGINT <<PK>>
+    type_offre: VARCHAR
+    param_x: INT
+    param_y: DECIMAL
+    ordre_application: INT
+    date_debut: DATE
+    date_fin: DATE
+  }
+
+  entity OperationMarketingProduit {
+    +id: BIGINT <<PK>>
+    operation_id: BIGINT <<FK>>
+    produit_id: BIGINT <<FK>>
+    quantite_min: INT
+  }
+
+  entity PanierOperationAvancee {
+    +id: BIGINT <<PK>>
+    panier_id: BIGINT <<FK>>
+    operation_id: BIGINT <<FK>>
+    produit_id: BIGINT <<FK>>
+    reduction_appliquee: DECIMAL
+  }
+
+  Utilisateur ||--o{ Panier
+  Panier ||--o{ PanierItem
+}
+
+' 🔗 Lien entre services (produits utilisés dans panier et promotions)
+promotions_panier.PanierItem }o--|| produits_stock.Produit
+promotions_panier.PromotionProduit }o--|| produits_stock.Produit
+promotions_panier.PromotionGroupeProduit }o--|| produits_stock.Produit
+promotions_panier.PromotionGroupeProduit }o--|| promotions_panier.PromotionGroupe
+promotions_panier.OperationMarketingProduit }o--|| produits_stock.Produit
+promotions_panier.OperationMarketingProduit }o--|| promotions_panier.OperationMarketingAvancee
+promotions_panier.PanierOperationAvancee }o--|| promotions_panier.Panier
+promotions_panier.PanierOperationAvancee }o--|| promotions_panier.OperationMarketingAvancee
+promotions_panier.PanierOperationAvancee }o--|| produits_stock.Produit
+
+@enduml
