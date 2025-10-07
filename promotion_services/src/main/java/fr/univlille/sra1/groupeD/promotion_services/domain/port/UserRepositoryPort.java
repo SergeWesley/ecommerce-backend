@@ -1,4 +1,4 @@
-package fr.univlille.sra1.groupeD.promotion_services.domain.ports;
+package fr.univlille.sra1.groupeD.promotion_services.domain.port;
 
 import java.util.List;
 import java.util.Optional;
