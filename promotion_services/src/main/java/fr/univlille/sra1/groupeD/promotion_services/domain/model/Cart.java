@@ -1,6 +1,7 @@
 package fr.univlille.sra1.groupeD.promotion_services.domain.model;
 
-import fr.univlille.sra1.groupeD.promotion_services.domain.model.marketing.MarketingOperation;
+import fr.univlille.sra1.groupeD.promotion_services.domain.model.marketing.OnProductMarketingOperation;
+import fr.univlille.sra1.groupeD.promotion_services.domain.model.marketing.SaleOnTheCartMarketingOperation;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -13,6 +14,6 @@ import java.util.Map;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Cart {
-    private Map<Product, MarketingOperation> products;
-    private MarketingOperation promotionOnCart;
+    private Map<Product, OnProductMarketingOperation> products;
+    private SaleOnTheCartMarketingOperation promotionOnCart;
 }
