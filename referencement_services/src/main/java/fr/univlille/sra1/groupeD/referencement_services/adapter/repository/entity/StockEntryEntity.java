@@ -2,16 +2,11 @@ package fr.univlille.sra1.groupeD.referencement_services.adapter.repository.enti
 
 import jakarta.persistence.*;
 import lombok.*;
-
 import java.time.LocalDate;
 
 @Entity
 @Table(name = "stock_entries")
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
+@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class StockEntryEntity {
 
     @Id
@@ -26,5 +21,5 @@ public class StockEntryEntity {
     private int qty;
 
     private LocalDate expirationDate;
-    private String lot;
+    private String lot;               
 }

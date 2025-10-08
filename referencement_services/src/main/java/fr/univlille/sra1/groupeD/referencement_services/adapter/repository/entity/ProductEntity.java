@@ -1,19 +1,13 @@
 package fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity;
 
-import fr.univlille.sra1.groupeD.referencement_services.domain.model.Type;
 import jakarta.persistence.*;
 import lombok.*;
-
 import java.util.HashSet;
 import java.util.Set;
 
 @Entity
 @Table(name = "products")
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
+@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class ProductEntity {
 
     @Id
@@ -31,7 +25,7 @@ public class ProductEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable=false, length = 20)
-    private Type type;
+    private ProductType type;
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
