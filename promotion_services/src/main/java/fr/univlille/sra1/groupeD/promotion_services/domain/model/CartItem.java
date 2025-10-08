@@ -2,6 +2,8 @@ package fr.univlille.sra1.groupeD.promotion_services.domain.model;
 
 import java.math.BigDecimal;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -21,6 +23,7 @@ public class CartItem {
 
     @ManyToOne
     @JoinColumn(name = "panier_id")
+    @JsonBackReference
     private Cart cart;
 
     @Column(name = "produit_id")
@@ -42,6 +45,50 @@ public class CartItem {
         this.productId = productId;
         this.quantite = quantite;
         this.unitPrice = unitPrice;
+        this.appliedDiscount = appliedDiscount;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public Cart getCart() {
+        return cart;
+    }
+
+    public void setCart(Cart cart) {
+        this.cart = cart;
+    }
+
+    public Long getProductId() {
+        return productId;
+    }
+
+    public void setProductId(Long productId) {
+        this.productId = productId;
+    }
+
+    public Integer getQuantite() {
+        return quantite;
+    }
+
+    public void setQuantite(Integer quantite) {
+        this.quantite = quantite;
+    }
+
+    public BigDecimal getUnitPrice() {
+        return unitPrice;
+    }
+
+    public void setUnitPrice(BigDecimal unitPrice) {
+        this.unitPrice = unitPrice;
+    }
+
+    public BigDecimal getAppliedDiscount() {
+        return appliedDiscount;
+    }
+
+    public void setAppliedDiscount(BigDecimal appliedDiscount) {
         this.appliedDiscount = appliedDiscount;
     }
 }

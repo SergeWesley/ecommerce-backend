@@ -3,6 +3,8 @@ package fr.univlille.sra1.groupeD.promotion_services.domain.model;
 import java.math.BigDecimal;
 import java.util.Set;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -32,6 +34,7 @@ public class Cart {
     private BigDecimal amountAfterDiscount;
 
     @OneToMany(mappedBy = "cart")
+    @JsonManagedReference
     private Set<CartItem> items;
 
     // @OneToMany(mappedBy = "cart")
@@ -39,11 +42,12 @@ public class Cart {
 
     public Cart() {}
 
-    public Cart(Long id, User user, BigDecimal amountBeforeDiscount, BigDecimal amountAfterDiscount) {
+    public Cart(Long id, User user, BigDecimal amountBeforeDiscount, BigDecimal amountAfterDiscount, Set<CartItem> items) {
         this.id = id;
         this.user = user;
         this.amountBeforeDiscount = amountBeforeDiscount;
         this.amountAfterDiscount = amountAfterDiscount;
+        this.items = items;
     }
 
     public Long getId() { return id; }
@@ -54,8 +58,8 @@ public class Cart {
     public void setAmountBeforeDiscount(BigDecimal amountBeforeDiscount) { this.amountBeforeDiscount = amountBeforeDiscount; }
     public BigDecimal getAmountAfterDiscount() { return amountAfterDiscount; }
     public void setAmountAfterDiscount(BigDecimal amountAfterDiscount) { this.amountAfterDiscount = amountAfterDiscount; }
-    // public Set<CartItem> getItems() { return items; }
-    // public void setItems(Set<CartItem> items) { this.items = items; }
+    public Set<CartItem> getItems() { return items; }
+    public void setItems(Set<CartItem> items) { this.items = items; }
     // public Set<CartAdvancedOperation> getAdvancedOperations() { return advancedOperations; }
     // public void setAdvancedOperations(Set<CartAdvancedOperation> advancedOperations) { this.advancedOperations = advancedOperations; }
 }
