@@ -1,4 +1,4 @@
-package fr.univlille.sra1.groupeD.promotion_services.domain.model;
+package fr.univlille.sra1.groupeD.promotion_services.infra.persistence;
 
 import java.time.LocalDateTime;
 

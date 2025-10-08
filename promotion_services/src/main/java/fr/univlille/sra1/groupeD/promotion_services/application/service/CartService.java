@@ -5,8 +5,8 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
-import fr.univlille.sra1.groupeD.promotion_services.domain.model.Cart;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.CartRepositoryPort;
+import fr.univlille.sra1.groupeD.promotion_services.infra.persistence.Cart;
 
 @Service
 public class CartService {

@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import fr.univlille.sra1.groupeD.promotion_services.application.service.CartService;
-import fr.univlille.sra1.groupeD.promotion_services.domain.model.Cart;
+import fr.univlille.sra1.groupeD.promotion_services.infra.persistence.Cart;
 
 @RestController
 @RequestMapping("/api/carts") 
