@@ -1,4 +1,4 @@
-package fr.univlille.sra1.groupeD.referencement_services.controller;
+package fr.univlille.sra1.groupeD.referencement_services.adapter.controller;
 
 import java.util.List;
 
@@ -13,10 +13,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import fr.univlille.sra1.groupeD.referencement_services.controller.request.CategoryRequest;
-import fr.univlille.sra1.groupeD.referencement_services.controller.request.ProductRequest;
-import fr.univlille.sra1.groupeD.referencement_services.controller.response.ProductResponse;
-import fr.univlille.sra1.groupeD.referencement_services.domain.service.ProductService;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.response.*;
+import fr.univlille.sra1.groupeD.referencement_services.application.service.ProductService;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.*;
 
 @RestController
 @RequestMapping("api/{user}/product")

@@ -21,8 +21,9 @@ public class HexagonalArchitectureTest {
     ArchRule hexagonal = onionArchitecture()
             .domainModels("fr.univlille.sra1.groupeD.referencement_services.domain.model")
             .domainServices("fr.univlille.sra1.groupeD.referencement_services.domain.service")
-            .applicationServices("fr.univlille.sra1.groupeD.referencement_services.application")
-            .adapter("controller", "fr.univlille.sra1.groupeD.referencement_services.controller")
+            .applicationServices("fr.univlille.sra1.groupeD.referencement_services.application..")
+            .adapter("controller", "fr.univlille.sra1.groupeD.referencement_services.adapter.controller")
+            .adapter("repository", "fr.univlille.sra1.groupeD.referencement_services.adapter.repository")
             .ignoreDependency(
                     resideInAnyPackage("fr.univlille.sra1.groupeD.referencement_services.application.mapper.."),
                     resideInAnyPackage("fr.univlille.sra1.groupeD.referencement_services.domain..")

@@ -1,4 +1,4 @@
-package fr.univlille.sra1.groupeD.referencement_services.controller.request;
+package fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request;
 
 import java.util.Date;
 import java.util.List;

@@ -2,7 +2,7 @@ package fr.univlille.sra1.groupeD.referencement_services.application.mapper;
 
 import org.mapstruct.Mapper;
 
-import fr.univlille.sra1.groupeD.referencement_services.controller.request.CategoryRequest;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.CategoryRequest;
 import fr.univlille.sra1.groupeD.referencement_services.domain.model.Category;
 
 @Mapper(componentModel = "spring")

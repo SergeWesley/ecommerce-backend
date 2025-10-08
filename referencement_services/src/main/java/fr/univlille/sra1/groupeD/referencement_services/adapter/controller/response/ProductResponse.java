@@ -1,4 +1,4 @@
-package fr.univlille.sra1.groupeD.referencement_services.controller.response;
+package fr.univlille.sra1.groupeD.referencement_services.adapter.controller.response;
 
 public class ProductResponse {
 	

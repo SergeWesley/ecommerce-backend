@@ -1,4 +1,4 @@
-package fr.univlille.sra1.groupeD.referencement_services.controller;
+package fr.univlille.sra1.groupeD.referencement_services.adapter.controller;
 
 import java.util.List;
 
@@ -10,9 +10,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import fr.univlille.sra1.groupeD.referencement_services.application.service.OrderService;
 import fr.univlille.sra1.groupeD.referencement_services.domain.model.Customer;
 import fr.univlille.sra1.groupeD.referencement_services.domain.model.OrderLine;
-import fr.univlille.sra1.groupeD.referencement_services.domain.service.OrderService;
 
 @RestController
 @RequestMapping("api/{user}/order")
