@@ -19,7 +19,7 @@ public class HexagonalArchitectureTest {
     @ArchTest
     ArchRule hexagonal = onionArchitecture()
             .domainModels("fr.univlille.sra1.groupeD.promotion_services.domain.model")
-            .domainServices("fr.univlille.sra1.groupeD.promotion_services.domain.service")
+            .domainServices("fr.univlille.sra1.groupeD.promotion_services.application.service")
             .applicationServices("fr.univlille.sra1.groupeD.promotion_services.application")
             .adapter("controller", "fr.univlille.sra1.groupeD.promotion_services.controller");
 

@@ -1,4 +1,4 @@
-package fr.univlille.sra1.groupeD.promotion_services.domain.service;
+package fr.univlille.sra1.groupeD.promotion_services.application.service;
 
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.marketing.MarketingOperation;
 

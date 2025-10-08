@@ -6,8 +6,8 @@ import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 @SpringBootApplication
-@EntityScan("fr.univlille.sra1.groupeD.promotion_services.domain.model")
-@EnableJpaRepositories(basePackages = "fr.univlille.sra1.groupeD.promotion_services.infra.adapters.repository")
+@EntityScan("fr.univlille.sra1.groupeD.promotion_services.infra.persistence")
+@EnableJpaRepositories(basePackages = "fr.univlille.sra1.groupeD.promotion_services")
 public class PromotionServicesApplication {
 
 	public static void main(String[] args) {
