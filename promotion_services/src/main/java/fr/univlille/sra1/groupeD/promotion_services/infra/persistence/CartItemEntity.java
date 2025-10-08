@@ -1,9 +1,8 @@
 package fr.univlille.sra1.groupeD.promotion_services.infra.persistence;
 
 import java.math.BigDecimal;
-import java.util.Set;
 
-import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.fasterxml.jackson.annotation.JsonBackReference;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -12,41 +11,40 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+
 @Getter
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
-@Table(name = "panier", schema = "promotions")
-public class Cart {
+@Table(name = "panier_item", schema = "promotions")
+public class CartItemEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne
-    @JoinColumn(name = "utilisateur_id")
-    private User user;
+    @JoinColumn(name = "panier_id")
+    @JsonBackReference
+    private CartEntity cartEntity;
 
-    @Column(name = "montant_avant_reduction")
-    private BigDecimal amountBeforeDiscount;
+    @Column(name = "produit_id")
+    private Long productId;
 
-    @Column(name = "montant_apres_reduction")
-    private BigDecimal amountAfterDiscount;
+    private Integer quantite;
 
-    @OneToMany(mappedBy = "cart")
-    @JsonManagedReference
-    private Set<CartItem> items;
+    @Column(name = "prix_unitaire")
+    private BigDecimal unitPrice;
 
-    // @OneToMany(mappedBy = "cart")
-    // private Set<CartAdvancedOperation> advancedOperations;
+    @Column(name = "reduction_appliquee")
+    private BigDecimal appliedDiscount;
 
 
 }

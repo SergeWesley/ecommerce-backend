@@ -7,7 +7,7 @@ import fr.univlille.sra1.groupeD.promotion_services.domain.model.marketing.Marke
 import org.springframework.stereotype.Service;
 
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.CartRepositoryPort;
-import fr.univlille.sra1.groupeD.promotion_services.infra.persistence.Cart;
+import fr.univlille.sra1.groupeD.promotion_services.infra.persistence.CartEntity;
 
 @Service
 public class CartService {
@@ -18,16 +18,16 @@ public class CartService {
         this.cartRepository = cartRepositoryPort;
     }
 
-    public List<Cart> getAllCarts() {
+    public List<CartEntity> getAllCarts() {
         return cartRepository.findAll();
     }
 
-    public Optional<Cart> getCartById(Long id) {
+    public Optional<CartEntity> getCartById(Long id) {
         return cartRepository.findById(id);
     }
 
-    public Cart createCart(Cart cart) {
-        return cartRepository.save(cart);
+    public CartEntity createCart(CartEntity cartEntity) {
+        return cartRepository.save(cartEntity);
     }
 
     public void addProduct(Integer idProduct, Integer idCart) {
