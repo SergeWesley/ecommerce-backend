@@ -1,4 +1,4 @@
--- Ensure we're using the referencement schema
+-- Put everything in the 'referencement' schema
 SET search_path TO referencement;
 
 -- ==========================
