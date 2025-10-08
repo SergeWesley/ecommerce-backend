@@ -12,7 +12,16 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
+
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
 @Entity
 @Table(name = "panier_item", schema = "promotions")
 public class CartItem {
@@ -37,58 +46,5 @@ public class CartItem {
     @Column(name = "reduction_appliquee")
     private BigDecimal appliedDiscount;
 
-    public CartItem() {}
 
-    public CartItem(Long id, Cart cart, Long productId, Integer quantite, BigDecimal unitPrice, BigDecimal appliedDiscount) {
-        this.id = id;
-        this.cart = cart;
-        this.productId = productId;
-        this.quantite = quantite;
-        this.unitPrice = unitPrice;
-        this.appliedDiscount = appliedDiscount;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public Cart getCart() {
-        return cart;
-    }
-
-    public void setCart(Cart cart) {
-        this.cart = cart;
-    }
-
-    public Long getProductId() {
-        return productId;
-    }
-
-    public void setProductId(Long productId) {
-        this.productId = productId;
-    }
-
-    public Integer getQuantite() {
-        return quantite;
-    }
-
-    public void setQuantite(Integer quantite) {
-        this.quantite = quantite;
-    }
-
-    public BigDecimal getUnitPrice() {
-        return unitPrice;
-    }
-
-    public void setUnitPrice(BigDecimal unitPrice) {
-        this.unitPrice = unitPrice;
-    }
-
-    public BigDecimal getAppliedDiscount() {
-        return appliedDiscount;
-    }
-
-    public void setAppliedDiscount(BigDecimal appliedDiscount) {
-        this.appliedDiscount = appliedDiscount;
-    }
 }

@@ -14,7 +14,15 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
 @Entity
 @Table(name = "panier", schema = "promotions")
 public class Cart {
@@ -40,26 +48,5 @@ public class Cart {
     // @OneToMany(mappedBy = "cart")
     // private Set<CartAdvancedOperation> advancedOperations;
 
-    public Cart() {}
 
-    public Cart(Long id, User user, BigDecimal amountBeforeDiscount, BigDecimal amountAfterDiscount, Set<CartItem> items) {
-        this.id = id;
-        this.user = user;
-        this.amountBeforeDiscount = amountBeforeDiscount;
-        this.amountAfterDiscount = amountAfterDiscount;
-        this.items = items;
-    }
-
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-    public User getUser() { return user; }
-    public void setUser(User user) { this.user = user; }
-    public BigDecimal getAmountBeforeDiscount() { return amountBeforeDiscount; }
-    public void setAmountBeforeDiscount(BigDecimal amountBeforeDiscount) { this.amountBeforeDiscount = amountBeforeDiscount; }
-    public BigDecimal getAmountAfterDiscount() { return amountAfterDiscount; }
-    public void setAmountAfterDiscount(BigDecimal amountAfterDiscount) { this.amountAfterDiscount = amountAfterDiscount; }
-    public Set<CartItem> getItems() { return items; }
-    public void setItems(Set<CartItem> items) { this.items = items; }
-    // public Set<CartAdvancedOperation> getAdvancedOperations() { return advancedOperations; }
-    // public void setAdvancedOperations(Set<CartAdvancedOperation> advancedOperations) { this.advancedOperations = advancedOperations; }
 }
