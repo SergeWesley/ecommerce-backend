@@ -18,7 +18,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
-@Table(schema = "promotions")
+@Table(name = "prommotions_produit", schema = "promotions")
 public class ProductPromotionEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

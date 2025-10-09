@@ -1,33 +1,34 @@
 package fr.univlille.sra1.groupeD.promotion_services.infra.controller;
 
-import fr.univlille.sra1.groupeD.promotion_services.application.service.ProductService;
+import fr.univlille.sra1.groupeD.promotion_services.application.service.ProductPromotionService;
+import fr.univlille.sra1.groupeD.promotion_services.domain.model.ProductPromotion;
+import fr.univlille.sra1.groupeD.promotion_services.infra.dto.mapper.ProductPromotionDtoMapper;
+import fr.univlille.sra1.groupeD.promotion_services.infra.dto.request.ProductPromotionRequestDto;
+
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Date;
-import java.util.List;
-
-// @RestController
+@RestController
 @RequestMapping("/promotion")
 public class PromotionController {
 
     @Autowired
-    private ProductService productService;
+    private ProductPromotionService productPromotionService;
 
-    @PostMapping("/addPromotion")
-    public void addPromotion(@RequestParam Integer reference,
-                             @RequestParam Date begin,
-                             @RequestParam Date end,
-                             @RequestParam float reductionValue) {
-        this.productService.addPromotion(reference, begin, end, reductionValue);
+    @Autowired
+    private ProductPromotionDtoMapper mapper;
+
+    @GetMapping
+    public List<ProductPromotion> getAllProductPromotions() {
+        return productPromotionService.getAllProductPromotions();
     }
 
-    @PostMapping("/addPromotionForSet")
-    public void addPromotionForSet(@RequestBody List<Integer> references,
-                                   @RequestParam Date begin,
-                                   @RequestParam Date end,
-                                   @RequestParam float reductionValue) {
-
-        references.forEach(ref -> productService.addPromotion(ref, begin, end, reductionValue));
+    @PostMapping()
+    public ProductPromotion addPromotion(@RequestBody ProductPromotionRequestDto productPromotionRequest) 
+    {
+        ProductPromotion productPromotion = mapper.toDomain(productPromotionRequest);
+        return this.productPromotionService.createPromotion(productPromotion);
     }
 }
