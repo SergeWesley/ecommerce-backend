@@ -5,7 +5,7 @@ import fr.univlille.sra1.groupeD.promotion_services.application.service.Marketin
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-@RestController
+// @RestController
 @RequestMapping("/operationMarketing")
 public class OperationMarketingController {
 
