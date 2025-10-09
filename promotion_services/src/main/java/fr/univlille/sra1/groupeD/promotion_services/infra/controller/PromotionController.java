@@ -1,4 +1,4 @@
-package fr.univlille.sra1.groupeD.promotion_services.controller;
+package fr.univlille.sra1.groupeD.promotion_services.infra.controller;
 
 import fr.univlille.sra1.groupeD.promotion_services.application.service.ProductService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Date;
 import java.util.List;
 
-@RestController
+// @RestController
 @RequestMapping("/promotion")
 public class PromotionController {
 

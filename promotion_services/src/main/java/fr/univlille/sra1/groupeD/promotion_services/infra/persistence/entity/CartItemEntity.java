@@ -1,4 +1,4 @@
-package fr.univlille.sra1.groupeD.promotion_services.infra.persistence;
+package fr.univlille.sra1.groupeD.promotion_services.infra.persistence.entity;
 
 import java.math.BigDecimal;
 

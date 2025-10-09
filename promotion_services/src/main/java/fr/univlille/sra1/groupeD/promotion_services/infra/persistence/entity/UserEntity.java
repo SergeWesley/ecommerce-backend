@@ -1,4 +1,4 @@
-package fr.univlille.sra1.groupeD.promotion_services.infra.persistence;
+package fr.univlille.sra1.groupeD.promotion_services.infra.persistence.entity;
 
 import java.time.LocalDateTime;
 
@@ -21,7 +21,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @Entity
 @Table(schema= "auth", name = "users")
-public class User {
+public class UserEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -42,8 +42,6 @@ public class User {
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
-
-
 
     // Enum pour les rôles possibles
     public enum Role {
