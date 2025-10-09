@@ -16,41 +16,41 @@ import fr.univlille.sra1.groupeD.promotion_services.infra.persistence.mapper.Car
 public class CartRepositoryAdapter implements CartRepository {
 
     private final CartJpaRepository cartJpaRepository;
-    private final CartMapper cartMapper;
+    private final CartMapper mapper;
 
-    public CartRepositoryAdapter(CartJpaRepository cartJpaRepository, CartMapper cartMapper) {
+    public CartRepositoryAdapter(CartJpaRepository cartJpaRepository, CartMapper mapper) {
         this.cartJpaRepository = cartJpaRepository;
-        this.cartMapper = cartMapper;
+        this.mapper = mapper;
     }
 
     @Override
     public Optional<Cart> findById(Long id) {
         return cartJpaRepository.findById(id)
-            .map(cartMapper::toDomain);
+            .map(mapper::toDomain);
     }
 
     @Override
     public Optional<Cart> findByUserId(Long userId) {
         return cartJpaRepository.findByUserId(userId)
-            .map(cartMapper::toDomain);
+            .map(mapper::toDomain);
     }
 
     @Override
     public List<Cart> findAll() {
         return cartJpaRepository.findAll().stream()
-            .map(cartMapper::toDomain)
+            .map(mapper::toDomain)
             .collect(Collectors.toList());
     }
 
     @Override
     public Cart save(Cart cart) {
-        CartEntity entity = cartMapper.toEntity(cart);
+        CartEntity entity = mapper.toEntity(cart);
         CartEntity savedEntity = cartJpaRepository.save(entity);
-        return cartMapper.toDomain(savedEntity);
+        return mapper.toDomain(savedEntity);
     }
 
     @Override
     public void deleteById(Long id) {
-        cartJpaRepository.deleteById(id);;
+        cartJpaRepository.deleteById(id);
     }
 }

@@ -16,10 +16,11 @@ import fr.univlille.sra1.groupeD.promotion_services.infra.persistence.entity.Use
 public class UserRepositoryAdapter implements UserRepository {
 
     private final UserJpaRepository jpaRepository;
-    private final UserMapper mapper = new UserMapper();
+    private final UserMapper mapper;
 
-    public UserRepositoryAdapter(UserJpaRepository jpaRepository) {
+    public UserRepositoryAdapter(UserJpaRepository jpaRepository, UserMapper mapper) {
         this.jpaRepository = jpaRepository;
+        this.mapper = mapper;
     }
 
     @Override
