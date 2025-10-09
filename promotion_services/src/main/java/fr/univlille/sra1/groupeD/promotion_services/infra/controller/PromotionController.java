@@ -1,8 +1,8 @@
 package fr.univlille.sra1.groupeD.promotion_services.infra.controller;
 
+import fr.univlille.sra1.groupeD.promotion_services.application.mapper.ProductPromotionDtoMapper;
 import fr.univlille.sra1.groupeD.promotion_services.application.service.ProductPromotionService;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.ProductPromotion;
-import fr.univlille.sra1.groupeD.promotion_services.infra.dto.mapper.ProductPromotionDtoMapper;
 import fr.univlille.sra1.groupeD.promotion_services.infra.dto.request.ProductPromotionRequestDto;
 
 import java.util.List;

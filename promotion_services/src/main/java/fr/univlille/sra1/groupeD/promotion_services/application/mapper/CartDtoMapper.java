@@ -1,7 +1,6 @@
-package fr.univlille.sra1.groupeD.promotion_services.infra.dto.mapper;
+package fr.univlille.sra1.groupeD.promotion_services.application.mapper;
 
 import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
 
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.Cart;
 import fr.univlille.sra1.groupeD.promotion_services.infra.dto.request.CartRequestDto;

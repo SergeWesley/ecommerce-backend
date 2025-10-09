@@ -1,4 +1,4 @@
-package fr.univlille.sra1.groupeD.promotion_services.infra.dto.mapper;
+package fr.univlille.sra1.groupeD.promotion_services.application.mapper;
 
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
