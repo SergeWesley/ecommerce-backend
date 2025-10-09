@@ -17,10 +17,11 @@ public class HexagonalArchitectureTest {
 
     @ArchTest
     ArchRule hexagonal = onionArchitecture()
-            .domainModels("fr.univlille.sra1.groupeD.promotion_services.domain.model")
-            .domainServices("fr.univlille.sra1.groupeD.promotion_services.application.service")
-            .applicationServices("fr.univlille.sra1.groupeD.promotion_services.application")
-            .adapter("controller", "fr.univlille.sra1.groupeD.promotion_services.controller");
+            .domainModels("fr.univlille.sra1.groupeD.promotion_services.domain.model..")
+            .domainServices("fr.univlille.sra1.groupeD.promotion_services.domain.port..")
+            .applicationServices("fr.univlille.sra1.groupeD.promotion_services.application..")
+            .adapter("controller", "fr.univlille.sra1.groupeD.promotion_services.infra.controller..")
+            .adapter("persistence", "fr.univlille.sra1.groupeD.promotion_services.infra.persistence..");
 
     @ArchTest
     ArchRule domainShouldNotDependOnSpring = classes()
