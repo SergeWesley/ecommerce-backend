@@ -19,7 +19,7 @@ public class ProductServiceClient implements ProductServicePort {
 
     @Override
     public boolean existsByReference(Long productReference) {
-        return false;
+        return true;
         // Boolean exists = webClient.get()
         //     .uri("/products/exists/{reference}", productReference)
         //     .retrieve()
