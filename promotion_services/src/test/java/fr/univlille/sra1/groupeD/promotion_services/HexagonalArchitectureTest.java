@@ -22,7 +22,8 @@ public class HexagonalArchitectureTest {
             .applicationServices("fr.univlille.sra1.groupeD.promotion_services.application..")
             .adapter("controller", "fr.univlille.sra1.groupeD.promotion_services.infra.controller..")
             .adapter("persistence", "fr.univlille.sra1.groupeD.promotion_services.infra.persistence..")
-            .adapter("client", "fr.univlille.sra1.groupeD.promotion_services.infra.client.."); ;
+            .adapter("client", "fr.univlille.sra1.groupeD.promotion_services.infra.client..")
+            .adapter("messaging", "fr.univlille.sra1.groupeD.promotion_services.infra.messaging..");
 
     @ArchTest
     ArchRule domainShouldNotDependOnSpring = classes()
