@@ -18,6 +18,12 @@ public class ProductService {
 	
 	private ProductMapper pm;
 	private ProductRepository pr;
+	
+	
+	public ProductEntity getProduct(Long id) {
+		return this.pr.findById(id);
+	}
+	
 	/**
 	 * Convert categoriesRequest DTO in Category model list to find a product by its categories, name, id.
 	 * The methode paginate products.
@@ -42,6 +48,10 @@ public class ProductService {
 
 	public ProductEntity addProduct(ProductRequest productRequest) {
 		return this.pr.save(this.pm.toEntity(productRequest));
+	}
+
+	public void deleteProduct(Long id) {
+		this.pr.delete(id);
 	}
 
 }

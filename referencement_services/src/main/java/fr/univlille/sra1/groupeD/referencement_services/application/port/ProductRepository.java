@@ -10,6 +10,8 @@ import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entit
 
 @Repository
 public interface ProductRepository {
+	
+	public ProductEntity findById(Long id);
 
 	public Page<ProductEntity> searchProduct(
 			List<String> categoriesRequest, 
@@ -20,5 +22,7 @@ public interface ProductRepository {
 	public ProductEntity save(ProductEntity entity);
 
 	public boolean modify(Long id, ProductRequest request);
+
+	void delete(Long id);
 
 }

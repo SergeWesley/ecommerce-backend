@@ -2,7 +2,6 @@ package fr.univlille.sra1.groupeD.referencement_services.adapter.repository;
 
 import java.lang.reflect.Field;
 import java.util.List;
-import java.util.Optional;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -20,6 +19,11 @@ import jakarta.transaction.Transactional;
 public class ProductRepositoryImpl implements ProductRepository{
 	
 	private ProductJPARepository jpaRepo;
+	
+	@Override
+	public ProductEntity findById(Long id) {
+		return this.jpaRepo.findById(id).get();
+	}
 
 	@Override
 	public Page<ProductEntity> searchProduct(List<String> categories, String name, String reference,
@@ -34,6 +38,11 @@ public class ProductRepositoryImpl implements ProductRepository{
 	@Override
 	public ProductEntity save(ProductEntity entity) {
 		return this.jpaRepo.save(entity);
+	}
+	
+	@Override
+	public void delete(Long id) {
+		this.jpaRepo.deleteById(id);
 	}
 
 	@Override

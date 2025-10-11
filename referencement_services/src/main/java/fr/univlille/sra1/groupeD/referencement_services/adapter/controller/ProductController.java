@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -26,6 +27,11 @@ public class ProductController {
 	
 	public ProductController(ProductService ps) {
 		this.ps = ps;
+	}
+	
+	@GetMapping("/{id}")
+	public ProductEntity getProduct(@PathVariable Long id) {
+		return this.ps.getProduct(id);
 	}
 	
 	/**
@@ -63,6 +69,11 @@ public class ProductController {
 	@PostMapping("/add") 
 	public ProductEntity addProduct(@RequestBody ProductRequest productRequest) {
 		 return this.ps.addProduct(productRequest);
+	}
+	
+	@DeleteMapping("/delete/{id}")
+	public void deleteProduct(@PathVariable Long id) {
+		this.ps.deleteProduct(id);
 	}
 
 }
