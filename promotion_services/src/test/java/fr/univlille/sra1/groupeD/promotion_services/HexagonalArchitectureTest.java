@@ -1,14 +1,13 @@
 package fr.univlille.sra1.groupeD.promotion_services;
 
-import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
-import static com.tngtech.archunit.library.Architectures.onionArchitecture;
-
 import org.springframework.stereotype.Component;
 
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.library.Architectures.onionArchitecture;
 
 @AnalyzeClasses(
         packages = "fr.univlille.sra1.groupeD.promotion_services",
@@ -18,10 +17,13 @@ public class HexagonalArchitectureTest {
 
     @ArchTest
     ArchRule hexagonal = onionArchitecture()
-            .domainModels("fr.univlille.sra1.groupeD.promotion_services.domain.model")
-            .domainServices("fr.univlille.sra1.groupeD.promotion_services.application.service")
-            .applicationServices("fr.univlille.sra1.groupeD.promotion_services.application")
-            .adapter("controller", "fr.univlille.sra1.groupeD.promotion_services.controller");
+            .domainModels("fr.univlille.sra1.groupeD.promotion_services.domain.model..")
+            .domainServices("fr.univlille.sra1.groupeD.promotion_services.domain.port..")
+            .applicationServices("fr.univlille.sra1.groupeD.promotion_services.application..")
+            .adapter("controller", "fr.univlille.sra1.groupeD.promotion_services.infra.controller..")
+            .adapter("persistence", "fr.univlille.sra1.groupeD.promotion_services.infra.persistence..")
+            .adapter("client", "fr.univlille.sra1.groupeD.promotion_services.infra.client..")
+            .adapter("messaging", "fr.univlille.sra1.groupeD.promotion_services.infra.messaging..");
 
     @ArchTest
     ArchRule domainShouldNotDependOnSpring = classes()

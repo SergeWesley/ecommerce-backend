@@ -1,4 +1,4 @@
-package fr.univlille.sra1.groupeD.promotion_services.infra.persistence;
+package fr.univlille.sra1.groupeD.promotion_services.infra.persistence.entity;
 
 import java.math.BigDecimal;
 import java.util.Set;
@@ -25,7 +25,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @Entity
 @Table(name = "panier", schema = "promotions")
-public class Cart {
+public class CartEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -33,7 +33,7 @@ public class Cart {
 
     @ManyToOne
     @JoinColumn(name = "utilisateur_id")
-    private User user;
+    private UserEntity user;
 
     @Column(name = "montant_avant_reduction")
     private BigDecimal amountBeforeDiscount;
@@ -41,9 +41,9 @@ public class Cart {
     @Column(name = "montant_apres_reduction")
     private BigDecimal amountAfterDiscount;
 
-    @OneToMany(mappedBy = "cart")
+    @OneToMany(mappedBy = "cartEntity")
     @JsonManagedReference
-    private Set<CartItem> items;
+    private Set<CartItemEntity> items;
 
     // @OneToMany(mappedBy = "cart")
     // private Set<CartAdvancedOperation> advancedOperations;

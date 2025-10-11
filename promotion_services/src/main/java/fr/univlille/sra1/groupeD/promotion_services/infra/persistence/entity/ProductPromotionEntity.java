@@ -1,4 +1,4 @@
-package fr.univlille.sra1.groupeD.promotion_services.infra.persistence;
+package fr.univlille.sra1.groupeD.promotion_services.infra.persistence.entity;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -18,8 +18,8 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
-@Table(schema = "promotions")
-public class PromotionProduit {
+@Table(name = "prommotions_produit", schema = "promotions")
+public class ProductPromotionEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

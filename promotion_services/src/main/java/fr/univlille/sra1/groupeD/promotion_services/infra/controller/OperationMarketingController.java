@@ -1,11 +1,11 @@
-package fr.univlille.sra1.groupeD.promotion_services.controller;
+package fr.univlille.sra1.groupeD.promotion_services.infra.controller;
 
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.marketing.MarketingOperation;
 import fr.univlille.sra1.groupeD.promotion_services.application.service.MarketingOperationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-@RestController
+// @RestController
 @RequestMapping("/operationMarketing")
 public class OperationMarketingController {
 

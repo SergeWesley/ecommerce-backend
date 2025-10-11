@@ -1,4 +1,4 @@
-package fr.univlille.sra1.groupeD.promotion_services.infra.persistence;
+package fr.univlille.sra1.groupeD.promotion_services.infra.persistence.entity;
 
 import java.math.BigDecimal;
 
@@ -24,7 +24,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @Entity
 @Table(name = "panier_item", schema = "promotions")
-public class CartItem {
+public class CartItemEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -33,7 +33,7 @@ public class CartItem {
     @ManyToOne
     @JoinColumn(name = "panier_id")
     @JsonBackReference
-    private Cart cart;
+    private CartEntity cartEntity;
 
     @Column(name = "produit_id")
     private Long productId;
