@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.ProductRequest;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.response.ProductResponse;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.ProductEntity;
 import fr.univlille.sra1.groupeD.referencement_services.application.service.ProductService;
 
 @RestController
@@ -33,13 +34,13 @@ public class ProductController {
 	 * @return a products page with their reference, name and price. 
 	 */
 	@GetMapping("/search")
-	public ResponseEntity<Page<ProductResponse>> searchProduct(
+	public Page<ProductResponse> searchProduct(
 			@RequestParam(required = false) List<String> categories,
 			@RequestParam(required = false) String name, 
 			@RequestParam(required = false) String reference,
 			@RequestParam(defaultValue = "0") int page
 			) {
-		return ResponseEntity.ok(this.ps.searchProduct(categories, name, reference, page));
+		return this.ps.searchProduct(categories, name, reference, page);
 	}
 	
 	/**
@@ -49,7 +50,7 @@ public class ProductController {
 	 * @return
 	 */
 	@PutMapping("/modify/{productID}")
-	public ResponseEntity<Boolean> modifyProduct(@PathVariable int id, @RequestBody ProductRequest productRequest) {
+	public ResponseEntity<Boolean> modifyProduct(@PathVariable Long id, @RequestBody ProductRequest productRequest) {
 		// return ResponseEntity.ok(this.ps.modifyProduct(productRequest));
 		return null;
 	}
@@ -60,9 +61,8 @@ public class ProductController {
 	 * @return
 	 */
 	@PostMapping("/add") 
-	public ResponseEntity<Boolean> addProduct(@RequestBody ProductRequest productRequest) {
-		// return ResponseEntity.ok(this.ps.addProduct(productRequest)));
-		return null;
+	public ProductEntity addProduct(@RequestBody ProductRequest productRequest) {
+		 return this.ps.addProduct(productRequest);
 	}
 
 }
