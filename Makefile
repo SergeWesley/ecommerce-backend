@@ -1,4 +1,4 @@
-.PHONY: init create-schema run
+.PHONY: init run
 
 init:
 	docker-compose up -d
@@ -9,7 +9,7 @@ run-promotions:
 run-referencement:
 	cd referencement_services && mvn spring-boot:run
 
-start: init create-schema
+start: init
 ifdef SERVICE
 	$(MAKE) run-$(SERVICE)
 else
