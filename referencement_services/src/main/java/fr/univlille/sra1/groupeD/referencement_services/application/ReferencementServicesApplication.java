@@ -1,4 +1,4 @@
-package fr.univlille.sra1.groupeD.referencement_services;
+package fr.univlille.sra1.groupeD.referencement_services.application;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

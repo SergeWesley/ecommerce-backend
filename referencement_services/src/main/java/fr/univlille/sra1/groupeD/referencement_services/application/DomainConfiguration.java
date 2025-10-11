@@ -1,0 +1,18 @@
+package fr.univlille.sra1.groupeD.referencement_services.application;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import fr.univlille.sra1.groupeD.referencement_services.domain.service.ProductDomainService;
+import fr.univlille.sra1.groupeD.referencement_services.application.port.ProductRepository;
+import fr.univlille.sra1.groupeD.referencement_services.application.service.OrderService;
+
+@Configuration
+public class DomainConfiguration {
+	
+	@Bean 
+	public ProductDomainService productDomainService() {
+		return new ProductDomainService();
+	}
+
+}
