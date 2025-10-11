@@ -4,6 +4,7 @@ import org.mapstruct.Mapper;
 
 import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.ProductRequest;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.response.ProductResponse;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.ProductEntity;
 import fr.univlille.sra1.groupeD.referencement_services.domain.model.Product;
 
 @Mapper(componentModel = "spring", uses = {CategoryMapper.class, TypeMapper.class})
@@ -11,6 +12,8 @@ public interface ProductMapper {
 	
 	public Product toDomain(ProductRequest productRequest);
 	
-	public ProductResponse toResponse(Product product);
+	public ProductResponse modelToResponse(Product product);
+	
+	public ProductResponse entityToResponse(ProductEntity productEntity);
 	
 }

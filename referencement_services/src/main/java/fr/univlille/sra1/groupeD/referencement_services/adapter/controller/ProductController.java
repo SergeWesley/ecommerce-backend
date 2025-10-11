@@ -13,12 +13,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.response.*;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.ProductRequest;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.response.ProductResponse;
 import fr.univlille.sra1.groupeD.referencement_services.application.service.ProductService;
-import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.*;
 
 @RestController
-@RequestMapping("api/{user}/product")
+@RequestMapping("api/product")
 public class ProductController {
 	
 	private ProductService ps;
@@ -34,12 +34,12 @@ public class ProductController {
 	 */
 	@GetMapping("/search")
 	public ResponseEntity<Page<ProductResponse>> searchProduct(
-			@RequestParam List<CategoryRequest> categoriesRequest,
-			@RequestParam String name, 
-			@RequestParam int id,
-			int page
+			@RequestParam(required = false) List<String> categories,
+			@RequestParam(required = false) String name, 
+			@RequestParam(required = false) String reference,
+			@RequestParam(defaultValue = "0") int page
 			) {
-		return ResponseEntity.ok(this.ps.searchProduct(categoriesRequest, name, id, page));
+		return ResponseEntity.ok(this.ps.searchProduct(categories, name, reference, page));
 	}
 	
 	/**

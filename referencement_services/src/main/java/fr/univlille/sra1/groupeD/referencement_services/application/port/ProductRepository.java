@@ -5,12 +5,15 @@ import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Repository;
 
-import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.response.*;
-import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.*;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.ProductEntity;
 
 @Repository
 public interface ProductRepository {
 
-	public Page<ProductResponse> findBy(List<CategoryRequest> categories, String name, int id);
+	public Page<ProductEntity> searchProduct(
+			List<String> categoriesRequest, 
+			String name, 
+			String reference,
+			int page);
 
 }
