@@ -15,10 +15,10 @@ import lombok.Setter;
 public class PromotionCreatedEvent {
 
     private Long promotionId;  
-    private Long produitId; 
-    private LocalDate dateDebut;
-    private LocalDate dateFin;
-    private BigDecimal reductionPourcentage;
-    private BigDecimal reductionValeur; 
+    private Long productId; 
+    private LocalDate startDate;
+    private LocalDate endDate;
+    private BigDecimal discountPercentage;
+    private BigDecimal discountValue; 
     
 }
