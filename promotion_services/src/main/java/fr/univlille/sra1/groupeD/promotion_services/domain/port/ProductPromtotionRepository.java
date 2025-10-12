@@ -10,4 +10,5 @@ public interface ProductPromtotionRepository {
     List<ProductPromotion> findAll();
     ProductPromotion save(ProductPromotion productPromotion);
     void deleteById(Long id);
+    List<ProductPromotion> findAllActive();
 }

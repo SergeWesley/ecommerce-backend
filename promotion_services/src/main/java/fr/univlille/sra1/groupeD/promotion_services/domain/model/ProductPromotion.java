@@ -21,5 +21,12 @@ public class ProductPromotion {
     private LocalDate dateDebut;
     private LocalDate dateFin;
     private BigDecimal reductionPourcentage;
-    private BigDecimal reductionValeur;    
+    private BigDecimal reductionValeur;   
+    
+    private boolean isActive() {
+        LocalDate now = LocalDate.now();
+        return (dateDebut != null && dateFin != null)
+            && (now.isEqual(dateDebut) || now.isAfter(dateDebut))
+            && (now.isBefore(dateFin) || now.isEqual(dateFin));
+    }
 }

@@ -30,8 +30,8 @@ public class ProductPromotionService {
         this.promotionEventPublisher = promotionEventPublisher;
     }
 
-    public List<ProductPromotion> getAllProductPromotions() {
-        return productPromtotionRepository.findAll();
+    public List<ProductPromotion> getAllActiveProductPromotions() {
+        return productPromtotionRepository.findAllActive();
     }
 
     public ProductPromotion createPromotion(ProductPromotion productPromotion) {
