@@ -6,6 +6,7 @@ import java.util.Optional;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.Cart;
 
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.CartItem;
+import fr.univlille.sra1.groupeD.promotion_services.infra.client.ProductServiceClient;
 import org.springframework.stereotype.Service;
 
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.CartRepository;
@@ -15,8 +16,11 @@ public class CartService {
 
     private final CartRepository cartRepository;
 
-    public CartService(CartRepository cartRepositoryPort) {
+    private final ProductServiceClient  productServiceClient;
+
+    public CartService(CartRepository cartRepositoryPort,  ProductServiceClient productServiceClient) {
         this.cartRepository = cartRepositoryPort;
+        this.productServiceClient =  productServiceClient;
     }
 
     public List<Cart> getAllCarts() {
@@ -35,6 +39,8 @@ public class CartService {
         Cart cart = cartRepository.findById(idCart)
                 .orElseThrow(() -> new RuntimeException("Panier introuvable"));
 
+        if(! (this.productServiceClient.existsByReference(idProduct))) throw new IllegalArgumentException("Le product n'existe pas");
+
         CartItem item = cart.getItems().stream()
                 .filter(i -> i.getProductId().equals(idProduct))
                 .findFirst()
@@ -51,7 +57,7 @@ public class CartService {
             cart.getItems().add(newItem);
         }
 
-        cartRepository.save(cart);
+        this.cartRepository.save(cart);
     }
 
 
