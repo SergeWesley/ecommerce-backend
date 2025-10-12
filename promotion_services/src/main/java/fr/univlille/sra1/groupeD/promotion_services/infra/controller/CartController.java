@@ -42,7 +42,12 @@ public class CartController {
 
     @PostMapping("/{idCart}/product/{idProduct}")
     public void addItem(@PathVariable Long idCart, @PathVariable Long idProduct) {
-        cartService.addItem(idProduct, idCart);
+        cartService.addItem(idProduct, idCart,1);
+    }
+
+    @PostMapping("/{idCart}/product/{idProduct}/{quantity}")
+    public void addItem(@PathVariable Long idCart, @PathVariable Long idProduct,  @PathVariable Integer quantity) {
+        cartService.addItem(idProduct, idCart,quantity);
     }
 
     // Retirer un produit du panier
