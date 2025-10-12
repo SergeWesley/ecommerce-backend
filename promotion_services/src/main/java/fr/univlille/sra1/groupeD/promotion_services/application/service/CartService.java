@@ -1,11 +1,13 @@
 package fr.univlille.sra1.groupeD.promotion_services.application.service;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.Cart;
 
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.CartItem;
+import fr.univlille.sra1.groupeD.promotion_services.domain.model.ProductPromotion;
 import fr.univlille.sra1.groupeD.promotion_services.infra.client.ProductServiceClient;
 import org.springframework.stereotype.Service;
 
@@ -18,9 +20,12 @@ public class CartService {
 
     private final ProductServiceClient  productServiceClient;
 
-    public CartService(CartRepository cartRepositoryPort,  ProductServiceClient productServiceClient) {
+    private final ProductPromotionService productPromotionService;
+
+    public CartService(CartRepository cartRepositoryPort,  ProductServiceClient productServiceClient,  ProductPromotionService productPromotionService) {
         this.cartRepository = cartRepositoryPort;
         this.productServiceClient =  productServiceClient;
+        this.productPromotionService = productPromotionService;
     }
 
     public List<Cart> getAllCarts() {
@@ -41,6 +46,10 @@ public class CartService {
 
         if(! (this.productServiceClient.existsByReference(idProduct))) throw new IllegalArgumentException("Le product n'existe pas");
 
+        List<ProductPromotion> productsPromotion = this.productPromotionService.getProductPromotionsByIdProduct(idProduct);
+
+        //TODO aussi recup via productServiceClient si pas assez dans productsPromotion
+
         CartItem item = cart.getItems().stream()
                 .filter(i -> i.getProductId().equals(idProduct))
                 .findFirst()
@@ -48,11 +57,22 @@ public class CartService {
 
         if (item != null) {
             // Produit déjà présent : on augmente la quantité
+            for (int i = 0; i < quantity; i++) {
+                    item.setAppliedDiscount(item.getAppliedDiscount().add(productsPromotion.getFirst().getReductionValeur()));
+                    productsPromotion.removeFirst();
+            }
             item.setQuantite(item.getQuantite() + quantity);
         } else {
             // Nouveau produit : on crée un nouvel item
             CartItem newItem = new CartItem();
             newItem.setProductId(idProduct);
+            newItem.setUnitPrice(BigDecimal.valueOf(0)); //TODO recup le prix de l'article sans reduc
+            newItem.setAppliedDiscount(BigDecimal.valueOf(0));
+            for (int i = 0; i < quantity; i++) {
+                newItem.setAppliedDiscount(newItem.getAppliedDiscount().add(productsPromotion.getFirst().getReductionValeur()));
+                productsPromotion.removeFirst();
+
+            }
             newItem.setQuantite(quantity);
             cart.getItems().add(newItem);
         }

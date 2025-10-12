@@ -34,6 +34,10 @@ public class ProductPromotionService {
         return productPromtotionRepository.findAll();
     }
 
+    public List<ProductPromotion> getProductPromotionsByIdProduct(Long idProduct) {
+        return productPromtotionRepository.findById(idProduct).stream().toList();
+    }
+
     public ProductPromotion createPromotion(ProductPromotion productPromotion) {
         Long productRef = productPromotion.getProduitId();
 
