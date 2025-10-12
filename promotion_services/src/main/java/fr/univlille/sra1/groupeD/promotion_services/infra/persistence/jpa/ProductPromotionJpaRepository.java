@@ -11,6 +11,6 @@ import fr.univlille.sra1.groupeD.promotion_services.infra.persistence.entity.Pro
 
 public interface ProductPromotionJpaRepository extends JpaRepository<ProductPromotionEntity, Long> {
 
-    @Query("SELECT p FROM ProductPromotionEntity p WHERE :today BETWEEN p.dateDebut AND p.dateFin")
+    @Query("SELECT p FROM ProductPromotionEntity p WHERE :today BETWEEN p.startDate AND p.endDate")
     List<ProductPromotionEntity> findActivePromotions(@Param("today") LocalDate today);   
 }

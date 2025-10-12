@@ -10,5 +10,9 @@ import fr.univlille.sra1.groupeD.promotion_services.infra.dto.request.ProductPro
 public interface ProductPromotionDtoMapper {
 
     @Mapping(source = "referenceProduit", target = "productId")
+    @Mapping(source = "dateDebut", target = "startDate")
+    @Mapping(source = "dateFin", target = "endDate")
+    @Mapping(source = "reductionPourcentage", target = "discountPercentage")
+    @Mapping(source = "reductionValeur", target = "discountValue")
     ProductPromotion toDomain(ProductPromotionRequestDto dto);
 }
