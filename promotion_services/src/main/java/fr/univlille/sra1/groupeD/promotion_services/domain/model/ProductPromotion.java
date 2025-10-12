@@ -15,9 +15,7 @@ import lombok.Setter;
 public class ProductPromotion {
         
     private Long id;
-
     private Long produitId; 
-
     private LocalDate dateDebut;
     private LocalDate dateFin;
     private BigDecimal reductionPourcentage;
