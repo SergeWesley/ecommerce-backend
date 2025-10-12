@@ -20,7 +20,7 @@ import lombok.Setter;
 @Entity
 @Table(schema="referencement",name = "stock_entries")
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
-public class StockEntryEntity {
+public class StockEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -34,5 +34,7 @@ public class StockEntryEntity {
     private int qty;
 
     private LocalDate expirationDate;
+    
+    @Column(nullable = false, unique = true)
     private String lot;               
 }

@@ -24,6 +24,12 @@ public class ProductRepositoryImpl implements ProductRepository{
 	public ProductEntity findById(Long id) {
 		return this.jpaRepo.findById(id).get();
 	}
+	
+	@Override
+	public ProductEntity findByReference(String reference) {
+		return this.jpaRepo.findByReference(reference)
+				.orElseThrow(() -> new EntityNotFoundException("Product " + reference + " not found"));
+	}
 
 	@Override
 	public Page<ProductEntity> searchProduct(List<String> categories, String name, String reference,

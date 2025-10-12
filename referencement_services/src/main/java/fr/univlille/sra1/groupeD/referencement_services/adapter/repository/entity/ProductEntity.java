@@ -1,8 +1,10 @@
 package fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -14,6 +16,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -50,7 +53,9 @@ public class ProductEntity {
     joinColumns = @JoinColumn(name="product_id"),
     inverseJoinColumns = @JoinColumn(name="category_id")
     )
-    
     @Builder.Default
     private Set<CategoryEntity> categories = new HashSet<>();
+    
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<StockEntity> stock;
 }

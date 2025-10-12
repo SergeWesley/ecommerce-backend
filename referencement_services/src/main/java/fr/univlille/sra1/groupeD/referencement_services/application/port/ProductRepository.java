@@ -12,6 +12,8 @@ import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entit
 public interface ProductRepository {
 	
 	public ProductEntity findById(Long id);
+	
+	public ProductEntity findByReference(String reference);
 
 	public Page<ProductEntity> searchProduct(
 			List<String> categoriesRequest, 
