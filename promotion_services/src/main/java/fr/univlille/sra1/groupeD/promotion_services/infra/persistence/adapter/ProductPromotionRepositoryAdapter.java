@@ -9,13 +9,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.ProductPromotion;
-import fr.univlille.sra1.groupeD.promotion_services.domain.port.ProductPromtotionRepository;
+import fr.univlille.sra1.groupeD.promotion_services.domain.port.ProductPromotionRepository;
 import fr.univlille.sra1.groupeD.promotion_services.infra.persistence.entity.ProductPromotionEntity;
 import fr.univlille.sra1.groupeD.promotion_services.infra.persistence.jpa.ProductPromotionJpaRepository;
 import fr.univlille.sra1.groupeD.promotion_services.infra.persistence.mapper.ProductPromotionMapper;
 
 @Repository
-public class ProductPromotionRepositoryAdapter implements ProductPromtotionRepository {
+public class ProductPromotionRepositoryAdapter implements ProductPromotionRepository {
 
     private ProductPromotionJpaRepository productPromotionJpaRepository;
     

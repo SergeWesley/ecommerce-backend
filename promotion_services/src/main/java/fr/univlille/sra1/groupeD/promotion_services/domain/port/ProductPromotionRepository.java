@@ -5,7 +5,7 @@ import java.util.Optional;
 
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.ProductPromotion;
 
-public interface ProductPromtotionRepository {
+public interface ProductPromotionRepository {
     Optional<ProductPromotion> findById(Long id);
     List<ProductPromotion> findAll();
     ProductPromotion save(ProductPromotion productPromotion);
