@@ -20,11 +20,12 @@ import jakarta.transaction.Transactional;
 @Repository
 public class ProductRepositoryImpl implements ProductRepository{
 	
-	private ProductJPARepository jpaRepo;
-	
+	private final ProductJPARepository jpaRepo;
+
 	public ProductRepositoryImpl(ProductJPARepository jpaRepo) {
 		this.jpaRepo = jpaRepo;
 	}
+
 	
 	@Override
 	public ProductEntity findById(Long id) {

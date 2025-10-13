@@ -1,3 +1,4 @@
+
 package fr.univlille.sra1.groupeD.referencement_services.adapter.controller;
 
 import java.util.List;
@@ -19,6 +20,8 @@ import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.respo
 import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.ProductEntity;
 import fr.univlille.sra1.groupeD.referencement_services.application.service.ProductService;
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.web.bind.annotation.RequestBody;
+
 
 @RestController
 @RequestMapping("api/product")
@@ -57,7 +60,7 @@ public class ProductController {
 	 * @return
 	 */
 	@PutMapping("/modify/{productID}")
-	public ResponseEntity<Boolean> modifyProduct(@PathVariable Long id, @RequestBody ProductRequest productRequest) {
+	public ResponseEntity<Boolean> modifyProduct(@PathVariable("productID") Long id, @RequestBody ProductRequest productRequest) {
 		return ResponseEntity.ok(this.ps.modifyProduct(id, productRequest));
 	}
 	

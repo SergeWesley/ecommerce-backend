@@ -1,17 +1,19 @@
+version: "3.9"
 
 services:
   postgres:
     image: postgres:16
-    container_name: stck_DB
+    container_name: stock_db
     environment:
       POSTGRES_DB: stock_db
       POSTGRES_USER: stock_user
       POSTGRES_PASSWORD: stock_password
     ports:
       - "5432:5432"
+    # Mount a FOLDER with all init scripts: schema + data (executed once on empty volume)
     volumes:
       - ./Db/data:/var/lib/postgresql/data
-      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+      - ./db-init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U stock_user -d stock_db"]
       interval: 5s
@@ -22,31 +24,16 @@ services:
     image: adminer:4
     container_name: stock_adminer
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
     environment:
       ADMINER_DEFAULT_SERVER: postgres
     ports:
       - "8088:8080"
 
-  kata-akhq:
-    image: tchiotludo/akhq
-    environment:
-      AKHQ_CONFIGURATION: |
-        akhq:
-          connections:
-            docker-kafka-server:
-              properties:
-                bootstrap.servers: "kata-kafka:29092"
-
-    ports:
-      - 3000:8080
-    links:
-      - kata-kafka
-    depends_on:
-      - kata-kafka_init
-
   kata-zookeeper:
     image: confluentinc/cp-zookeeper:7.9.0
+    container_name: kata-zookeeper
     volumes:
       - zookeeper-data:/var/lib/zookeeper/data:Z
       - zookeeper-log:/var/lib/zookeeper/log:Z
@@ -56,6 +43,7 @@ services:
 
   kata-kafka:
     image: confluentinc/cp-kafka:7.9.0
+    container_name: kata-kafka
     volumes:
       - kafka-data:/var/lib/kafka/data:Z
     environment:
@@ -74,39 +62,45 @@ services:
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'true'
       KAFKA_AUTHORIZER_CLASS_NAME: 'kafka.security.authorizer.AclAuthorizer'
       KAFKA_ALLOW_EVERYONE_IF_NO_ACL_FOUND: 'true'
-    links:
+    depends_on:
       - kata-zookeeper
     ports:
-      - 9092:9092
+      - "9092:9092"
 
+  kata-akhq:
+    image: tchiotludo/akhq
+    container_name: kata-akhq
+    environment:
+      AKHQ_CONFIGURATION: |
+        akhq:
+          connections:
+            docker-kafka-server:
+              properties:
+                bootstrap.servers: "kata-kafka:29092"
+    ports:
+      - "3000:8080"
+    depends_on:
+      - kata-kafka
+
+  # Create the topics your code uses
   kata-kafka_init:
     image: confluentinc/cp-kafka:7.9.0
+    container_name: kata-kafka_init
     depends_on:
       - kata-kafka
     restart: "no"
     entrypoint: ["/bin/sh", "-c"]
     command: |
       "
-      # blocks until kafka is reachable
       kafka-topics --bootstrap-server kata-kafka:29092 --list
-      # alternatively with cp: cub kafka-ready -b kafka:29092 1 30 &&
-
-      # just to make sure everything else are done
       sleep 5
-
       echo 'Creating kafka topics'
-      
-      kafka-topics --bootstrap-server kata-kafka:29092 --topic promotions-events --create --partitions 3 --replication-factor 1 --if-not-exists
-      kafka-topics --bootstrap-server kata-kafka:29092 --topic product-price-updates --create --partitions 3 --replication-factor 1 --if-not-exists
-
-      echo 'Successfully created the following topics:'
+      kafka-topics --bootstrap-server kata-kafka:29092 --topic promotion-created --create --partitions 3 --replication-factor 1 --if-not-exists
+      echo 'Topics:'
       kafka-topics --bootstrap-server kata-kafka:29092 --list
       "
 
 volumes:
   zookeeper-data:
-    driver: local
   zookeeper-log:
-    driver: local
   kafka-data:
-    driver: local

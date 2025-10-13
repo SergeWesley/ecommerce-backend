@@ -32,7 +32,9 @@ public class HexagonalArchitectureTest {
                 .ignoreDependency(
                     resideInAnyPackage("fr.univlille.sra1.groupeD.referencement_services.application.mapper..impl.."),
                     resideInAnyPackage("fr.univlille.sra1.groupeD.referencement_services.domain..")
-                );
+                )
+                .adapter("messaging", "fr.univlille.sra1.groupeD.referencement_services.adapter.messaging..");
+
 
              
 

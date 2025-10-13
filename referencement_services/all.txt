@@ -1,0 +1,1856 @@
+package fr.univlille.sra1.groupeD.referencement_services.adapter.controller;
+
+import java.util.List;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import fr.univlille.sra1.groupeD.referencement_services.application.service.OrderService;
+import fr.univlille.sra1.groupeD.referencement_services.domain.model.Customer;
+import fr.univlille.sra1.groupeD.referencement_services.domain.model.OrderLine;
+
+@RestController
+@RequestMapping("api/{user}/order")
+public class OrderController {
+	
+	private OrderService os;
+	
+	public OrderController(OrderService os) {
+		this.os = os;
+	}
+	
+	@PostMapping("/place")
+	public ResponseEntity<Void> placeOrder(@PathVariable String user, List<OrderLine> orderLines) {
+		// TODO
+		return null;
+	}
+	
+	@PatchMapping("/{orderID}/vaild")
+	public ResponseEntity<Boolean> validOrder(@PathVariable String user, @PathVariable int orderID) {
+		// TODO 
+		return null;
+	}
+	
+	@GetMapping("/{orderID}") 
+	public ResponseEntity<List<OrderLine>>  getOrder(@PathVariable String user, @PathVariable int orderID) {
+		// TODO 
+		return null;
+	}
+	
+}
+
+package fr.univlille.sra1.groupeD.referencement_services.adapter.controller;
+
+import java.util.List;
+
+import org.springframework.data.domain.Page;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.ProductRequest;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.response.ProductResponse;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.ProductEntity;
+import fr.univlille.sra1.groupeD.referencement_services.application.service.ProductService;
+import jakarta.persistence.EntityNotFoundException;
+import org.springframework.web.bind.annotation.RequestBody;
+
+
+@RestController
+@RequestMapping("api/product")
+public class ProductController {
+	
+	private ProductService ps;
+	
+	public ProductController(ProductService ps) {
+		this.ps = ps;
+	}
+	
+	@GetMapping("/{id}")
+	public ProductEntity getProduct(@PathVariable Long id) {
+		return this.ps.getProduct(id);
+	}
+	
+	/**
+	 * HTTP request to find a product by its categories, name, reference.
+	 * The user can choose to paginate products
+	 * @return a products page with their reference, name and price. 
+	 */
+	@GetMapping("/search")
+	public Page<ProductResponse> searchProduct(
+			@RequestParam(required = false) List<String> categories,
+			@RequestParam(required = false) String name, 
+			@RequestParam(required = false) String reference,
+			@RequestParam(defaultValue = "0") int page
+			) {
+		return this.ps.searchProduct(categories, name, reference, page);
+	}
+	
+	/**
+	 * HTTP request to modify a product.
+	 * @param id 
+	 * @param productRequest
+	 * @return
+	 */
+	@PutMapping("/modify/{productID}")
+	public ResponseEntity<Boolean> modifyProduct(@PathVariable("productID") Long id, @RequestBody ProductRequest productRequest) {
+		return ResponseEntity.ok(this.ps.modifyProduct(id, productRequest));
+	}
+	
+	/**
+	 * HTTP request to add a product. 
+	 * @param productRequest
+	 * @return
+	 */
+	@PostMapping("/add") 
+	public ProductEntity addProduct(@RequestBody ProductRequest productRequest) {
+		 return this.ps.addProduct(productRequest);
+	}
+	
+	@DeleteMapping("/delete/{id}")
+	public void deleteProduct(@PathVariable Long id) {
+		this.ps.deleteProduct(id);
+	}
+
+	@GetMapping("/exists/reference/{reference}")
+	public ResponseEntity<Boolean> existsByReference(@PathVariable String reference) {
+		try {
+			this.ps.findByReference(reference);
+			return ResponseEntity.ok(true);
+		} catch (EntityNotFoundException e) {
+			return ResponseEntity.ok(false);
+		}
+	}
+
+	@GetMapping("/exists/{productId}")
+	public ResponseEntity<Boolean> existsById(@PathVariable Long productId) {
+		try {
+			this.ps.getProduct(productId);
+			return ResponseEntity.ok(true);
+		} catch (Exception e) {
+			return ResponseEntity.ok(false);
+		}
+ 	}
+
+}
+package fr.univlille.sra1.groupeD.referencement_services.adapter.controller;
+
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.StockRequest;
+import fr.univlille.sra1.groupeD.referencement_services.application.service.StockService;
+import fr.univlille.sra1.groupeD.referencement_services.domain.model.Stock;
+import org.springframework.web.bind.annotation.RequestBody;
+
+@RestController
+@RequestMapping("/api/stock")
+public class StockController {
+
+    private StockService stockService;
+
+    public StockController(StockService stockService) {
+        this.stockService = stockService;
+    }
+
+    @GetMapping("/{id}")
+    public Stock getStock(@PathVariable Long id) {
+        return this.stockService.getStock(id);
+    }
+
+    @PostMapping("/add")
+    public Stock addStock(@RequestBody StockRequest stockRequest) {
+        return this.stockService.addStock(stockRequest);
+    }
+
+    @DeleteMapping("/delete/{id}")
+    public void removeStock(@PathVariable Long id) {
+        this.stockService.removeStock(id);
+    }
+
+}
+package fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request;
+
+public class CategoryRequest {
+	public String name;
+}
+package fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request;
+
+import java.util.Date;
+import java.util.List;
+
+public class ProductRequest {
+	
+	public String reference;
+	public String name;
+	public float price;
+	public Date expires;
+	public List<CategoryRequest> categories;
+	public TypeRequest type;
+
+}
+package fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request;
+
+import java.util.Date;
+
+public class StockRequest {
+	
+	public String productReference;
+	public int qty;
+	public Date expirationDate;
+	public String lot;
+	public boolean updateExpirationDate;
+
+}
+package fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request;
+
+public enum TypeRequest {
+	Classic,
+	PERISHABLE
+}
+package fr.univlille.sra1.groupeD.referencement_services.adapter.controller.response;
+
+public class ProductResponse {
+	
+	public String reference;
+	public String name;
+	public float price;
+}
+package fr.univlille.sra1.groupeD.referencement_services.adapter.messaging.consumer;
+
+import fr.univlille.sra1.groupeD.referencement_services.adapter.messaging.dto.PromotionCreatedEvent;
+import fr.univlille.sra1.groupeD.referencement_services.application.service.ProductService;
+import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.stereotype.Component;
+
+@Component
+public class PromotionEventConsumer {
+
+    private final ProductService productService;
+
+    public PromotionEventConsumer(ProductService productService) {
+        this.productService = productService;
+    }
+
+    @KafkaListener(topics = "promotion-created", groupId = "referencement")
+    public void onPromotionCreated(PromotionCreatedEvent event) {
+        productService.applyPromotion(
+                event.produitId,
+                event.reductionPourcentage,
+                event.reductionValeur,
+                event.dateDebut,
+                event.dateFin
+        );
+    }
+}
+package fr.univlille.sra1.groupeD.referencement_services.adapter.messaging.dto;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
+public class PromotionCreatedEvent {
+  public Long promotionId;           
+  public Long produitId;             
+  public LocalDate dateDebut;
+  public LocalDate dateFin;
+  public BigDecimal reductionPourcentage;   
+  public BigDecimal reductionValeur;        
+}
+package fr.univlille.sra1.groupeD.referencement_services.adapter.repository;
+
+import java.lang.reflect.Field;
+import java.util.List;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Repository;
+
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.ProductRequest;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.ProductEntity;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.jpaRepository.ProductJPARepository;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.jpaRepository.ProductSpecifications;
+import fr.univlille.sra1.groupeD.referencement_services.application.port.ProductRepository;
+import fr.univlille.sra1.groupeD.referencement_services.exception.EntityNotFoundException;
+import jakarta.transaction.Transactional;
+
+@Repository
+public class ProductRepositoryImpl implements ProductRepository{
+	
+	private final ProductJPARepository jpaRepo;
+
+	public ProductRepositoryImpl(ProductJPARepository jpaRepo) {
+		this.jpaRepo = jpaRepo;
+	}
+	
+	@Override
+	public ProductEntity findById(Long id) {
+		return this.jpaRepo.findById(id).get();
+	}
+	
+	@Override
+	public ProductEntity findByReference(String reference) {
+		return this.jpaRepo.findByReference(reference)
+				.orElseThrow(() -> new EntityNotFoundException("Product " + reference + " not found"));
+	}
+
+	@Override
+	public Page<ProductEntity> searchProduct(List<String> categories, String name, String reference,
+			int page) {
+		Specification<ProductEntity> spec = ProductSpecifications.hasCategories(categories);
+		spec = spec == null ? ProductSpecifications.nameStartsWith(name) : spec.and(ProductSpecifications.nameStartsWith(name));
+		spec = spec == null ? ProductSpecifications.referenceStartsWith(reference) : spec.and(ProductSpecifications.referenceStartsWith(reference));
+		Pageable pageable = PageRequest.of(page, 10);
+		return jpaRepo.findAll(spec, pageable);
+	}
+
+	@Override
+	public ProductEntity save(ProductEntity entity) {
+		return this.jpaRepo.save(entity);
+	}
+	
+	@Override
+	public void delete(Long id) {
+		this.jpaRepo.deleteById(id);
+	}
+
+	@Override
+	@Transactional
+	public boolean modify(Long id, ProductRequest request) {
+		 ProductEntity entity = this.jpaRepo.findById(id)
+				 .orElseThrow(() -> new EntityNotFoundException("Product " + id + " not found"));
+		 this.transfertFieldsValuesFromRequestToEntity(entity, request);
+		 return true;
+	}
+	
+	/**
+	 * Copy non null Field from the object request to the object entity.
+	 * @param entity
+	 * @param request
+	 */
+	public void transfertFieldsValuesFromRequestToEntity(Object entity, Object request) {
+		Field[] requestFieldList = request.getClass().getDeclaredFields();
+		for (Field f : requestFieldList) {
+			f.setAccessible(true);
+			try {
+				Object value = f.get(request);
+				if (value != null) {
+					String fieldName = f.getName();
+					Field entityField = entity.getClass().getDeclaredField(fieldName);
+					entityField.setAccessible(true);
+	                if (entityField.getType().isAssignableFrom(f.getType())) {
+	                    entityField.set(entity, value);
+	                }
+				}
+			} catch (NoSuchFieldException | IllegalAccessException e) {
+                continue;
+            }
+			
+		}
+	}
+	
+}
+package fr.univlille.sra1.groupeD.referencement_services.adapter.repository;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import fr.univlille.sra1.groupeD.referencement_services.application.port.ProductRepository;
+import fr.univlille.sra1.groupeD.referencement_services.application.port.StockRepository;
+
+@Configuration
+public class RepositoryConfig {
+
+}
+package fr.univlille.sra1.groupeD.referencement_services.adapter.repository;
+
+import org.springframework.stereotype.Repository;
+
+import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.StockEntity;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.jpaRepository.StockJPARepository;
+import fr.univlille.sra1.groupeD.referencement_services.application.port.StockRepository;
+
+
+@Repository
+public class StockRepositoryImpl implements StockRepository {
+	
+	private final StockJPARepository jpaRepo;
+
+	public StockRepositoryImpl(StockJPARepository jpaRepo) {
+		this.jpaRepo = jpaRepo;
+	}
+
+	@Override
+	public StockEntity findById(Long id) {
+		return this.jpaRepo.findById(id).get();
+	}
+
+	@Override
+	public StockEntity save(StockEntity stock) {
+		return this.jpaRepo.save(stock);
+	}
+
+	@Override
+	public void deleteById(Long id) {
+		this.jpaRepo.deleteById(id);
+	}
+
+}
+package fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Entity
+@Table(schema="referencement",name = "categories")
+@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
+public class CategoryEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable=false, unique=true, length=64)
+    private String name;
+}
+package fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Entity
+@Table(schema="referencement",name = "products")
+@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
+public class ProductEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable=false, unique=true, length = 64)
+    private String reference;
+
+    @Column(nullable=false)
+    private String name;
+
+    @Column(nullable=false)
+    private float price;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable=false, length = 20)
+    private ProductType type;
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+    schema = "referencement",
+    name = "product_categories",
+    joinColumns = @JoinColumn(name="product_id"),
+    inverseJoinColumns = @JoinColumn(name="category_id")
+    )
+    @Builder.Default
+    private Set<CategoryEntity> categories = new HashSet<>();
+    
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<StockEntity> stock;
+}
+package fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity;
+
+public enum ProductType {
+    Classic,
+    PERISHABLE
+}
+package fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity;
+
+import java.time.LocalDate;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Entity
+@Table(schema="referencement",name = "stock_entries")
+@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
+public class StockEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(optional=false, fetch = FetchType.LAZY)
+    @JoinColumn(name="product_id", nullable=false)
+    private ProductEntity product;
+
+    @Column(nullable=false)
+    private int qty;
+
+    private LocalDate expirationDate;
+    
+    @Column(nullable = false, unique = true)
+    private String lot;               
+}
+package fr.univlille.sra1.groupeD.referencement_services.adapter.repository.jpaRepository;
+
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+
+import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.ProductEntity;
+
+public interface ProductJPARepository extends JpaRepository<ProductEntity, Long>, JpaSpecificationExecutor<ProductEntity>{
+
+	Optional<ProductEntity> findByReference(String reference);
+}
+package fr.univlille.sra1.groupeD.referencement_services.adapter.repository.jpaRepository;
+
+import java.util.List;
+
+import org.springframework.data.jpa.domain.Specification;
+
+import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.ProductEntity;
+
+public class ProductSpecifications {
+	
+	public static Specification<ProductEntity> nameStartsWith(String name) {
+        return (root, query, cb) -> {
+            if (name == null || name.isEmpty()) return null;
+            return cb.like(cb.lower(root.get("name")), name.toLowerCase() + "%");
+        };
+    }
+	
+    public static Specification<ProductEntity> hasCategories(List<String> categories) {
+    return (root, query, cb) -> {
+        if (categories == null || categories.isEmpty()) return null;
+        var join = root.join("categories");
+        return join.get("name").in(categories);
+    };
+    }
+
+    public static Specification<ProductEntity> referenceStartsWith(String reference) {
+    return (root, query, cb) -> {
+        if (reference == null || reference.isEmpty()) return null;
+        return cb.like(cb.lower(root.get("reference")), reference.toLowerCase() + "%"); // <= "reference", pas "name"
+    };
+    }
+
+}
+package fr.univlille.sra1.groupeD.referencement_services.adapter.repository.jpaRepository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.StockEntity;
+
+public interface StockJPARepository extends JpaRepository<StockEntity, Long> {
+
+}
+package fr.univlille.sra1.groupeD.referencement_services.application;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import fr.univlille.sra1.groupeD.referencement_services.domain.service.ProductDomainService;
+import fr.univlille.sra1.groupeD.referencement_services.domain.service.StockDomainService;
+import fr.univlille.sra1.groupeD.referencement_services.application.port.ProductRepository;
+import fr.univlille.sra1.groupeD.referencement_services.application.service.OrderService;
+
+@Configuration
+public class DomainConfiguration {
+	
+	@Bean 
+	public ProductDomainService productDomainService() {
+		return new ProductDomainService();
+	}
+	
+	@Bean 
+	public StockDomainService stockDomainService() {
+		return new StockDomainService();
+	}
+
+}
+package fr.univlille.sra1.groupeD.referencement_services.application;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.autoconfigure.domain.EntityScan;
+import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
+
+// Scan EVERYTHING under the root package
+@SpringBootApplication(scanBasePackages = "fr.univlille.sra1.groupeD.referencement_services")
+@EntityScan(basePackages = "fr.univlille.sra1.groupeD.referencement_services")          // pick up @Entity classes
+@EnableJpaRepositories(basePackages = "fr.univlille.sra1.groupeD.referencement_services") // future Spring Data repos
+public class ReferencementServicesApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(ReferencementServicesApplication.class, args);
+    }
+}
+package fr.univlille.sra1.groupeD.referencement_services.application.mapper;
+
+import org.mapstruct.Mapper;
+
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.CategoryRequest;
+import fr.univlille.sra1.groupeD.referencement_services.domain.model.Category;
+
+@Mapper(componentModel = "spring")
+public interface CategoryMapper {
+    
+	public Category toDomain(CategoryRequest request);
+    
+}
+package fr.univlille.sra1.groupeD.referencement_services.application.mapper;
+
+import org.mapstruct.Mapper;
+
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.ProductRequest;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.response.ProductResponse;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.ProductEntity;
+import fr.univlille.sra1.groupeD.referencement_services.domain.model.Product;
+
+@Mapper(componentModel = "spring", uses = {CategoryMapper.class, TypeMapper.class})
+public interface ProductMapper {
+	
+	public Product toDomain(ProductRequest productRequest);
+	
+	public Product toDomain(ProductEntity productEntity);
+	
+	public ProductResponse toResponse(Product product);
+	
+	public ProductResponse toResponse(ProductEntity productEntity);
+	
+	public ProductEntity toEntity(ProductRequest productRequest);
+
+	public ProductEntity toEntity(Product product);
+		
+}
+package fr.univlille.sra1.groupeD.referencement_services.application.mapper;
+
+import org.mapstruct.Mapper;
+
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.StockRequest;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.StockEntity;
+import fr.univlille.sra1.groupeD.referencement_services.domain.model.Stock;
+
+@Mapper(componentModel = "spring", uses = {ProductMapper.class})
+public interface StockMapper {
+	
+	public Stock toDomain(StockEntity stockEntity);
+	
+	public StockEntity toEntity(StockRequest stockRequest);
+
+}
+package fr.univlille.sra1.groupeD.referencement_services.application.mapper;
+
+import org.mapstruct.Mapper;
+
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.TypeRequest;
+import fr.univlille.sra1.groupeD.referencement_services.domain.model.Type;
+
+@Mapper(componentModel = "spring")
+public interface TypeMapper {
+	
+	public Type toDomain(TypeRequest typeRequest);
+
+}
+package fr.univlille.sra1.groupeD.referencement_services.application.port;
+
+import java.util.List;
+
+import org.springframework.data.domain.Page;
+import org.springframework.stereotype.Repository;
+
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.ProductRequest;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.ProductEntity;
+
+public interface ProductRepository {
+	
+	public ProductEntity findById(Long id);
+	
+	public ProductEntity findByReference(String reference);
+
+	public Page<ProductEntity> searchProduct(
+			List<String> categoriesRequest, 
+			String name, 
+			String reference,
+			int page);
+
+	public ProductEntity save(ProductEntity entity);
+
+	public boolean modify(Long id, ProductRequest request);
+
+	void delete(Long id);
+
+}
+package fr.univlille.sra1.groupeD.referencement_services.application.port;
+
+import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.StockEntity;
+
+public interface StockRepository {
+	
+	public StockEntity findById(Long id);
+	
+	public StockEntity save(StockEntity stock);
+	
+	public void deleteById(Long id);
+	
+	
+
+}
+package fr.univlille.sra1.groupeD.referencement_services.application.service;
+
+public class OrderService {
+
+}
+package fr.univlille.sra1.groupeD.referencement_services.application.service;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.stereotype.Service;
+
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.ProductRequest;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.response.ProductResponse;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.ProductEntity;
+import fr.univlille.sra1.groupeD.referencement_services.application.mapper.ProductMapper;
+import fr.univlille.sra1.groupeD.referencement_services.application.port.ProductRepository;
+
+@Service
+public class ProductService {
+
+  private final ProductMapper pm;
+  private final ProductRepository pr;
+
+  public ProductService(ProductMapper pm, ProductRepository pr) {
+    this.pm = pm;
+    this.pr = pr;
+  }
+	public ProductEntity getProduct(Long id) {
+		return this.pr.findById(id);
+	}
+	
+	/**
+	 * Convert categoriesRequest DTO in Category model list to find a product by its categories, name, id.
+	 * The methode paginate products.
+	 * @param categoriesRequest
+	 * @param name
+	 * @param id
+	 * @param page
+	 * @return a products page with their reference, name and price. 
+	 */
+	public Page<ProductResponse> searchProduct(List<String> categories, String name, String reference, int page) {
+		Page<ProductEntity> pageEntity = this.pr.searchProduct(categories, name, reference, page);
+		List<ProductResponse> productResponseList = pageEntity.getContent()
+				.stream()
+				.map(this.pm::toResponse)
+				.collect(Collectors.toList());
+		return new PageImpl<>(productResponseList, pageEntity.getPageable(), pageEntity.getNumberOfElements());
+	}
+
+	public boolean modifyProduct(Long id, ProductRequest productRequest) {
+		return this.pr.modify(id, productRequest);
+	}
+
+	public ProductEntity addProduct(ProductRequest productRequest) {
+		return this.pr.save(this.pm.toEntity(productRequest));
+	}
+
+	public void deleteProduct(Long id) {
+		this.pr.delete(id);
+	}
+
+		public ProductEntity findByReference(String reference) {
+		return this.pr.findByReference(reference);
+	}
+
+		public void applyPromotion(Long productId, BigDecimal percent, BigDecimal value, LocalDate from, LocalDate to) {
+
+		ProductEntity entity = pr.findById(productId);
+		if (entity == null) {
+		return;
+		}
+
+		LocalDate today = LocalDate.now();
+		if (from != null && to != null && (today.isBefore(from) || today.isAfter(to))) {
+		return;
+		}
+
+		float basePrice = entity.getPrice();
+		float newPrice = basePrice;
+
+		if (percent != null) {
+		newPrice = basePrice * (1f - percent.floatValue() / 100f);
+		} else if (value != null) {
+		newPrice = basePrice - value.floatValue();
+		}
+
+		if (newPrice < 0f) newPrice = 0f;
+
+		entity.setPrice(newPrice);
+		pr.save(entity);
+	}
+}
+package fr.univlille.sra1.groupeD.referencement_services.application.service;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import fr.univlille.sra1.groupeD.referencement_services.application.mapper.ProductMapper;
+import fr.univlille.sra1.groupeD.referencement_services.application.mapper.StockMapper;
+import fr.univlille.sra1.groupeD.referencement_services.application.port.ProductRepository;
+import fr.univlille.sra1.groupeD.referencement_services.application.port.StockRepository;
+import fr.univlille.sra1.groupeD.referencement_services.domain.service.StockDomainService;
+
+@Configuration
+public class ServiceConfig {
+
+    @Bean
+    public OrderService orderService() {
+        return new OrderService();
+    }
+
+    @Bean
+    public ProductService productService(ProductMapper pm, ProductRepository pr) {
+        return new ProductService(pm, pr);
+    }
+
+    @Bean
+    public StockService stockService(StockMapper sm,
+            ProductMapper pm,
+            StockRepository sr,
+            ProductRepository pr,
+            StockDomainService stockDomainService) {
+        return new StockService(sm, pm, sr, pr, stockDomainService);
+    }
+}
+package fr.univlille.sra1.groupeD.referencement_services.application.service;
+
+import java.util.List;
+
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.StockRequest;
+import fr.univlille.sra1.groupeD.referencement_services.application.mapper.ProductMapper;
+import fr.univlille.sra1.groupeD.referencement_services.application.mapper.StockMapper;
+import fr.univlille.sra1.groupeD.referencement_services.application.port.ProductRepository;
+import fr.univlille.sra1.groupeD.referencement_services.application.port.StockRepository;
+import fr.univlille.sra1.groupeD.referencement_services.domain.model.Product;
+import fr.univlille.sra1.groupeD.referencement_services.domain.model.Stock;
+import fr.univlille.sra1.groupeD.referencement_services.domain.model.Type;
+import fr.univlille.sra1.groupeD.referencement_services.domain.service.StockDomainService;
+
+public class StockService {
+	private final StockMapper sm;
+	private final ProductMapper pm;		
+	private final StockRepository sr;
+	private final ProductRepository pr;
+	private final StockDomainService stockDomainService;
+	
+	public StockService(StockMapper sm,
+			ProductMapper pm,
+			StockRepository sr,
+			ProductRepository pr,
+			StockDomainService stockDomainService) {
+		this.sm = sm;
+		this.pm = pm;
+		this.sr = sr;
+		this.pr = pr;
+		this.stockDomainService = stockDomainService;
+	}
+	public Stock getStock(Long id) {
+		return this.sm.toDomain(this.sr.findById(id));
+	}
+	
+	/**
+	 * Find the product corresponding to the stock then 
+	 * if the product has a stock similar to the stock request exist, so
+	 * the methode update the existing stock.
+	 * Otherwise, it add the new stock in the product stock list and in the stock base  
+	 * @param stock
+	 * @return
+	 */
+	public Stock addStock(StockRequest stock) {
+		Product product = this.pm.toDomain(this.pr.findByReference(stock.productReference));
+		if (product.getType() == Type.Classic && stock.updateExpirationDate) {
+			throw new IllegalArgumentException("An Expiration date update found for a product not perishable.");
+		}
+		List<Stock> stocks = product.getStock();
+		Stock existingStock = this.stockDomainService.getExistingStock(stocks, stock.lot);
+		if (existingStock != null) {
+			this.stockDomainService.updateStock(existingStock, stock.expirationDate, stock.qty, stock.updateExpirationDate);
+		}
+		else {
+			existingStock = new Stock(product, stock.qty, stock.expirationDate, stock.lot);
+			stocks.add(existingStock);
+		}
+		this.pr.save(this.pm.toEntity(product));
+		return existingStock;
+	}
+
+	
+	public void removeStock(Long id) {
+		this.sr.deleteById(id);
+	}
+
+}
+package fr.univlille.sra1.groupeD.referencement_services.domain.model;
+
+public class Category {
+	
+	private String name;
+	
+	public Category(String name) {
+		this.setName(name);
+	}
+
+	public String getName() {
+		return name;
+	}
+
+	public void setName(String name) {
+		this.name = name;
+	}
+
+}
+package fr.univlille.sra1.groupeD.referencement_services.domain.model;
+
+public class Customer {
+	
+	private String name;
+	
+	public Customer(String name) {
+		this.setName(name);
+	}
+
+	public String getName() {
+		return name;
+	}
+
+	public void setName(String name) {
+		this.name = name;
+	}
+
+}
+package fr.univlille.sra1.groupeD.referencement_services.domain.model;
+
+import java.util.Date;
+import java.util.List;
+
+public class Order {
+	
+	private int numero;
+	private Date orderDate;
+	private Customer client;
+	private List<OrderLine> articles;
+	
+	public Order(int numero, Date orderDate, Customer client, List<OrderLine> articles) {
+		this.numero = numero;
+		this.orderDate = orderDate;
+		this.client = client;
+		this.articles = articles;
+	}
+
+	public int getNumero() {
+		return numero;
+	}
+
+	public void setNumero(int numero) {
+		this.numero = numero;
+	}
+
+	public Date getOrderDate() {
+		return orderDate;
+	}
+
+	public void setOrderDate(Date orderDate) {
+		this.orderDate = orderDate;
+	}
+
+	public Customer getClient() {
+		return client;
+	}
+
+	public void setClient(Customer client) {
+		this.client = client;
+	}
+
+	public List<OrderLine> getArticles() {
+		return articles;
+	}
+
+	public void setArticles(List<OrderLine> articles) {
+		this.articles = articles;
+	}
+	
+	
+	
+
+}
+package fr.univlille.sra1.groupeD.referencement_services.domain.model;
+
+import java.util.Date;
+
+public class OrderLine {
+			
+	private Product product;
+	private int qty;
+	private Date withdrawalDate; 
+	private Boolean isReturned;
+	
+	
+	public OrderLine(Product product, int qty, Date withdrawalDate, Boolean isReturned) {
+		this.product = product;
+		this.qty = qty;
+		this.withdrawalDate = withdrawalDate;
+		this.isReturned = isReturned;
+	}
+
+
+	public Product getProduct() {
+		return product;
+	}
+
+
+	public void setProduct(Product product) {
+		this.product = product;
+	}
+
+
+	public int getQty() {
+		return qty;
+	}
+
+
+	public void setQty(int qty) {
+		this.qty = qty;
+	}
+
+
+	public Date getWithdrawalDate() {
+		return withdrawalDate;
+	}
+
+
+	public void setWithdrawalDate(Date withdrawalDate) {
+		this.withdrawalDate = withdrawalDate;
+	}
+
+
+	public Boolean getIsReturned() {
+		return isReturned;
+	}
+
+
+	public void setIsReturned(Boolean isReturned) {
+		this.isReturned = isReturned;
+	}
+
+	
+	
+}
+package fr.univlille.sra1.groupeD.referencement_services.domain.model;
+
+import java.util.Date;
+import java.util.List;
+
+public class Product {
+
+	private String reference; 
+	private String name;
+	private float price; 
+	private Date expires; 
+	private List<Category> categories;
+	private List<Stock> stock;
+	private final Type type;
+	
+	public Product(String reference, String name, float price, Date expires, List<Category> categories,
+			List<Stock> stock, Type type) {
+		this.reference = reference;
+		this.name = name;
+		this.price = price;
+		this.expires = expires;
+		this.categories = categories;
+		this.stock = stock;
+		this.type = type;
+	}
+
+	public String getReference() {
+		return reference;
+	}
+
+	public void setReference(String reference) {
+		this.reference = reference;
+	}
+
+	public String getName() {
+		return name;
+	}
+
+	public void setName(String name) {
+		this.name = name;
+	}
+
+	public float getPrice() {
+		return price;
+	}
+
+	public void setPrice(float price) {
+		this.price = price;
+	}
+
+	public Date getExpires() {
+		return expires;
+	}
+
+	public void setExpires(Date expires) {
+		this.expires = expires;
+	}
+
+	public List<Category> getCategories() {
+		return categories;
+	}
+
+	public void setCategories(List<Category> categories) {
+		this.categories = categories;
+	}
+
+	public List<Stock> getStock() {
+		return stock;
+	}
+
+	public void setStock(List<Stock> stock) {
+		this.stock = stock;
+	}
+
+	public Type getType() {
+		return type;
+	}
+
+}
+package fr.univlille.sra1.groupeD.referencement_services.domain.model;
+
+import java.util.Date;
+
+public class Stock {
+	
+	private Product product;
+	private int qty;
+	private Date expirationDate;
+	private String lot;
+	
+	public Stock(Product product, int qty, Date expirationDate, String lot) {
+		this.product = product;
+		this.qty = qty;
+		this.expirationDate = expirationDate;
+		this.lot = lot;
+	}
+
+	public Product getProduct() {
+		return product;
+	}
+
+	public void setProduct(Product product) {
+		this.product = product;
+	}
+
+	public int getQty() {
+		return qty;
+	}
+
+	public void setQty(int qty) {
+		this.qty = qty;
+	}
+
+	public Date getExpirationDate() {
+		return expirationDate;
+	}
+
+	public void setExpirationDate(Date expirationDate) {
+		this.expirationDate = expirationDate;
+	}
+
+	public String getLot() {
+		return lot;
+	}
+
+	public void setLot(String lot) {
+		this.lot = lot;
+	}
+	
+	
+
+}
+package fr.univlille.sra1.groupeD.referencement_services.domain.model;
+
+public enum Type {
+	
+	Classic,
+	PERISHABLE
+
+}
+package fr.univlille.sra1.groupeD.referencement_services.domain.service;
+
+public class ProductDomainService {
+
+}
+package fr.univlille.sra1.groupeD.referencement_services.domain.service;
+
+import java.util.Date;
+import java.util.List;
+
+import fr.univlille.sra1.groupeD.referencement_services.domain.model.Stock;
+
+public class StockDomainService {
+
+	/**
+	 * Verify if a stock with the specified lot exist. 
+	 * If true return the existing stock. Otherwise, return null.
+	 * @param stocks
+	 * @param lot
+	 * @return
+	 */
+	public Stock getExistingStock(List<Stock> stocks, String lot) {
+		for (Stock stock : stocks) {
+			if (stock.getLot().equals(lot)) {
+				return stock;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Update the qty of the stock. 
+	 * If the product of the stock is perishable, we update the expirationDate.
+	 * @param existingStock
+	 * @param expirationDate
+	 * @param qty
+	 */
+	public void updateStock(Stock stock, Date expirationDate, int qty, boolean updateExpirationDate) {
+		stock.setQty(stock.getQty() + qty);
+		if (updateExpirationDate) {
+			stock.setExpirationDate(expirationDate);
+		}
+	}
+	
+}
+package fr.univlille.sra1.groupeD.referencement_services.exception;
+
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.http.HttpStatus;
+
+@ResponseStatus(code = HttpStatus.NOT_FOUND)
+public class EntityNotFoundException extends RuntimeException {
+
+	public EntityNotFoundException(String message) {
+		super(message);
+	}
+
+}
+package fr.univlille.sra1.groupeD.referencement_services;
+
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.library.Architectures.onionArchitecture;
+
+import org.springframework.stereotype.Component;
+
+import com.tngtech.archunit.core.importer.ImportOption;
+import com.tngtech.archunit.junit.AnalyzeClasses;
+import com.tngtech.archunit.junit.ArchTest;
+import com.tngtech.archunit.lang.ArchRule;
+
+@AnalyzeClasses(packages = "fr.univlille.sra1.groupeD.referencement_services", importOptions = ImportOption.DoNotIncludeTests.class)
+public class HexagonalArchitectureTest {
+	
+	private static com.tngtech.archunit.base.DescribedPredicate<com.tngtech.archunit.core.domain.JavaClass> resideInAnyPackage(String... packages) {
+        return com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAnyPackage(packages);
+    }
+
+    @ArchTest
+    ArchRule hexagonal = onionArchitecture()
+            .domainModels("fr.univlille.sra1.groupeD.referencement_services.domain.model")
+            .domainServices("fr.univlille.sra1.groupeD.referencement_services.domain.service")
+            .applicationServices("fr.univlille.sra1.groupeD.referencement_services.application..")
+            .adapter("controller", "fr.univlille.sra1.groupeD.referencement_services.adapter.controller")
+            .adapter("repository", "fr.univlille.sra1.groupeD.referencement_services.adapter.repository")
+            .ignoreDependency(
+                    resideInAnyPackage("fr.univlille.sra1.groupeD.referencement_services.application.mapper.."),
+                    resideInAnyPackage("fr.univlille.sra1.groupeD.referencement_services.domain..")
+                )
+                .ignoreDependency(
+                    resideInAnyPackage("fr.univlille.sra1.groupeD.referencement_services.application.mapper..impl.."),
+                    resideInAnyPackage("fr.univlille.sra1.groupeD.referencement_services.domain..")
+                );
+
+             
+
+    @ArchTest
+    ArchRule domainShouldNotDependOnSpring = classes().that().resideInAPackage("fr.univlille.sra1.groupeD.referencement_services.domain..")
+            .should().notBeMetaAnnotatedWith(Component.class);
+
+}
+package fr.univlille.sra1.groupeD.referencement_services.application;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+
+@SpringBootTest
+@ActiveProfiles("test")
+class ReferencementServicesApplicationTests {
+
+	@Test
+	void contextLoads() {
+	}
+
+}
+package fr.univlille.sra1.groupeD.referencement_services.application.mapper;
+
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.CategoryRequest;
+import fr.univlille.sra1.groupeD.referencement_services.domain.model.Category;
+import javax.annotation.processing.Generated;
+import org.springframework.stereotype.Component;
+
+@Generated(
+    value = "org.mapstruct.ap.MappingProcessor",
+    date = "2025-10-13T08:09:59+0200",
+    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 21.0.8 (Oracle Corporation)"
+)
+@Component
+public class CategoryMapperImpl implements CategoryMapper {
+
+    @Override
+    public Category toDomain(CategoryRequest request) {
+        if ( request == null ) {
+            return null;
+        }
+
+        String name = null;
+
+        name = request.name;
+
+        Category category = new Category( name );
+
+        return category;
+    }
+}
+package fr.univlille.sra1.groupeD.referencement_services.application.mapper;
+
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.CategoryRequest;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.ProductRequest;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.TypeRequest;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.response.ProductResponse;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.CategoryEntity;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.ProductEntity;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.ProductType;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.StockEntity;
+import fr.univlille.sra1.groupeD.referencement_services.domain.model.Category;
+import fr.univlille.sra1.groupeD.referencement_services.domain.model.Product;
+import fr.univlille.sra1.groupeD.referencement_services.domain.model.Stock;
+import fr.univlille.sra1.groupeD.referencement_services.domain.model.Type;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+import javax.annotation.processing.Generated;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+@Generated(
+    value = "org.mapstruct.ap.MappingProcessor",
+    date = "2025-10-13T08:10:00+0200",
+    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 21.0.8 (Oracle Corporation)"
+)
+@Component
+public class ProductMapperImpl implements ProductMapper {
+
+    @Autowired
+    private CategoryMapper categoryMapper;
+    @Autowired
+    private TypeMapper typeMapper;
+
+    @Override
+    public Product toDomain(ProductRequest productRequest) {
+        if ( productRequest == null ) {
+            return null;
+        }
+
+        String reference = null;
+        String name = null;
+        float price = 0.0f;
+        Date expires = null;
+        List<Category> categories = null;
+        Type type = null;
+
+        reference = productRequest.reference;
+        name = productRequest.name;
+        price = productRequest.price;
+        expires = productRequest.expires;
+        categories = categoryRequestListToCategoryList( productRequest.categories );
+        type = typeMapper.toDomain( productRequest.type );
+
+        List<Stock> stock = null;
+
+        Product product = new Product( reference, name, price, expires, categories, stock, type );
+
+        return product;
+    }
+
+    @Override
+    public Product toDomain(ProductEntity productEntity) {
+        if ( productEntity == null ) {
+            return null;
+        }
+
+        String reference = null;
+        String name = null;
+        float price = 0.0f;
+        List<Category> categories = null;
+        List<Stock> stock = null;
+        Type type = null;
+
+        reference = productEntity.getReference();
+        name = productEntity.getName();
+        price = productEntity.getPrice();
+        categories = categoryEntitySetToCategoryList( productEntity.getCategories() );
+        stock = stockEntityListToStockList( productEntity.getStock() );
+        type = productTypeToType( productEntity.getType() );
+
+        Date expires = null;
+
+        Product product = new Product( reference, name, price, expires, categories, stock, type );
+
+        return product;
+    }
+
+    @Override
+    public ProductResponse toResponse(Product product) {
+        if ( product == null ) {
+            return null;
+        }
+
+        ProductResponse productResponse = new ProductResponse();
+
+        productResponse.reference = product.getReference();
+        productResponse.name = product.getName();
+        productResponse.price = product.getPrice();
+
+        return productResponse;
+    }
+
+    @Override
+    public ProductResponse toResponse(ProductEntity productEntity) {
+        if ( productEntity == null ) {
+            return null;
+        }
+
+        ProductResponse productResponse = new ProductResponse();
+
+        productResponse.reference = productEntity.getReference();
+        productResponse.name = productEntity.getName();
+        productResponse.price = productEntity.getPrice();
+
+        return productResponse;
+    }
+
+    @Override
+    public ProductEntity toEntity(ProductRequest productRequest) {
+        if ( productRequest == null ) {
+            return null;
+        }
+
+        ProductEntity.ProductEntityBuilder productEntity = ProductEntity.builder();
+
+        productEntity.reference( productRequest.reference );
+        productEntity.name( productRequest.name );
+        productEntity.price( productRequest.price );
+        productEntity.type( typeRequestToProductType( productRequest.type ) );
+        productEntity.categories( categoryRequestListToCategoryEntitySet( productRequest.categories ) );
+
+        return productEntity.build();
+    }
+
+    @Override
+    public ProductEntity toEntity(Product product) {
+        if ( product == null ) {
+            return null;
+        }
+
+        ProductEntity.ProductEntityBuilder productEntity = ProductEntity.builder();
+
+        productEntity.reference( product.getReference() );
+        productEntity.name( product.getName() );
+        productEntity.price( product.getPrice() );
+        productEntity.type( typeToProductType( product.getType() ) );
+        productEntity.categories( categoryListToCategoryEntitySet( product.getCategories() ) );
+        productEntity.stock( stockListToStockEntityList( product.getStock() ) );
+
+        return productEntity.build();
+    }
+
+    protected List<Category> categoryRequestListToCategoryList(List<CategoryRequest> list) {
+        if ( list == null ) {
+            return null;
+        }
+
+        List<Category> list1 = new ArrayList<Category>( list.size() );
+        for ( CategoryRequest categoryRequest : list ) {
+            list1.add( categoryMapper.toDomain( categoryRequest ) );
+        }
+
+        return list1;
+    }
+
+    protected Category categoryEntityToCategory(CategoryEntity categoryEntity) {
+        if ( categoryEntity == null ) {
+            return null;
+        }
+
+        String name = null;
+
+        name = categoryEntity.getName();
+
+        Category category = new Category( name );
+
+        return category;
+    }
+
+    protected List<Category> categoryEntitySetToCategoryList(Set<CategoryEntity> set) {
+        if ( set == null ) {
+            return null;
+        }
+
+        List<Category> list = new ArrayList<Category>( set.size() );
+        for ( CategoryEntity categoryEntity : set ) {
+            list.add( categoryEntityToCategory( categoryEntity ) );
+        }
+
+        return list;
+    }
+
+    protected Stock stockEntityToStock(StockEntity stockEntity) {
+        if ( stockEntity == null ) {
+            return null;
+        }
+
+        Product product = null;
+        int qty = 0;
+        Date expirationDate = null;
+        String lot = null;
+
+        product = toDomain( stockEntity.getProduct() );
+        qty = stockEntity.getQty();
+        if ( stockEntity.getExpirationDate() != null ) {
+            expirationDate = Date.from( stockEntity.getExpirationDate().atStartOfDay( ZoneOffset.UTC ).toInstant() );
+        }
+        lot = stockEntity.getLot();
+
+        Stock stock = new Stock( product, qty, expirationDate, lot );
+
+        return stock;
+    }
+
+    protected List<Stock> stockEntityListToStockList(List<StockEntity> list) {
+        if ( list == null ) {
+            return null;
+        }
+
+        List<Stock> list1 = new ArrayList<Stock>( list.size() );
+        for ( StockEntity stockEntity : list ) {
+            list1.add( stockEntityToStock( stockEntity ) );
+        }
+
+        return list1;
+    }
+
+    protected Type productTypeToType(ProductType productType) {
+        if ( productType == null ) {
+            return null;
+        }
+
+        Type type;
+
+        switch ( productType ) {
+            case Classic: type = Type.Classic;
+            break;
+            case PERISHABLE: type = Type.PERISHABLE;
+            break;
+            default: throw new IllegalArgumentException( "Unexpected enum constant: " + productType );
+        }
+
+        return type;
+    }
+
+    protected ProductType typeRequestToProductType(TypeRequest typeRequest) {
+        if ( typeRequest == null ) {
+            return null;
+        }
+
+        ProductType productType;
+
+        switch ( typeRequest ) {
+            case Classic: productType = ProductType.Classic;
+            break;
+            case PERISHABLE: productType = ProductType.PERISHABLE;
+            break;
+            default: throw new IllegalArgumentException( "Unexpected enum constant: " + typeRequest );
+        }
+
+        return productType;
+    }
+
+    protected CategoryEntity categoryRequestToCategoryEntity(CategoryRequest categoryRequest) {
+        if ( categoryRequest == null ) {
+            return null;
+        }
+
+        CategoryEntity.CategoryEntityBuilder categoryEntity = CategoryEntity.builder();
+
+        categoryEntity.name( categoryRequest.name );
+
+        return categoryEntity.build();
+    }
+
+    protected Set<CategoryEntity> categoryRequestListToCategoryEntitySet(List<CategoryRequest> list) {
+        if ( list == null ) {
+            return null;
+        }
+
+        Set<CategoryEntity> set = new LinkedHashSet<CategoryEntity>( Math.max( (int) ( list.size() / .75f ) + 1, 16 ) );
+        for ( CategoryRequest categoryRequest : list ) {
+            set.add( categoryRequestToCategoryEntity( categoryRequest ) );
+        }
+
+        return set;
+    }
+
+    protected ProductType typeToProductType(Type type) {
+        if ( type == null ) {
+            return null;
+        }
+
+        ProductType productType;
+
+        switch ( type ) {
+            case Classic: productType = ProductType.Classic;
+            break;
+            case PERISHABLE: productType = ProductType.PERISHABLE;
+            break;
+            default: throw new IllegalArgumentException( "Unexpected enum constant: " + type );
+        }
+
+        return productType;
+    }
+
+    protected CategoryEntity categoryToCategoryEntity(Category category) {
+        if ( category == null ) {
+            return null;
+        }
+
+        CategoryEntity.CategoryEntityBuilder categoryEntity = CategoryEntity.builder();
+
+        categoryEntity.name( category.getName() );
+
+        return categoryEntity.build();
+    }
+
+    protected Set<CategoryEntity> categoryListToCategoryEntitySet(List<Category> list) {
+        if ( list == null ) {
+            return null;
+        }
+
+        Set<CategoryEntity> set = new LinkedHashSet<CategoryEntity>( Math.max( (int) ( list.size() / .75f ) + 1, 16 ) );
+        for ( Category category : list ) {
+            set.add( categoryToCategoryEntity( category ) );
+        }
+
+        return set;
+    }
+
+    protected StockEntity stockToStockEntity(Stock stock) {
+        if ( stock == null ) {
+            return null;
+        }
+
+        StockEntity.StockEntityBuilder stockEntity = StockEntity.builder();
+
+        stockEntity.product( toEntity( stock.getProduct() ) );
+        stockEntity.qty( stock.getQty() );
+        if ( stock.getExpirationDate() != null ) {
+            stockEntity.expirationDate( LocalDateTime.ofInstant( stock.getExpirationDate().toInstant(), ZoneOffset.UTC ).toLocalDate() );
+        }
+        stockEntity.lot( stock.getLot() );
+
+        return stockEntity.build();
+    }
+
+    protected List<StockEntity> stockListToStockEntityList(List<Stock> list) {
+        if ( list == null ) {
+            return null;
+        }
+
+        List<StockEntity> list1 = new ArrayList<StockEntity>( list.size() );
+        for ( Stock stock : list ) {
+            list1.add( stockToStockEntity( stock ) );
+        }
+
+        return list1;
+    }
+}
+package fr.univlille.sra1.groupeD.referencement_services.application.mapper;
+
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.StockRequest;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.StockEntity;
+import fr.univlille.sra1.groupeD.referencement_services.domain.model.Product;
+import fr.univlille.sra1.groupeD.referencement_services.domain.model.Stock;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.util.Date;
+import javax.annotation.processing.Generated;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+@Generated(
+    value = "org.mapstruct.ap.MappingProcessor",
+    date = "2025-10-13T08:10:00+0200",
+    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 21.0.8 (Oracle Corporation)"
+)
+@Component
+public class StockMapperImpl implements StockMapper {
+
+    @Autowired
+    private ProductMapper productMapper;
+
+    @Override
+    public Stock toDomain(StockEntity stockEntity) {
+        if ( stockEntity == null ) {
+            return null;
+        }
+
+        Product product = null;
+        int qty = 0;
+        Date expirationDate = null;
+        String lot = null;
+
+        product = productMapper.toDomain( stockEntity.getProduct() );
+        qty = stockEntity.getQty();
+        if ( stockEntity.getExpirationDate() != null ) {
+            expirationDate = Date.from( stockEntity.getExpirationDate().atStartOfDay( ZoneOffset.UTC ).toInstant() );
+        }
+        lot = stockEntity.getLot();
+
+        Stock stock = new Stock( product, qty, expirationDate, lot );
+
+        return stock;
+    }
+
+    @Override
+    public StockEntity toEntity(StockRequest stockRequest) {
+        if ( stockRequest == null ) {
+            return null;
+        }
+
+        StockEntity.StockEntityBuilder stockEntity = StockEntity.builder();
+
+        stockEntity.qty( stockRequest.qty );
+        if ( stockRequest.expirationDate != null ) {
+            stockEntity.expirationDate( LocalDateTime.ofInstant( stockRequest.expirationDate.toInstant(), ZoneOffset.UTC ).toLocalDate() );
+        }
+        stockEntity.lot( stockRequest.lot );
+
+        return stockEntity.build();
+    }
+}
+package fr.univlille.sra1.groupeD.referencement_services.application.mapper;
+
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.TypeRequest;
+import fr.univlille.sra1.groupeD.referencement_services.domain.model.Type;
+import javax.annotation.processing.Generated;
+import org.springframework.stereotype.Component;
+
+@Generated(
+    value = "org.mapstruct.ap.MappingProcessor",
+    date = "2025-10-13T08:10:00+0200",
+    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 21.0.8 (Oracle Corporation)"
+)
+@Component
+public class TypeMapperImpl implements TypeMapper {
+
+    @Override
+    public Type toDomain(TypeRequest typeRequest) {
+        if ( typeRequest == null ) {
+            return null;
+        }
+
+        Type type;
+
+        switch ( typeRequest ) {
+            case Classic: type = Type.Classic;
+            break;
+            case PERISHABLE: type = Type.PERISHABLE;
+            break;
+            default: throw new IllegalArgumentException( "Unexpected enum constant: " + typeRequest );
+        }
+
+        return type;
+    }
+}

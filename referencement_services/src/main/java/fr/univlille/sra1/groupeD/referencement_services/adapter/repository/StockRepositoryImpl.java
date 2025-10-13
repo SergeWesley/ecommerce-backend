@@ -7,6 +7,7 @@ import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.jpaRe
 import fr.univlille.sra1.groupeD.referencement_services.application.port.StockRepository;
 import fr.univlille.sra1.groupeD.referencement_services.exception.EntityNotFoundException;
 
+
 @Repository
 public class StockRepositoryImpl implements StockRepository {
 	
