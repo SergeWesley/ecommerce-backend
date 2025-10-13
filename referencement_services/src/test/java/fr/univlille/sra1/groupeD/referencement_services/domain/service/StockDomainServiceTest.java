@@ -23,9 +23,9 @@ public class StockDomainServiceTest {
 	public void setUp() throws ParseException {
 		this.stockDomainService = new StockDomainService();
 		this.stocks = asList(
-				new Stock(null, 0, new SimpleDateFormat("dd-MM-yyyy").parse("09-10-2026"), "REF-BAN"),
-				new Stock(null, 0, null, "REF-MILK"),
-				new Stock(null, 0, null, "REF-MUG"));
+				new Stock("", "", 0, new SimpleDateFormat("dd-MM-yyyy").parse("09-10-2026"), "REF-BAN"),
+				new Stock("", "", 0, null, "REF-MILK"),
+				new Stock("", "", 0, null, "REF-MUG"));
 	}
 	
 	@Test

@@ -2,6 +2,8 @@ package fr.univlille.sra1.groupeD.referencement_services.adapter.repository.enti
 
 import java.time.LocalDate;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -26,9 +28,11 @@ public class StockEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(optional=false, fetch = FetchType.LAZY)
-    @JoinColumn(name="product_id", nullable=false)
-    private ProductEntity product;
+    @Column(name = "product_reference", nullable = false, length = 64)
+    private String productReference;
+
+    @Column(name = "product_name", nullable = false, length = 255)
+    private String productName;
 
     @Column(nullable=false)
     private int qty;
@@ -37,9 +41,28 @@ public class StockEntity {
     
     @Column(nullable = false, unique = true)
     private String lot;
-
-	public ProductEntity getProduct() {
-		return product;
-	}    
     
+	public Long getId() {
+		return id;
+	}
+	
+	public String getProductReference() {
+		return productReference;
+	}
+
+	public String getProductName() {
+		return productName;
+	}
+
+	public int getQty() {
+		return qty;
+	}
+
+	public LocalDate getExpirationDate() {
+		return expirationDate;
+	}
+
+	public String getLot() {
+		return lot;
+	}
 }

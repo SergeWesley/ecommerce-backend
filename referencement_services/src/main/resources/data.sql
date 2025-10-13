@@ -44,17 +44,11 @@ ON CONFLICT DO NOTHING;
 -- ==========================
 -- Stock entries
 -- ==========================
-INSERT INTO referencement.stock_entries (product_id, qty, expiration_date, lot)
-SELECT id, 80, CURRENT_DATE + INTERVAL '10 days', 'LOT-BAN-10D'
-FROM referencement.products
-WHERE reference = 'REF-BAN';
+INSERT INTO referencement.stock_entries (product_reference, product_name, qty, expiration_date, lot)
+VALUES ('REF-BAN', 'Banana', 80, CURRENT_DATE + INTERVAL '10 days', 'LOT-BAN-10D');
 
-INSERT INTO referencement.stock_entries (product_id, qty, expiration_date, lot)
-SELECT id, 120, CURRENT_DATE + INTERVAL '20 days', 'LOT-MILK-20D'
-FROM referencement.products
-WHERE reference = 'REF-MILK';
+INSERT INTO referencement.stock_entries (product_reference, product_name, qty, expiration_date, lot)
+VALUES ('REF-MILK', 'Whole Milk 1L', 120, CURRENT_DATE + INTERVAL '20 days', 'LOT-MILK-20D');
 
-INSERT INTO referencement.stock_entries (product_id, qty, expiration_date, lot)
-SELECT id, 40, NULL, 'LOT-MUG-30D'
-FROM referencement.products
-WHERE reference = 'REF-MUG';
+INSERT INTO referencement.stock_entries (product_reference, product_name, qty, expiration_date, lot)
+VALUES ('REF-MUG', 'Ceramic Mug', 40, NULL, 'LOT-MUG-30D');

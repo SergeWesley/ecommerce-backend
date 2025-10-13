@@ -11,6 +11,10 @@ import fr.univlille.sra1.groupeD.referencement_services.exception.EntityNotFound
 public class StockRepositoryImpl implements StockRepository {
 	
 	private StockJPARepository jpaRepo;
+	
+	public StockRepositoryImpl(StockJPARepository jpaRepo) {
+		this.jpaRepo = jpaRepo;
+	}
 
 	@Override
 	public StockEntity findById(Long id) {
