@@ -4,24 +4,34 @@ import java.util.Date;
 
 public class Stock {
 	
-	private Product product;
+	private String productReference;
+	private String productName;
 	private int qty;
 	private Date expirationDate;
 	private String lot;
 	
-	public Stock(Product product, int qty, Date expirationDate, String lot) {
-		this.product = product;
+	public Stock(String productReference, String productName, int qty, Date expirationDate, String lot) {
+		this.productReference = productReference;
+		this.productName = productName;
 		this.qty = qty;
 		this.expirationDate = expirationDate;
 		this.lot = lot;
 	}
 
-	public Product getProduct() {
-		return product;
+	public String getProductReference() {
+		return productReference;
 	}
 
-	public void setProduct(Product product) {
-		this.product = product;
+	public void setProductReference(String productReference) {
+		this.productReference = productReference;
+	}
+
+	public String getProductName() {
+		return productName;
+	}
+
+	public void setProductName(String productName) {
+		this.productName = productName;
 	}
 
 	public int getQty() {
