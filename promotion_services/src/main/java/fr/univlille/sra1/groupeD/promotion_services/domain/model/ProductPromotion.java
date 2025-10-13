@@ -15,11 +15,16 @@ import lombok.Setter;
 public class ProductPromotion {
         
     private Long id;
-
-    private Long produitId; 
-
-    private LocalDate dateDebut;
-    private LocalDate dateFin;
-    private BigDecimal reductionPourcentage;
-    private BigDecimal reductionValeur;    
+    private Long productId; 
+    private LocalDate startDate;
+    private LocalDate endDate;
+    private BigDecimal discountPercentage;
+    private BigDecimal discountValue;   
+    
+    private boolean isActive() {
+        LocalDate now = LocalDate.now();
+        return (startDate != null && endDate != null)
+            && (now.isEqual(startDate) || now.isAfter(startDate))
+            && (now.isBefore(endDate) || now.isEqual(endDate));
+    }
 }

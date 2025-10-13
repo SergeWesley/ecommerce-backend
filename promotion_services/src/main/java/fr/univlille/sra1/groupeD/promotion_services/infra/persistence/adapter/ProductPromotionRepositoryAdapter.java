@@ -1,5 +1,6 @@
 package fr.univlille.sra1.groupeD.promotion_services.infra.persistence.adapter;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -8,20 +9,20 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.ProductPromotion;
-import fr.univlille.sra1.groupeD.promotion_services.domain.port.ProductPromtotionRepository;
+import fr.univlille.sra1.groupeD.promotion_services.domain.port.ProductPromotionRepository;
 import fr.univlille.sra1.groupeD.promotion_services.infra.persistence.entity.ProductPromotionEntity;
-import fr.univlille.sra1.groupeD.promotion_services.infra.persistence.jpa.ProductPromtionJpaRepository;
+import fr.univlille.sra1.groupeD.promotion_services.infra.persistence.jpa.ProductPromotionJpaRepository;
 import fr.univlille.sra1.groupeD.promotion_services.infra.persistence.mapper.ProductPromotionMapper;
 
 @Repository
-public class ProductPromotionRepositoryAdapter implements ProductPromtotionRepository {
+public class ProductPromotionRepositoryAdapter implements ProductPromotionRepository {
 
-    private ProductPromtionJpaRepository productPromotionJpaRepository;
+    private ProductPromotionJpaRepository productPromotionJpaRepository;
     
     @Autowired
     private ProductPromotionMapper mapper;
 
-    public ProductPromotionRepositoryAdapter(ProductPromtionJpaRepository productPromotionJpaRepository) {
+    public ProductPromotionRepositoryAdapter(ProductPromotionJpaRepository productPromotionJpaRepository) {
         this.productPromotionJpaRepository = productPromotionJpaRepository;
     }
 
@@ -48,5 +49,12 @@ public class ProductPromotionRepositoryAdapter implements ProductPromtotionRepos
     @Override
     public void deleteById(Long id) {
         productPromotionJpaRepository.deleteById(id);
+    }
+
+    @Override
+    public List<ProductPromotion> findAllActive() {
+        return productPromotionJpaRepository.findActivePromotions(LocalDate.now()).stream()
+            .map(mapper::toDomain)
+            .toList();
     }    
 }

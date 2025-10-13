@@ -19,6 +19,11 @@ public class ProductService {
 	private ProductMapper pm;
 	private ProductRepository pr;
 	
+	public ProductService(ProductMapper pm, ProductRepository pr) {
+        this.pm = pm;
+        this.pr = pr;
+    }
+	
 	
 	public ProductEntity getProduct(Long id) {
 		return this.pr.findById(id);
@@ -54,4 +59,7 @@ public class ProductService {
 		this.pr.delete(id);
 	}
 
+		public ProductEntity findByReference(String reference) {
+		return this.pr.findByReference(reference);
+	}
 }

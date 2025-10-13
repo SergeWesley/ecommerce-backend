@@ -12,10 +12,14 @@ public interface ProductMapper {
 	
 	public Product toDomain(ProductRequest productRequest);
 	
+	public Product toDomain(ProductEntity productEntity);
+	
 	public ProductResponse toResponse(Product product);
 	
 	public ProductResponse toResponse(ProductEntity productEntity);
 	
 	public ProductEntity toEntity(ProductRequest productRequest);
+
+	public ProductEntity toEntity(Product product);
 		
 }
