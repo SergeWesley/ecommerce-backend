@@ -18,7 +18,7 @@ import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.reque
 import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.response.ProductResponse;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.ProductEntity;
 import fr.univlille.sra1.groupeD.referencement_services.application.service.ProductService;
-import jakarta.persistence.EntityNotFoundException;
+import fr.univlille.sra1.groupeD.referencement_services.exception.EntityNotFoundException;
 
 @RestController
 @RequestMapping("api/product")

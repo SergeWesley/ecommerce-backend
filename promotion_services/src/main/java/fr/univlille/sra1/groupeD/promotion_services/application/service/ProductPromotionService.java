@@ -43,9 +43,9 @@ public class ProductPromotionService {
     }
 
     public ProductPromotion createProductPromotion(ProductPromotion productPromotion) {
-        List<Long> productRefs = productPromotion.getProductId();
+        List<String> productRefs = productPromotion.getProductRef();
 
-        for (Long productRef : productRefs) {
+        for (String productRef : productRefs) {
             if (!productService.existsByReference(productRef)) {
                 throw new ResourceNotFoundException("Le produit de référence " + productRef + " n'existe pas");
             }
@@ -69,7 +69,7 @@ public class ProductPromotionService {
 
         return new PromotionDetailsResponse(
             promotion.getId(),
-            promotion.getProductId(),
+            promotion.getProductRef(),
             productDtos    
         );
     }

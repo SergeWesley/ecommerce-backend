@@ -1,5 +1,6 @@
 package fr.univlille.sra1.groupeD.promotion_services.infra.client;
 
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -29,33 +30,36 @@ public class ProductServiceClient implements ProductServicePort {
     }
 
     @Override
-    public boolean existsByReference(Long productReference) {
-        return true;
-        // Boolean exists = webClient.get()
-        //     .uri("/products/exists/{reference}", productReference)
-        //     .retrieve()
-        //     .bodyToMono(Boolean.class)
-        //     .block();
+    public boolean existsByReference(String productReference) {
+        Boolean exists = webClient.get()
+        .uri("product/exists/reference/{reference}", productReference)
+        .retrieve()
+        .bodyToMono(Boolean.class)
+        .block();
 
-        // return Boolean.TRUE.equals(exists);
+        return Boolean.TRUE.equals(exists);
     }
 
     @Override
     public List<Product> getProductsByPromotionId(Long promotionId) {
+        try {
+            List<ProductResponseDto> responseDtos = webClient.get()
+            .uri("/produits?promotionId={id}", promotionId)
+            .retrieve()
+            .bodyToFlux(ProductResponseDto.class)
+            .collectList()
+            .block();
 
-        return List.of();
+            if (responseDtos == null) {
+                return Collections.emptyList();
+            }
 
-        // List<ProductResponseDto> responseDtos = webClient.get()
-        //     .uri("/produits?promotionId={id}", promotionId)
-        //     .retrieve()
-        //     .bodyToFlux(ProductResponseDto.class)
-        //     .collectList()
-        //     .block();
-
-        // return responseDtos.stream()
-        //     .map(productResponseMapper::toDomain)
-        //     .toList();
-        
+            return responseDtos.stream()
+                .map(productResponseMapper::toDomain)
+                .toList();
+        } catch (Exception e) {
+            return Collections.emptyList();
+        }
     }
 
     @Override

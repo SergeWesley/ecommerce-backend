@@ -12,7 +12,7 @@ public interface ProductServicePort {
      * @param productReference la référence du produit à vérifier
      * @return true si le produit existe, false sinon
      */
-    boolean existsByReference(Long productReference);
+    boolean existsByReference(String productReference);
 
     /**
      * Récupère tous les produits liés à une promotion donnée.

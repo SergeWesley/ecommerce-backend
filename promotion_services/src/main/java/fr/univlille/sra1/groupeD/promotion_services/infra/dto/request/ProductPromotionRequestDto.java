@@ -15,7 +15,7 @@ import lombok.Setter;
 @AllArgsConstructor
 public class ProductPromotionRequestDto {
       
-    private List<Long> productId; 
+    private List<String> productRef; 
     private LocalDate startDate;
     private LocalDate endDate;
     private BigDecimal discountPercentage;
