@@ -2,6 +2,7 @@ package fr.univlille.sra1.groupeD.referencement_services.domain.service;
 
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import fr.univlille.sra1.groupeD.referencement_services.domain.model.Stock;
 
@@ -35,6 +36,19 @@ public class StockDomainService {
 		if (updateExpirationDate) {
 			stock.setExpirationDate(expirationDate);
 		}
+	}
+	
+	/**
+	 * Filter the stocks list in parameter by checking 
+	 * if the date of a stock is before the current date then return a new list.
+	 * @param stocks
+	 * @return
+	 */
+	public List<Stock> getFilteredExpiredStocks(List<Stock> stocks) {
+		return stocks.stream()
+				.filter(stock ->(
+				stock.getExpirationDate() != null && stock.getExpirationDate().before(new Date())))
+				.collect(Collectors.toList());
 	}
 	
 }
