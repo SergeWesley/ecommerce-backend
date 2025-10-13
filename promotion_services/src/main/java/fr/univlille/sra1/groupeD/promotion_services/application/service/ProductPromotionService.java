@@ -2,25 +2,33 @@ package fr.univlille.sra1.groupeD.promotion_services.application.service;
 
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import fr.univlille.sra1.groupeD.promotion_services.application.mapper.ProductResponseMapper;
+import fr.univlille.sra1.groupeD.promotion_services.domain.model.Product;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.ProductPromotion;
-import fr.univlille.sra1.groupeD.promotion_services.domain.port.ProductPromtotionRepository;
+import fr.univlille.sra1.groupeD.promotion_services.domain.port.ProductPromotionRepository;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.PromotionEventPublisherPort;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.external.ProductServicePort;
 import fr.univlille.sra1.groupeD.promotion_services.exception.ResourceNotFoundException;
+import fr.univlille.sra1.groupeD.promotion_services.infra.dto.response.ProductResponseDto;
+import fr.univlille.sra1.groupeD.promotion_services.infra.dto.response.PromotionDetailsResponse;
 
 @Service
 public class ProductPromotionService {
 
-    private final ProductPromtotionRepository productPromtotionRepository;
+    private final ProductPromotionRepository productPromtotionRepository;
 
     private final ProductServicePort productService;
 
     private final PromotionEventPublisherPort promotionEventPublisher;
 
+    @Autowired
+    private ProductResponseMapper mapper;
+
     public ProductPromotionService(
-        ProductPromtotionRepository productPromtotionRepository,
+        ProductPromotionRepository productPromtotionRepository,
         ProductServicePort productServiceClient,
         PromotionEventPublisherPort promotionEventPublisher
     ) 
@@ -30,12 +38,12 @@ public class ProductPromotionService {
         this.promotionEventPublisher = promotionEventPublisher;
     }
 
-    public List<ProductPromotion> getAllProductPromotions() {
-        return productPromtotionRepository.findAll();
+    public List<ProductPromotion> getAllActiveProductPromotions() {
+        return productPromtotionRepository.findAllActive();
     }
 
     public ProductPromotion createPromotion(ProductPromotion productPromotion) {
-        Long productRef = productPromotion.getProduitId();
+        Long productRef = productPromotion.getProductId();
 
         if (!productService.existsByReference(productRef)) {
             throw new ResourceNotFoundException("Le produit de référence " + productRef + " n'existe pas");
@@ -45,5 +53,22 @@ public class ProductPromotionService {
         promotionEventPublisher.publishPromotionCreated(saveProductPromotion);
         
         return saveProductPromotion;
+    }
+
+    public PromotionDetailsResponse getPromotionDetailsWithProducts(Long id) {
+        ProductPromotion promotion = productPromtotionRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Promotion non trouvée : " + id));
+
+        List<Product> products = productService.getProductsByPromotionId(id);
+
+        List<ProductResponseDto> productDtos = products.stream()
+            .map(mapper::toDto)
+            .toList();
+
+        return new PromotionDetailsResponse(
+            promotion.getId(),
+            promotion.getProductId(),
+            productDtos    
+        );
     }
 }
