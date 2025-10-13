@@ -34,7 +34,7 @@ public class ProductRepositoryImpl implements ProductRepository{
 	@Override
 	public Page<ProductEntity> searchProduct(List<String> categories, String name, String reference,
 			int page) {
-		Specification<ProductEntity> spec = ProductSpecifications.hasCategories(categories); ;
+		Specification<ProductEntity> spec = ProductSpecifications.hasCategories(categories);
 		spec = spec == null ? ProductSpecifications.nameStartsWith(name) : spec.and(ProductSpecifications.nameStartsWith(name));
 		spec = spec == null ? ProductSpecifications.referenceStartsWith(reference) : spec.and(ProductSpecifications.referenceStartsWith(reference));
 		Pageable pageable = PageRequest.of(0, 10);
