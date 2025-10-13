@@ -27,7 +27,7 @@ public class StockEntity {
     private Long id;
 
     @ManyToOne(optional=false, fetch = FetchType.LAZY)
-    @JoinColumn(name="product_reference", referencedColumnName = "reference", nullable=false)
+    @JoinColumn(name="product_id", nullable=false)
     private ProductEntity product;
 
     @Column(nullable=false)

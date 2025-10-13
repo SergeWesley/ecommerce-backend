@@ -55,6 +55,6 @@ FROM referencement.products
 WHERE reference = 'REF-MILK';
 
 INSERT INTO referencement.stock_entries (product_id, qty, expiration_date, lot)
-SELECT id, 40, NULL, NULL
+SELECT id, 40, NULL, 'LOT-MUG-30D'
 FROM referencement.products
 WHERE reference = 'REF-MUG';
