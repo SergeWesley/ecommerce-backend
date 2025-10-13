@@ -14,8 +14,8 @@ import lombok.Setter;
 @AllArgsConstructor
 public class PromotionCreatedEvent {
 
+    private Long promotionId;  
     private Long produitId; 
-
     private LocalDate dateDebut;
     private LocalDate dateFin;
     private BigDecimal reductionPourcentage;
