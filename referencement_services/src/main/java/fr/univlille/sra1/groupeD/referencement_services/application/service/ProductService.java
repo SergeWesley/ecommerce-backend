@@ -1,5 +1,7 @@
 package fr.univlille.sra1.groupeD.referencement_services.application.service;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -15,11 +17,14 @@ import fr.univlille.sra1.groupeD.referencement_services.application.port.Product
 
 @Service
 public class ProductService {
-	
-	private ProductMapper pm;
-	private ProductRepository pr;
-	
-	
+
+  private final ProductMapper pm;
+  private final ProductRepository pr;
+
+  public ProductService(ProductMapper pm, ProductRepository pr) {
+    this.pm = pm;
+    this.pr = pr;
+  }
 	public ProductEntity getProduct(Long id) {
 		return this.pr.findById(id);
 	}
