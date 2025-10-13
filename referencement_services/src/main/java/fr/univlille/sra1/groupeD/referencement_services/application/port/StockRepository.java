@@ -14,6 +14,8 @@ public interface StockRepository {
 	
 	public void deleteById(Long id);
 	
+	public void deleteByLot(String lot);
+	
 	
 
 }

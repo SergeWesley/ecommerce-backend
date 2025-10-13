@@ -38,5 +38,12 @@ public class StockRepositoryImpl implements StockRepository {
 	public void deleteById(Long id) {
 		this.jpaRepo.deleteById(id);
 	}
+	
+	@Override
+	public void deleteByLot(String lot) {
+		StockEntity stock = this.jpaRepo.findByLot(lot).orElseThrow(
+				() -> new EntityNotFoundException("Stock not found"));
+		this.jpaRepo.delete(stock);
+	}
 
 }

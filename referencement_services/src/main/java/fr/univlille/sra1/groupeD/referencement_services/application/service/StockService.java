@@ -92,4 +92,8 @@ public class StockService {
 		return filteredExpiredStocks.stream().map(this.sm::toExpiredStockResponse).collect(Collectors.toList());
 	}
 
+	public void removeStockByLot(String lot) {
+		this.sr.deleteByLot(lot);
+	}
+
 }
