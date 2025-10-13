@@ -5,6 +5,7 @@ import org.springframework.stereotype.Repository;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.StockEntity;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.jpaRepository.StockJPARepository;
 import fr.univlille.sra1.groupeD.referencement_services.application.port.StockRepository;
+import fr.univlille.sra1.groupeD.referencement_services.exception.EntityNotFoundException;
 
 @Repository
 public class StockRepositoryImpl implements StockRepository {
@@ -13,7 +14,8 @@ public class StockRepositoryImpl implements StockRepository {
 
 	@Override
 	public StockEntity findById(Long id) {
-		return this.jpaRepo.findById(id).get();
+		return this.jpaRepo.findById(id).orElseThrow(
+				() -> new EntityNotFoundException("Stock not found"));
 	}
 
 	@Override

@@ -27,9 +27,9 @@ public class StockController {
 		return this.stockService.getStock(id);
 	}
 	
-	@PostMapping("/add") 
-	public Stock addStock(@RequestBody StockRequest stockRequest) {
-		return this.stockService.addStock(stockRequest);
+	@PostMapping("/update") 
+	public Stock updateStock(@RequestBody StockRequest stockRequest) {
+		return this.stockService.updateStock(stockRequest);
 	}
 	
 	@DeleteMapping("/delete/{id}")

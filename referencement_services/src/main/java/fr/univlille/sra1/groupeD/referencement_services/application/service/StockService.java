@@ -3,6 +3,8 @@ package fr.univlille.sra1.groupeD.referencement_services.application.service;
 import java.util.List;
 
 import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.StockRequest;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.ProductEntity;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.StockEntity;
 import fr.univlille.sra1.groupeD.referencement_services.application.mapper.ProductMapper;
 import fr.univlille.sra1.groupeD.referencement_services.application.mapper.StockMapper;
 import fr.univlille.sra1.groupeD.referencement_services.application.port.ProductRepository;
@@ -32,7 +34,7 @@ public class StockService {
 	 * @param stock
 	 * @return
 	 */
-	public Stock addStock(StockRequest stock) {
+	public Stock updateStock(StockRequest stock) {
 		Product product = this.pm.toDomain(this.pr.findByReference(stock.productReference));
 		if (product.getType() == Type.Classic && stock.updateExpirationDate) {
 			throw new IllegalArgumentException("An Expiration date update found for a product not perishable.");
@@ -40,7 +42,7 @@ public class StockService {
 		List<Stock> stocks = product.getStock();
 		Stock existingStock = this.stockDomainService.getExistingStock(stocks, stock.lot);
 		if (existingStock != null) {
-			this.stockDomainService.updateStock(existingStock, stock.expirationDate, stock.qty, stock.updateExpirationDate);
+			this.stockDomainService.updateExistingStock(existingStock, stock.expirationDate, stock.qty, stock.updateExpirationDate);
 		}
 		else {
 			existingStock = new Stock(product, stock.qty, stock.expirationDate, stock.lot);
@@ -50,9 +52,16 @@ public class StockService {
 		return existingStock;
 	}
 
-	
+	/**
+	 * Find the stock by his id and removes stock from its product to remove stock by 
+	 * Cascade.
+	 * @param id
+	 */
 	public void removeStock(Long id) {
-		this.sr.deleteById(id);
+		StockEntity stock = this.sr.findById(id);
+		ProductEntity product = stock.getProduct();
+		product.getStock().remove(stock);
+		this.pr.save(product);
 	}
 
 }

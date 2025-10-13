@@ -30,7 +30,7 @@ public class StockDomainService {
 	 * @param expirationDate
 	 * @param qty
 	 */
-	public void updateStock(Stock stock, Date expirationDate, int qty, boolean updateExpirationDate) {
+	public void updateExistingStock(Stock stock, Date expirationDate, int qty, boolean updateExpirationDate) {
 		stock.setQty(stock.getQty() + qty);
 		if (updateExpirationDate) {
 			stock.setExpirationDate(expirationDate);

@@ -4,6 +4,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import fr.univlille.sra1.groupeD.referencement_services.domain.model.Stock;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -58,4 +59,8 @@ public class ProductEntity {
     
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<StockEntity> stock;
+
+	public List<StockEntity> getStock() {
+		return this.stock;
+	}
 }

@@ -27,7 +27,7 @@ public class StockEntity {
     private Long id;
 
     @ManyToOne(optional=false, fetch = FetchType.LAZY)
-    @JoinColumn(name="product_id", nullable=false)
+    @JoinColumn(name="product_reference", referencedColumnName = "reference", nullable=false)
     private ProductEntity product;
 
     @Column(nullable=false)
@@ -36,5 +36,10 @@ public class StockEntity {
     private LocalDate expirationDate;
     
     @Column(nullable = false, unique = true)
-    private String lot;               
+    private String lot;
+
+	public ProductEntity getProduct() {
+		return product;
+	}    
+    
 }
