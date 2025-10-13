@@ -6,7 +6,7 @@ import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.reque
 import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.StockEntity;
 import fr.univlille.sra1.groupeD.referencement_services.domain.model.Stock;
 
-@Mapper(componentModel = "spring", uses = {ProductMapper.class})
+@Mapper(componentModel = "spring")
 public interface StockMapper {
 	
 	public Stock toDomain(StockEntity stockEntity);

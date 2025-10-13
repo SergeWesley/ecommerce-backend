@@ -18,13 +18,15 @@ import fr.univlille.sra1.groupeD.referencement_services.application.port.Product
 @Service
 public class ProductService {
 
-  private final ProductMapper pm;
-  private final ProductRepository pr;
-
-  public ProductService(ProductMapper pm, ProductRepository pr) {
-    this.pm = pm;
-    this.pr = pr;
-  }
+	
+	private ProductMapper pm;
+	private ProductRepository pr;
+	
+	public ProductService(ProductMapper pm, ProductRepository pr) {
+        this.pm = pm;
+        this.pr = pr;
+    }
+	
 	public ProductEntity getProduct(Long id) {
 		return this.pr.findById(id);
 	}

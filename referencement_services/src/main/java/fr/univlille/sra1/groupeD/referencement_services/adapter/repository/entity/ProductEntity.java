@@ -4,6 +4,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -56,6 +58,52 @@ public class ProductEntity {
     @Builder.Default
     private Set<CategoryEntity> categories = new HashSet<>();
     
-    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "product_reference", referencedColumnName = "reference")
+    @JsonManagedReference
     private List<StockEntity> stock;
+
+    
+    
+	public Long getId() {
+		return id;
+	}
+
+
+
+	public String getReference() {
+		return reference;
+	}
+
+
+
+	public String getName() {
+		return name;
+	}
+
+
+
+	public float getPrice() {
+		return price;
+	}
+
+
+
+	public ProductType getType() {
+		return type;
+	}
+
+
+
+	public Set<CategoryEntity> getCategories() {
+		return categories;
+	}
+
+
+
+	public List<StockEntity> getStock() {
+		return this.stock;
+	}
+	
+	
 }
