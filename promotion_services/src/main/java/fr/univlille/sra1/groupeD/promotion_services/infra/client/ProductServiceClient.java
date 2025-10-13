@@ -1,10 +1,13 @@
 package fr.univlille.sra1.groupeD.promotion_services.infra.client;
 
+import fr.univlille.sra1.groupeD.promotion_services.domain.model.ProductPromotion;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.external.ProductServicePort;
+
+import java.util.List;
 
 @Component
 public class ProductServiceClient implements ProductServicePort {
@@ -28,4 +31,11 @@ public class ProductServiceClient implements ProductServicePort {
 
         // return Boolean.TRUE.equals(exists);
     }
+
+    @Override
+    public List<ProductPromotion> getByReference(Long productReference) {
+        return List.of();
+    }
+
+
 }

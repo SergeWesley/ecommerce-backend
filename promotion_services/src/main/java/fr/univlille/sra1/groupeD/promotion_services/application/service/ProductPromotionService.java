@@ -34,6 +34,11 @@ public class ProductPromotionService {
         return productPromtotionRepository.findAll();
     }
 
+    public List<ProductPromotion> getAllProductPromotionsByReference(Long reference) {
+        if(! (this.productService.existsByReference(reference))) throw new IllegalArgumentException("Le produit n'existe pas");
+        return this.productService.getByReference(reference);
+    }
+
     public List<ProductPromotion> getProductPromotionsByIdProduct(Long idProduct) {
         return productPromtotionRepository.findById(idProduct).stream().toList();
     }

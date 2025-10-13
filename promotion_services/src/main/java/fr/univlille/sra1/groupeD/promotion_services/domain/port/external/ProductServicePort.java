@@ -1,5 +1,9 @@
 package fr.univlille.sra1.groupeD.promotion_services.domain.port.external;
 
+import fr.univlille.sra1.groupeD.promotion_services.domain.model.ProductPromotion;
+
+import java.util.List;
+
 public interface ProductServicePort {
 
     /**
@@ -9,4 +13,6 @@ public interface ProductServicePort {
      * @return true si le produit existe, false sinon
      */
     boolean existsByReference(Long productReference);
+
+    List<ProductPromotion> getByReference(Long productReference);
 }

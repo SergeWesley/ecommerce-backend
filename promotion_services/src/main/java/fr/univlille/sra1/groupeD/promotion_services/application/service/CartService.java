@@ -8,7 +8,6 @@ import fr.univlille.sra1.groupeD.promotion_services.domain.model.Cart;
 
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.CartItem;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.ProductPromotion;
-import fr.univlille.sra1.groupeD.promotion_services.infra.client.ProductServiceClient;
 import org.springframework.stereotype.Service;
 
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.CartRepository;
@@ -18,14 +17,12 @@ public class CartService {
 
     private final CartRepository cartRepository;
 
-    private final ProductServiceClient  productServiceClient;
+    private final ProductPromotionService  productService;
 
-    private final ProductPromotionService productPromotionService;
 
-    public CartService(CartRepository cartRepositoryPort,  ProductServiceClient productServiceClient,  ProductPromotionService productPromotionService) {
+    public CartService(CartRepository cartRepositoryPort,  ProductPromotionService productServiceClient,  ProductPromotionService productPromotionService) {
         this.cartRepository = cartRepositoryPort;
-        this.productServiceClient =  productServiceClient;
-        this.productPromotionService = productPromotionService;
+        this.productService =  productServiceClient;
     }
 
     public List<Cart> getAllCarts() {
@@ -44,11 +41,9 @@ public class CartService {
         Cart cart = cartRepository.findById(idCart)
                 .orElseThrow(() -> new RuntimeException("Panier introuvable"));
 
-        if(! (this.productServiceClient.existsByReference(idProduct))) throw new IllegalArgumentException("Le product n'existe pas");
 
-        List<ProductPromotion> productsPromotion = this.productPromotionService.getProductPromotionsByIdProduct(idProduct);
+        List<ProductPromotion> productsPromotion = this.productService.getAllProductPromotionsByReference(idProduct);
 
-        //TODO aussi recup via productServiceClient si pas assez dans productsPromotion
 
         CartItem item = cart.getItems().stream()
                 .filter(i -> i.getProductId().equals(idProduct))
@@ -61,7 +56,7 @@ public class CartService {
                     item.setAppliedDiscount(item.getAppliedDiscount().add(productsPromotion.getFirst().getReductionValeur()));
                     productsPromotion.removeFirst();
             }
-            item.setQuantite(item.getQuantite() + quantity);
+            item.setQuantite(Integer.valueOf(item.getQuantite() + quantity));
         } else {
             // Nouveau produit : on crée un nouvel item
             CartItem newItem = new CartItem();
@@ -73,7 +68,7 @@ public class CartService {
                 productsPromotion.removeFirst();
 
             }
-            newItem.setQuantite(quantity);
+            newItem.setQuantite(Integer.valueOf(quantity));
             cart.getItems().add(newItem);
         }
 
