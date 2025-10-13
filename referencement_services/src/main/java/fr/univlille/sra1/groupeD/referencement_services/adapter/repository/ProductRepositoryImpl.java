@@ -7,6 +7,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Repository;
 
 import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.ProductRequest;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.ProductEntity;
@@ -16,9 +17,14 @@ import fr.univlille.sra1.groupeD.referencement_services.application.port.Product
 import fr.univlille.sra1.groupeD.referencement_services.exception.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 
+@Repository
 public class ProductRepositoryImpl implements ProductRepository{
 	
-	private ProductJPARepository jpaRepo;
+	private final ProductJPARepository jpaRepo;
+
+	public ProductRepositoryImpl(ProductJPARepository jpaRepo) {
+		this.jpaRepo = jpaRepo;
+	}
 	
 	@Override
 	public ProductEntity findById(Long id) {
@@ -37,7 +43,7 @@ public class ProductRepositoryImpl implements ProductRepository{
 		Specification<ProductEntity> spec = ProductSpecifications.hasCategories(categories);
 		spec = spec == null ? ProductSpecifications.nameStartsWith(name) : spec.and(ProductSpecifications.nameStartsWith(name));
 		spec = spec == null ? ProductSpecifications.referenceStartsWith(reference) : spec.and(ProductSpecifications.referenceStartsWith(reference));
-		Pageable pageable = PageRequest.of(0, 10);
+		Pageable pageable = PageRequest.of(page, 10);
 		return jpaRepo.findAll(spec, pageable);
 	}
 

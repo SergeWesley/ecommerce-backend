@@ -6,10 +6,15 @@ import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entit
 import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.jpaRepository.StockJPARepository;
 import fr.univlille.sra1.groupeD.referencement_services.application.port.StockRepository;
 
+
 @Repository
 public class StockRepositoryImpl implements StockRepository {
 	
-	private StockJPARepository jpaRepo;
+	private final StockJPARepository jpaRepo;
+
+	public StockRepositoryImpl(StockJPARepository jpaRepo) {
+		this.jpaRepo = jpaRepo;
+	}
 
 	@Override
 	public StockEntity findById(Long id) {

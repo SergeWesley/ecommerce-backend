@@ -8,7 +8,6 @@ import org.springframework.stereotype.Repository;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.ProductRequest;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.ProductEntity;
 
-@Repository
 public interface ProductRepository {
 	
 	public ProductEntity findById(Long id);

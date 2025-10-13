@@ -3,6 +3,12 @@ package fr.univlille.sra1.groupeD.referencement_services.application.service;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import fr.univlille.sra1.groupeD.referencement_services.application.mapper.ProductMapper;
+import fr.univlille.sra1.groupeD.referencement_services.application.mapper.StockMapper;
+import fr.univlille.sra1.groupeD.referencement_services.application.port.ProductRepository;
+import fr.univlille.sra1.groupeD.referencement_services.application.port.StockRepository;
+import fr.univlille.sra1.groupeD.referencement_services.domain.service.StockDomainService;
+
 @Configuration
 public class ServiceConfig {
 
@@ -12,12 +18,16 @@ public class ServiceConfig {
     }
 
     @Bean
-    public ProductService productService() {
-        return new ProductService();
+    public ProductService productService(ProductMapper pm, ProductRepository pr) {
+        return new ProductService(pm, pr);
     }
 
     @Bean
-    public StockService stockService() {
-        return new StockService();
+    public StockService stockService(StockMapper sm,
+            ProductMapper pm,
+            StockRepository sr,
+            ProductRepository pr,
+            StockDomainService stockDomainService) {
+        return new StockService(sm, pm, sr, pr, stockDomainService);
     }
 }

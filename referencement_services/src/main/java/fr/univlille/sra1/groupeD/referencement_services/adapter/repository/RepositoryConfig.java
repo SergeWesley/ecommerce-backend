@@ -8,15 +8,5 @@ import fr.univlille.sra1.groupeD.referencement_services.application.port.StockRe
 
 @Configuration
 public class RepositoryConfig {
-	
-	@Bean 
-	public ProductRepository productRepository() {
-		return new ProductRepositoryImpl();
-	}
-	
-	@Bean 
-	public StockRepository stockRepository() {
-		return new StockRepositoryImpl();
-	}
 
 }

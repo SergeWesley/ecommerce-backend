@@ -13,13 +13,23 @@ import fr.univlille.sra1.groupeD.referencement_services.domain.model.Type;
 import fr.univlille.sra1.groupeD.referencement_services.domain.service.StockDomainService;
 
 public class StockService {
+	private final StockMapper sm;
+	private final ProductMapper pm;		
+	private final StockRepository sr;
+	private final ProductRepository pr;
+	private final StockDomainService stockDomainService;
 	
-	private StockMapper sm;
-	private ProductMapper pm;
-	private StockRepository sr;
-	private ProductRepository pr;
-	private StockDomainService stockDomainService;
-	
+	public StockService(StockMapper sm,
+			ProductMapper pm,
+			StockRepository sr,
+			ProductRepository pr,
+			StockDomainService stockDomainService) {
+		this.sm = sm;
+		this.pm = pm;
+		this.sr = sr;
+		this.pr = pr;
+		this.stockDomainService = stockDomainService;
+	}
 	public Stock getStock(Long id) {
 		return this.sm.toDomain(this.sr.findById(id));
 	}
