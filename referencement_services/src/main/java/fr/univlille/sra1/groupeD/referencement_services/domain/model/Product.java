@@ -1,6 +1,5 @@
 package fr.univlille.sra1.groupeD.referencement_services.domain.model;
 
-import java.util.Date;
 import java.util.List;
 
 public class Product {
@@ -8,17 +7,15 @@ public class Product {
 	private String reference; 
 	private String name;
 	private float price; 
-	private Date expires; 
 	private List<Category> categories;
 	private List<Stock> stock;
 	private final Type type;
 	
-	public Product(String reference, String name, float price, Date expires, List<Category> categories,
+	public Product(String reference, String name, float price, List<Category> categories,
 			List<Stock> stock, Type type) {
 		this.reference = reference;
 		this.name = name;
 		this.price = price;
-		this.expires = expires;
 		this.categories = categories;
 		this.stock = stock;
 		this.type = type;
@@ -46,14 +43,6 @@ public class Product {
 
 	public void setPrice(float price) {
 		this.price = price;
-	}
-
-	public Date getExpires() {
-		return expires;
-	}
-
-	public void setExpires(Date expires) {
-		this.expires = expires;
 	}
 
 	public List<Category> getCategories() {

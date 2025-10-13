@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -13,12 +14,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.response.*;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.ProductRequest;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.response.ProductResponse;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.ProductEntity;
 import fr.univlille.sra1.groupeD.referencement_services.application.service.ProductService;
-import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.*;
+import jakarta.persistence.EntityNotFoundException;
 
 @RestController
-@RequestMapping("api/{user}/product")
+@RequestMapping("api/product")
 public class ProductController {
 	
 	private ProductService ps;
@@ -27,19 +30,24 @@ public class ProductController {
 		this.ps = ps;
 	}
 	
+	@GetMapping("/{id}")
+	public ProductEntity getProduct(@PathVariable Long id) {
+		return this.ps.getProduct(id);
+	}
+	
 	/**
 	 * HTTP request to find a product by its categories, name, reference.
 	 * The user can choose to paginate products
 	 * @return a products page with their reference, name and price. 
 	 */
 	@GetMapping("/search")
-	public ResponseEntity<Page<ProductResponse>> searchProduct(
-			@RequestParam List<CategoryRequest> categoriesRequest,
-			@RequestParam String name, 
-			@RequestParam int id,
-			int page
+	public Page<ProductResponse> searchProduct(
+			@RequestParam(required = false) List<String> categories,
+			@RequestParam(required = false) String name, 
+			@RequestParam(required = false) String reference,
+			@RequestParam(defaultValue = "0") int page
 			) {
-		return ResponseEntity.ok(this.ps.searchProduct(categoriesRequest, name, id, page));
+		return this.ps.searchProduct(categories, name, reference, page);
 	}
 	
 	/**
@@ -49,9 +57,8 @@ public class ProductController {
 	 * @return
 	 */
 	@PutMapping("/modify/{productID}")
-	public ResponseEntity<Boolean> modifyProduct(@PathVariable int id, @RequestBody ProductRequest productRequest) {
-		// return ResponseEntity.ok(this.ps.modifyProduct(productRequest));
-		return null;
+	public ResponseEntity<Boolean> modifyProduct(@PathVariable Long id, @RequestBody ProductRequest productRequest) {
+		return ResponseEntity.ok(this.ps.modifyProduct(id, productRequest));
 	}
 	
 	/**
@@ -60,9 +67,33 @@ public class ProductController {
 	 * @return
 	 */
 	@PostMapping("/add") 
-	public ResponseEntity<Boolean> addProduct(@RequestBody ProductRequest productRequest) {
-		// return ResponseEntity.ok(this.ps.addProduct(productRequest)));
-		return null;
+	public ProductEntity addProduct(@RequestBody ProductRequest productRequest) {
+		 return this.ps.addProduct(productRequest);
 	}
+	
+	@DeleteMapping("/delete/{id}")
+	public void deleteProduct(@PathVariable Long id) {
+		this.ps.deleteProduct(id);
+	}
+
+	@GetMapping("/exists/reference/{reference}")
+	public ResponseEntity<Boolean> existsByReference(@PathVariable String reference) {
+		try {
+			this.ps.findByReference(reference);
+			return ResponseEntity.ok(true);
+		} catch (EntityNotFoundException e) {
+			return ResponseEntity.ok(false);
+		}
+	}
+
+	@GetMapping("/exists/{productId}")
+	public ResponseEntity<Boolean> existsById(@PathVariable Long productId) {
+		try {
+			this.ps.getProduct(productId);
+			return ResponseEntity.ok(true);
+		} catch (Exception e) {
+			return ResponseEntity.ok(false);
+		}
+ 	}
 
 }

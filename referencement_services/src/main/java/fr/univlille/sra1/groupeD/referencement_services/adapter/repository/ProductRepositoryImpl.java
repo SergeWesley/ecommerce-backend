@@ -1,21 +1,95 @@
 package fr.univlille.sra1.groupeD.referencement_services.adapter.repository;
 
+import java.lang.reflect.Field;
 import java.util.List;
 
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Repository;
 
-import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.CategoryRequest;
-import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.response.ProductResponse;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.ProductRequest;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.ProductEntity;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.jpaRepository.ProductJPARepository;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.jpaRepository.ProductSpecifications;
 import fr.univlille.sra1.groupeD.referencement_services.application.port.ProductRepository;
+import fr.univlille.sra1.groupeD.referencement_services.exception.EntityNotFoundException;
+import jakarta.transaction.Transactional;
 
+@Repository
 public class ProductRepositoryImpl implements ProductRepository{
 	
 	private ProductJPARepository jpaRepo;
+	
+	public ProductRepositoryImpl(ProductJPARepository jpaRepo) {
+		this.jpaRepo = jpaRepo;
+	}
+	
+	@Override
+	public ProductEntity findById(Long id) {
+		return this.jpaRepo.findById(id).get();
+	}
+	
+	@Override
+	public ProductEntity findByReference(String reference) {
+		return this.jpaRepo.findByReference(reference)
+				.orElseThrow(() -> new EntityNotFoundException("Product " + reference + " not found"));
+	}
 
-	public Page<ProductResponse> findBy(List<CategoryRequest> categories, String name, int id) {
-		// TODO Auto-generated method stub
-		return null;
+	@Override
+	public Page<ProductEntity> searchProduct(List<String> categories, String name, String reference,
+			int page) {
+		Specification<ProductEntity> spec = ProductSpecifications.hasCategories(categories); ;
+		spec = spec == null ? ProductSpecifications.nameStartsWith(name) : spec.and(ProductSpecifications.nameStartsWith(name));
+		spec = spec == null ? ProductSpecifications.referenceStartsWith(reference) : spec.and(ProductSpecifications.referenceStartsWith(reference));
+		Pageable pageable = PageRequest.of(0, page);
+		return jpaRepo.findAll(spec, pageable);
+	}
+
+	@Override
+	public ProductEntity save(ProductEntity entity) {
+		return this.jpaRepo.save(entity);
+	}
+	
+	@Override
+	public void delete(Long id) {
+		this.jpaRepo.deleteById(id);
+	}
+
+	@Override
+	@Transactional
+	public boolean modify(Long id, ProductRequest request) {
+		 ProductEntity entity = this.jpaRepo.findById(id)
+				 .orElseThrow(() -> new EntityNotFoundException("Product " + id + " not found"));
+		 this.transfertFieldsValuesFromRequestToEntity(entity, request);
+		 return true;
+	}
+	
+	/**
+	 * Copy non null Field from the object request to the object entity.
+	 * @param entity
+	 * @param request
+	 */
+	public void transfertFieldsValuesFromRequestToEntity(Object entity, Object request) {
+		Field[] requestFieldList = request.getClass().getDeclaredFields();
+		for (Field f : requestFieldList) {
+			f.setAccessible(true);
+			try {
+				Object value = f.get(request);
+				if (value != null) {
+					String fieldName = f.getName();
+					Field entityField = entity.getClass().getDeclaredField(fieldName);
+					entityField.setAccessible(true);
+	                if (entityField.getType().isAssignableFrom(f.getType())) {
+	                    entityField.set(entity, value);
+	                }
+				}
+			} catch (NoSuchFieldException | IllegalAccessException e) {
+                continue;
+            }
+			
+		}
 	}
 	
 }
