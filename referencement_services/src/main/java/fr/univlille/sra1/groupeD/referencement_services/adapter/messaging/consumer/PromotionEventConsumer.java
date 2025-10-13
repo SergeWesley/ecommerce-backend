@@ -16,7 +16,7 @@ public class PromotionEventConsumer {
 
     @KafkaListener(topics = "promotion-created", groupId = "referencement")
     public void onPromotionCreated(PromotionCreatedEvent event) {
-        productService.applyPromotion(//todo implement this method in ProductService
+        productService.applyPromotion(
                 event.produitId,
                 event.reductionPourcentage,
                 event.reductionValeur,

@@ -62,4 +62,31 @@ public class ProductService {
 		public ProductEntity findByReference(String reference) {
 		return this.pr.findByReference(reference);
 	}
+
+		public void applyPromotion(Long productId, BigDecimal percent, BigDecimal value, LocalDate from, LocalDate to) {
+
+		ProductEntity entity = pr.findById(productId);
+		if (entity == null) {
+		return;
+		}
+
+		LocalDate today = LocalDate.now();
+		if (from != null && to != null && (today.isBefore(from) || today.isAfter(to))) {
+		return;
+		}
+
+		float basePrice = entity.getPrice();
+		float newPrice = basePrice;
+
+		if (percent != null) {
+		newPrice = basePrice * (1f - percent.floatValue() / 100f);
+		} else if (value != null) {
+		newPrice = basePrice - value.floatValue();
+		}
+
+		if (newPrice < 0f) newPrice = 0f;
+
+		entity.setPrice(newPrice);
+		pr.save(entity);
+	}
 }
