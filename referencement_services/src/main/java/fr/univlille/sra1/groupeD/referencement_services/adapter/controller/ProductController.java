@@ -18,6 +18,7 @@ import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.reque
 import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.response.ProductResponse;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.ProductEntity;
 import fr.univlille.sra1.groupeD.referencement_services.application.service.ProductService;
+import jakarta.persistence.EntityNotFoundException;
 
 @RestController
 @RequestMapping("api/product")
@@ -57,8 +58,7 @@ public class ProductController {
 	 */
 	@PutMapping("/modify/{productID}")
 	public ResponseEntity<Boolean> modifyProduct(@PathVariable Long id, @RequestBody ProductRequest productRequest) {
-		// return ResponseEntity.ok(this.ps.modifyProduct(productRequest));
-		return null;
+		return ResponseEntity.ok(this.ps.modifyProduct(id, productRequest));
 	}
 	
 	/**
@@ -75,5 +75,25 @@ public class ProductController {
 	public void deleteProduct(@PathVariable Long id) {
 		this.ps.deleteProduct(id);
 	}
+
+	@GetMapping("/exists/reference/{reference}")
+	public ResponseEntity<Boolean> existsByReference(@PathVariable String reference) {
+		try {
+			this.ps.findByReference(reference);
+			return ResponseEntity.ok(true);
+		} catch (EntityNotFoundException e) {
+			return ResponseEntity.ok(false);
+		}
+	}
+
+	@GetMapping("/exists/{productId}")
+	public ResponseEntity<Boolean> existsById(@PathVariable Long productId) {
+		try {
+			this.ps.getProduct(productId);
+			return ResponseEntity.ok(true);
+		} catch (Exception e) {
+			return ResponseEntity.ok(false);
+		}
+ 	}
 
 }
