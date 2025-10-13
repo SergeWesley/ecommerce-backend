@@ -2,11 +2,15 @@ package fr.univlille.sra1.groupeD.referencement_services.domain.service;
 
 import static java.util.Arrays.asList;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -60,5 +64,44 @@ public class StockDomainServiceTest {
 		assertTrue(this.stocks.get(0).getQty() == 5);
 		assertNull(this.stocks.get(0).getExpirationDate());
 	}
+	
+    @Test
+    void testGetFilteredExpiredStocks_shouldReturnOnlyExpiredStocks() {
+        Calendar calendar = Calendar.getInstance();
+        calendar.add(Calendar.DAY_OF_YEAR, -1);
+        Date expiredDate = calendar.getTime();
+        this.stocks.get(1).setExpirationDate(expiredDate);
+        calendar = Calendar.getInstance();
+        calendar.add(Calendar.DAY_OF_YEAR, 1);
+        Date futureDate = calendar.getTime();
+        this.stocks.get(0).setExpirationDate(futureDate);
+
+        List<Stock> result = this.stockDomainService.getFilteredExpiredStocks(this.stocks);
+
+        assertEquals(1, result.size());
+        assertTrue(result.contains(this.stocks.get(1)));
+    }
+
+    @Test
+    void testGetFilteredExpiredStocks_shouldReturnEmptyListWhenNoExpiredStocks() {
+        Calendar calendar = Calendar.getInstance();
+        calendar.add(Calendar.DAY_OF_YEAR, 5);
+        Date futureDate = calendar.getTime();
+        
+        for (Stock stock : this.stocks) {
+        	stock.setExpirationDate(futureDate);
+        }
+
+        List<Stock> result = this.stockDomainService.getFilteredExpiredStocks(stocks);
+
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void testGetFilteredExpiredStocks_shouldReturnEmptyListWhenInputIsEmpty() {
+        List<Stock> result = this.stockDomainService.getFilteredExpiredStocks(new ArrayList<>());
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+    }
 
 }

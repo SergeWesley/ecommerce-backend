@@ -1,10 +1,12 @@
 package fr.univlille.sra1.groupeD.referencement_services.application.service;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
 import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.StockRequest;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.response.ExpiredStockResponse;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.ProductEntity;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.StockEntity;
 import fr.univlille.sra1.groupeD.referencement_services.application.mapper.ProductMapper;
@@ -77,6 +79,21 @@ public class StockService {
 		ProductEntity product = this.pr.findByReference(stock.getProductReference());
 		product.getStock().remove(stock);
 		this.pr.save(product);
+	}
+
+	/**
+	 * get stocks with the stock repository, filter stocks for expired stocks with the stock domain service by mapping entities response 
+	 * then return the filterd stocks by mapping.
+	 * @return
+	 */
+	public List<ExpiredStockResponse> getExpiredStock() {
+		List<Stock> filteredExpiredStocks = this.stockDomainService.getFilteredExpiredStocks(this.sr.findAll()
+				.stream().map(this.sm::toDomain).collect(Collectors.toList()));
+		return filteredExpiredStocks.stream().map(this.sm::toExpiredStockResponse).collect(Collectors.toList());
+	}
+
+	public void removeStockByLot(String lot) {
+		this.sr.deleteByLot(lot);
 	}
 
 }
