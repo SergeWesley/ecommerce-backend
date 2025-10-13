@@ -86,6 +86,10 @@ public class ProductEntity {
 	public float getPrice() {
 		return price;
 	}
+	
+	public void setPrice(Float newPrice) {
+		this.price = newPrice;
+	}
 
 
 

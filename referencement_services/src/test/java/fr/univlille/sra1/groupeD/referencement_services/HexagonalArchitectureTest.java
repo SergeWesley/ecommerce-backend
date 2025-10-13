@@ -24,6 +24,7 @@ public class HexagonalArchitectureTest {
             .applicationServices("fr.univlille.sra1.groupeD.referencement_services.application..")
             .adapter("controller", "fr.univlille.sra1.groupeD.referencement_services.adapter.controller")
             .adapter("repository", "fr.univlille.sra1.groupeD.referencement_services.adapter.repository")
+            .adapter("messaging", "fr.univlille.sra1.groupeD.referencement_services.adapter.messaging..")
             .ignoreDependency(
                     resideInAnyPackage("fr.univlille.sra1.groupeD.referencement_services.application.mapper.."),
                     resideInAnyPackage("fr.univlille.sra1.groupeD.referencement_services.domain..")

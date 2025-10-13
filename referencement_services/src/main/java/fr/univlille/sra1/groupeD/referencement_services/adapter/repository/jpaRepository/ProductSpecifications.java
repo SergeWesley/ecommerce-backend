@@ -26,7 +26,7 @@ public class ProductSpecifications {
     public static Specification<ProductEntity> referenceStartsWith(String reference) {
     return (root, query, cb) -> {
         if (reference == null || reference.isEmpty()) return null;
-        return cb.like(cb.lower(root.get("reference")), reference.toLowerCase() + "%"); // <= "reference", pas "name"
+        return cb.like(cb.lower(root.get("reference")), reference.toLowerCase() + "%"); 
     };
     }
 
