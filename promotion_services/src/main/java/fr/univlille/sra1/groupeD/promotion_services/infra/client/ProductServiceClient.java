@@ -2,6 +2,7 @@ package fr.univlille.sra1.groupeD.promotion_services.infra.client;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -55,5 +56,25 @@ public class ProductServiceClient implements ProductServicePort {
         //     .map(productResponseMapper::toDomain)
         //     .toList();
         
+    }
+
+    @Override
+    public List<Product> getProductsByCriteria(List<String> categories, List<String> brands, boolean nearExpiration) {
+        String categoriesParam = (categories != null && !categories.isEmpty()) ? String.join(",", categories) : null;
+        String brandsParam = (brands != null && !brands.isEmpty()) ? String.join(",", brands) : null;
+
+        return webClient.get()
+            .uri(uriBuilder -> uriBuilder
+                .path("/products")
+                .queryParamIfPresent("categories", Optional.ofNullable(categoriesParam))
+                .queryParamIfPresent("brands", Optional.ofNullable(brandsParam))
+                .queryParam("nearExpiration", nearExpiration)
+                .build()
+            )
+            .retrieve()
+            .bodyToFlux(ProductResponseDto.class)
+            .map(productResponseMapper::toDomain)
+            .collectList()
+            .block();
     }
 }

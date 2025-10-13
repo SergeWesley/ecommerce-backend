@@ -13,8 +13,8 @@ import org.springframework.web.bind.annotation.*;
 import fr.univlille.sra1.groupeD.promotion_services.infra.dto.response.PromotionDetailsResponse;
 
 @RestController
-@RequestMapping("/promotion")
-public class PromotionController {
+@RequestMapping("/promotion/product")
+public class ProductPromotionController {
 
     @Autowired
     private ProductPromotionService productPromotionService;
@@ -33,9 +33,8 @@ public class PromotionController {
     }
 
     @PostMapping()
-    public ProductPromotion addPromotion(@RequestBody ProductPromotionRequestDto productPromotionRequest) 
-    {
+    public ProductPromotion addProductPromotion(@RequestBody ProductPromotionRequestDto productPromotionRequest) {
         ProductPromotion productPromotion = mapper.toDomain(productPromotionRequest);
-        return this.productPromotionService.createPromotion(productPromotion);
+        return this.productPromotionService.createProductPromotion(productPromotion);
     }
 }

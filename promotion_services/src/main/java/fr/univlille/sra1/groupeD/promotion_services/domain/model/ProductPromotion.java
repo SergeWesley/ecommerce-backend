@@ -2,6 +2,7 @@ package fr.univlille.sra1.groupeD.promotion_services.domain.model;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -15,7 +16,7 @@ import lombok.Setter;
 public class ProductPromotion {
         
     private Long id;
-    private Long productId; 
+    private List<Long> productId; 
     private LocalDate startDate;
     private LocalDate endDate;
     private BigDecimal discountPercentage;

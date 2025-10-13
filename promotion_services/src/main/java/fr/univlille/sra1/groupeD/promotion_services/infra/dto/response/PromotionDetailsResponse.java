@@ -14,7 +14,7 @@ import lombok.Setter;
 public class PromotionDetailsResponse {
 
     private Long promotionId;
-    private Long productId;
+    private List<Long> productId;
 
     private List<ProductResponseDto> products;
     

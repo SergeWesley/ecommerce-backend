@@ -1,5 +1,8 @@
 package fr.univlille.sra1.groupeD.promotion_services.infra.persistence.entity;
 
+import java.util.List;
+
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
@@ -15,5 +18,6 @@ import lombok.Setter;
 @Table(name = "promotions_produit", schema = "promotions")
 public class ProductPromotionEntity extends PromotionEntity {
 
-    private Long productId;  // Référence par ID uniquement
+    @ElementCollection
+    private List<Long> productId;  // Référence par ID uniquement
 }
