@@ -8,6 +8,9 @@ import fr.univlille.sra1.groupeD.promotion_services.domain.model.Cart;
 
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.CartItem;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.ProductPromotion;
+import fr.univlille.sra1.groupeD.promotion_services.domain.model.marketing.SimplePromotion;
+import fr.univlille.sra1.groupeD.promotion_services.domain.port.SimplePromotionRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.CartRepository;
@@ -15,15 +18,19 @@ import fr.univlille.sra1.groupeD.promotion_services.domain.port.CartRepository;
 @Service
 public class CartService {
 
-    private final CartRepository cartRepository;
+    @Autowired
+    private SimplePromotionService simplePromotionService;
 
-    private final ProductPromotionService  productService;
+    @Autowired
+    private CartRepository cartRepository;
+
+    @Autowired
+    private  SimplePromotionRepository promotionRepository;
+
+    @Autowired
+    private  ProductPromotionService  productService;
 
 
-    public CartService(CartRepository cartRepositoryPort,  ProductPromotionService productServiceClient,  ProductPromotionService productPromotionService) {
-        this.cartRepository = cartRepositoryPort;
-        this.productService =  productServiceClient;
-    }
 
     public List<Cart> getAllCarts() {
         return cartRepository.findAll();
@@ -45,32 +52,23 @@ public class CartService {
         List<ProductPromotion> productsPromotion = this.productService.getAllProductPromotionsByReference(idProduct);
 
 
-        CartItem item = cart.getItems().stream()
-                .filter(i -> i.getProductId().equals(idProduct))
-                .findFirst()
-                .orElse(null);
+        // Nouveau produit : on crée un nouvel item
 
-        if (item != null) {
-            // Produit déjà présent : on augmente la quantité
-            for (int i = 0; i < quantity; i++) {
-                    item.setAppliedDiscount(item.getAppliedDiscount().add(productsPromotion.getFirst().getReductionValeur()));
-                    productsPromotion.removeFirst();
-            }
-            item.setQuantite(Integer.valueOf(item.getQuantite() + quantity));
-        } else {
-            // Nouveau produit : on crée un nouvel item
+        for (int i = 0; i < quantity; i++) {
             CartItem newItem = new CartItem();
             newItem.setProductId(idProduct);
             newItem.setUnitPrice(BigDecimal.valueOf(0)); //TODO recup le prix de l'article sans reduc
             newItem.setAppliedDiscount(BigDecimal.valueOf(0));
-            for (int i = 0; i < quantity; i++) {
-                newItem.setAppliedDiscount(newItem.getAppliedDiscount().add(productsPromotion.getFirst().getReductionValeur()));
-                productsPromotion.removeFirst();
-
-            }
-            newItem.setQuantite(Integer.valueOf(quantity));
+            System.out.println(idProduct);
+            newItem.setAppliedDiscount(newItem.getAppliedDiscount().add(productsPromotion.getFirst().getReductionValeur()));
+            productsPromotion.removeFirst();
             cart.getItems().add(newItem);
+            System.out.println(cart.getNumberOfProductsFromReference(idProduct));
+
+
         }
+
+
 
         this.cartRepository.save(cart);
     }
@@ -89,6 +87,23 @@ public class CartService {
 
     public void soldCart(Integer idCart, Integer price) {
 
+    }
+
+    public void addPromoOnCart(Long idCart, Long promoCode) {
+        SimplePromotion simplePromotion = this.simplePromotionService.findByCode(promoCode);
+        Cart cart = cartRepository.findById(idCart)
+                .orElseThrow(() -> new RuntimeException("Panier introuvable"));
+        cart.setSimplePromotion(simplePromotion);
+        if(simplePromotion.getCodeRemaining() < 0) throw new RuntimeException("Promo indisponible");
+        if(simplePromotion.getValueToReduce() != null){
+            cart.setAmountAfterDiscount(cart.getAmountAfterDiscount().min(BigDecimal.valueOf(simplePromotion.getValueToReduce())));
+
+        } else {
+            cart.setAmountAfterDiscount(cart.getAmountAfterDiscount().multiply(BigDecimal.valueOf(simplePromotion.getPercentage() / 100)));
+        }
+
+        cartRepository.save(cart);
+        promotionRepository.save(simplePromotion);
     }
   
 }

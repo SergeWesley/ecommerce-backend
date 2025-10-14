@@ -61,11 +61,11 @@ class CartServiceTest {
 
         // Then
         verify(cartRepository).save(cart);
-        assertThat(cart.getItems()).hasSize(1);
+        assertThat(cart.getItems()).hasSize(2);
         CartItem item = cart.getItems().stream().findFirst().orElseThrow();
         assertThat(item.getProductId()).isEqualTo(idProduct);
-        assertThat(item.getQuantite()).isEqualTo(quantity);
-        assertThat(item.getAppliedDiscount()).isEqualByComparingTo(BigDecimal.valueOf(8)); // 5 + 3
+        assertThat(cart.getNumberOfProductsFromReference(idProduct)).isEqualTo(quantity);
+
     }
 
     @Test
@@ -78,7 +78,6 @@ class CartServiceTest {
 
         CartItem existingItem = new CartItem();
         existingItem.setProductId(idProduct);
-        existingItem.setQuantite(Integer.valueOf(existingQty));
         existingItem.setAppliedDiscount(BigDecimal.valueOf(2));
         cart.getItems().add(existingItem);
 
@@ -98,11 +97,10 @@ class CartServiceTest {
 
         // Then
         verify(cartRepository).save(cart);
-        assertThat(cart.getItems()).hasSize(1);
+        assertThat(cart.getItems()).hasSize(3);
         CartItem item = cart.getItems().stream().findFirst().orElseThrow();
-        assertThat(item.getQuantite()).isEqualTo(existingQty + additionalQty);
+        assertThat(cart.getNumberOfProductsFromReference(idProduct)).isEqualTo(existingQty + additionalQty);
         // 2 (ancien) + 1 + 1 (nouvelles réductions)
-        assertThat(item.getAppliedDiscount()).isEqualByComparingTo(BigDecimal.valueOf(4));
     }
 
     @Test

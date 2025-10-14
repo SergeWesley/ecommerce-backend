@@ -1,5 +1,6 @@
 package fr.univlille.sra1.groupeD.promotion_services.domain.model;
 
+import fr.univlille.sra1.groupeD.promotion_services.domain.model.marketing.SimplePromotion;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -20,6 +21,14 @@ public class Cart {
     private BigDecimal amountBeforeDiscount;
     private BigDecimal amountAfterDiscount;
     private Set<CartItem> items;
+    private SimplePromotion simplePromotion;
     // private Map<Product, OnProductMarketingOperation> products;
 
+
+     public int getNumberOfProductsFromReference(Long productId){
+        return (int) this.getItems().stream()
+                .filter(i -> i.getProductId().equals(productId))
+                .count();
+
+    }
 }

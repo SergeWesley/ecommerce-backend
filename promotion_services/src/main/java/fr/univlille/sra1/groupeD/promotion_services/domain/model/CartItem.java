@@ -14,7 +14,6 @@ public class CartItem {
 
     private Long id;
     private Long productId;
-    private Integer quantite;
     private BigDecimal unitPrice;
     private BigDecimal appliedDiscount;
 

@@ -20,6 +20,7 @@ public class CartController {
     @Autowired
     private CartService cartService;
 
+
     @Autowired
     private CartDtoMapper cartMapper;
 
@@ -66,5 +67,10 @@ public class CartController {
     @PostMapping("/{idCart}/sold")
     public void soldCart(@PathVariable Integer idCart, @RequestParam Integer price) {
         cartService.soldCart(idCart, price);
+    }
+
+    @PostMapping("/{idCart}/addPromo")
+    public void addPromo(@PathVariable Long idCart, @RequestParam Long promoCode) {
+        this.cartService.addPromoOnCart(idCart, promoCode);
     }
 }

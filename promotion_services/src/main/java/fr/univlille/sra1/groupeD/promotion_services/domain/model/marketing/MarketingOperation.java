@@ -19,8 +19,5 @@ public abstract class MarketingOperation {
     private Integer numberRemaining;
     private String code;
 
-    public void removeAnOperation(){
-        this.numberRemaining -= 1;
-    }
 
 }
