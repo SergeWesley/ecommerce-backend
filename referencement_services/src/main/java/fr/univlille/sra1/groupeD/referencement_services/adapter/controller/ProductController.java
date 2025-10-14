@@ -56,9 +56,14 @@ public class ProductController {
 	 * @param productRequest
 	 * @return
 	 */
-	@PutMapping("/modify/{productID}")
+	@PutMapping("/modify/{id}")
 	public ResponseEntity<Boolean> modifyProduct(@PathVariable Long id, @RequestBody ProductRequest productRequest) {
-		return ResponseEntity.ok(this.ps.modifyProduct(id, productRequest));
+		try {
+			this.ps.modifyProduct(id, productRequest);
+			return ResponseEntity.ok(true);
+		} catch (EntityNotFoundException e) {
+			return ResponseEntity.ok(false);
+		}
 	}
 	
 	/**

@@ -68,29 +68,43 @@ public class ProductEntity {
 	public Long getId() {
 		return id;
 	}
-
-
+	
+	public void setId(Long id) {
+		this.id = id;
+	}
 
 	public String getReference() {
 		return reference;
 	}
-
-
+	
+	public void setReference(String reference) {
+		this.reference = reference;
+	}
 
 	public String getName() {
 		return name;
 	}
 
+	public void setName(String name) {
+		this.name = name;
+	}
 
 
 	public float getPrice() {
 		return price;
 	}
 
+	public void setPrice(float price) {
+		this.price = price;
+	}
 
 
 	public ProductType getType() {
 		return type;
+	}
+	
+	public void setType(ProductType type) {
+		this.type = type;
 	}
 
 
@@ -98,12 +112,17 @@ public class ProductEntity {
 	public Set<CategoryEntity> getCategories() {
 		return categories;
 	}
-
-
+	
+	public void setCategories(Set<CategoryEntity> categories) {
+		this.categories = categories;
+	}
 
 	public List<StockEntity> getStock() {
 		return this.stock;
 	}
 	
+	public void setStock(List<StockEntity> stock) {
+		this.stock = stock;
+	}
 	
 }

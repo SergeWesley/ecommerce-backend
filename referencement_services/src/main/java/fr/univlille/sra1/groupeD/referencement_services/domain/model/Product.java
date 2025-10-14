@@ -9,7 +9,7 @@ public class Product {
 	private float price; 
 	private List<Category> categories;
 	private List<Stock> stock;
-	private final Type type;
+	private Type type;
 	
 	public Product(String reference, String name, float price, List<Category> categories,
 			List<Stock> stock, Type type) {
@@ -63,6 +63,10 @@ public class Product {
 
 	public Type getType() {
 		return type;
+	}
+	
+	public void setType(Type type) {
+		this.type = type;
 	}
 
 }

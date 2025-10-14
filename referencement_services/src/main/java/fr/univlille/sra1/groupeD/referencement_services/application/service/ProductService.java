@@ -1,6 +1,7 @@
 package fr.univlille.sra1.groupeD.referencement_services.application.service;
 
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
@@ -9,19 +10,30 @@ import org.springframework.stereotype.Service;
 
 import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.ProductRequest;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.response.ProductResponse;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.CategoryEntity;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.ProductEntity;
 import fr.univlille.sra1.groupeD.referencement_services.application.mapper.ProductMapper;
+import fr.univlille.sra1.groupeD.referencement_services.application.port.CategoryRepository;
 import fr.univlille.sra1.groupeD.referencement_services.application.port.ProductRepository;
+import fr.univlille.sra1.groupeD.referencement_services.domain.model.Product;
+import fr.univlille.sra1.groupeD.referencement_services.domain.service.ProductDomainService;
 
 @Service
 public class ProductService {
 	
 	private ProductMapper pm;
 	private ProductRepository pr;
+	private CategoryRepository cr;
+	private ProductDomainService productDomainService;
 	
-	public ProductService(ProductMapper pm, ProductRepository pr) {
+	public ProductService(ProductMapper pm, 
+			ProductRepository pr,
+			CategoryRepository cr,
+			ProductDomainService productDomainService) {
         this.pm = pm;
         this.pr = pr;
+        this.cr = cr;
+        this.productDomainService = productDomainService;
     }
 	
 	
@@ -47,8 +59,25 @@ public class ProductService {
 		return new PageImpl<>(productResponseList, pageEntity.getPageable(), pageEntity.getNumberOfElements());
 	}
 
+	/**
+	 * Find the productEntity with his id.
+	 * Transfet simple fields value from the product request to the productEntity map in product.
+	 * Map the transformed product in ProductEntity by providing the correct id.
+	 * Change categories manually then save with the ProductRepository.
+	 * @param id
+	 * @param productRequest
+	 * @return
+	 */
 	public boolean modifyProduct(Long id, ProductRequest productRequest) {
-		return this.pr.modify(id, productRequest);
+		ProductEntity productEntity = this.pr.findById(id);
+		Product product = this.pm.toDomain(productEntity);
+		this.productDomainService.transfertFieldsValuesFromSourceToTarget(product, this.pm.toDomain(productRequest));
+		ProductEntity newProductEntity = this.pm.toEntity(product);
+		
+		Set<CategoryEntity> newCategories = productRequest.categories.stream()
+				.map(catReq -> this.cr.findByName(catReq.name)).collect(Collectors.toSet());
+		
+		return this.pr.mergeDetachedProductWithNewCategories(id, newProductEntity, newCategories);
 	}
 
 	public ProductEntity addProduct(ProductRequest productRequest) {

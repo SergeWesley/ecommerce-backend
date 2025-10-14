@@ -6,8 +6,10 @@ import org.springframework.context.annotation.Configuration;
 
 import fr.univlille.sra1.groupeD.referencement_services.application.mapper.ProductMapper;
 import fr.univlille.sra1.groupeD.referencement_services.application.mapper.StockMapper;
+import fr.univlille.sra1.groupeD.referencement_services.application.port.CategoryRepository;
 import fr.univlille.sra1.groupeD.referencement_services.application.port.ProductRepository;
 import fr.univlille.sra1.groupeD.referencement_services.application.port.StockRepository;
+import fr.univlille.sra1.groupeD.referencement_services.domain.service.ProductDomainService;
 import fr.univlille.sra1.groupeD.referencement_services.domain.service.StockDomainService;
 
 @Configuration
@@ -19,8 +21,11 @@ public class ServiceConfig {
     }
 
     @Bean
-    public ProductService productService(ProductMapper pm, @Qualifier("productRepositoryImpl") ProductRepository pr) {
-        return new ProductService(pm, pr);
+    public ProductService productService(ProductMapper pm, 
+    		@Qualifier("productRepositoryImpl") ProductRepository pr,
+    		@Qualifier("categoryRepositoryImpl") CategoryRepository cr,
+    		ProductDomainService productDomainService) {
+        return new ProductService(pm, pr, cr, productDomainService);
     }
 
     @Bean
