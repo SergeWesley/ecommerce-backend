@@ -39,12 +39,12 @@ public class StockController {
 		return this.stockService.updateStock(stockRequest);
 	}
 	
-	@DeleteMapping("/delete/{id}")
+	@DeleteMapping("/delete/id/{id}")
 	public void removeStock(@PathVariable Long id) {
 		this.stockService.removeStock(id);
 	}
 	
-	@DeleteMapping("delete/{lot}")
+	@DeleteMapping("delete/lot/{lot}")
 	public void removeStockByLot(@PathVariable String lot) {
 		this.stockService.removeStockByLot(lot);
 	}
