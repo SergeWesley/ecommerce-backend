@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 
 import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.ProductRequest;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.response.ProductResponse;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.response.ProductSearchResponse;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.CategoryEntity;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.ProductEntity;
 import fr.univlille.sra1.groupeD.referencement_services.application.mapper.ProductMapper;
@@ -37,8 +38,8 @@ public class ProductService {
     }
 	
 	
-	public ProductEntity getProduct(Long id) {
-		return this.pr.findById(id);
+	public ProductResponse getProduct(Long id) {
+		return this.pm.toResponse(this.pr.findById(id));
 	}
 	
 	/**
@@ -50,13 +51,13 @@ public class ProductService {
 	 * @param page
 	 * @return a products page with their reference, name and price. 
 	 */
-	public Page<ProductResponse> searchProduct(List<String> categories, String name, String reference, int page) {
+	public Page<ProductSearchResponse> searchProduct(List<String> categories, String name, String reference, int page) {
 		Page<ProductEntity> pageEntity = this.pr.searchProduct(categories, name, reference, page);
-		List<ProductResponse> productResponseList = pageEntity.getContent()
+		List<ProductSearchResponse> productResponseList = pageEntity.getContent()
 				.stream()
-				.map(this.pm::toResponse)
+				.map(this.pm::toSearchResponse)
 				.collect(Collectors.toList());
-		return new PageImpl<>(productResponseList, pageEntity.getPageable(), pageEntity.getNumberOfElements());
+		return new PageImpl<>(productResponseList, pageEntity.getPageable(), pageEntity.getTotalElements());
 	}
 
 	/**

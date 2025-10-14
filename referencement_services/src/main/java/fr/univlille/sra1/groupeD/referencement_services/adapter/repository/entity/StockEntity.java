@@ -3,10 +3,10 @@ package fr.univlille.sra1.groupeD.referencement_services.adapter.repository.enti
 import java.time.LocalDate;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -27,12 +27,17 @@ public class StockEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    
+    @ManyToOne
+    @JoinColumn(name = "product_id", nullable = false)
+    @JsonIgnore
+    private ProductEntity product;
 
-    @Column(name = "product_reference", nullable = false, length = 64)
-    private String productReference;
-
-    @Column(name = "product_name", nullable = false, length = 255)
-    private String productName;
+//    @Column(name = "product_reference", nullable = false, length = 64)
+//    private String productReference;
+//
+//    @Column(name = "product_name", nullable = false, length = 255)
+//    private String productName;
 
     @Column(nullable=false)
     private int qty;
@@ -46,13 +51,17 @@ public class StockEntity {
 		return id;
 	}
 	
-	public String getProductReference() {
-		return productReference;
+	public ProductEntity getProductEntity() {
+		return this.product;
 	}
-
-	public String getProductName() {
-		return productName;
-	}
+	
+//	public String getProductReference() {
+//		return productReference;
+//	}
+//
+//	public String getProductName() {
+//		return productName;
+//	}
 
 	public int getQty() {
 		return qty;

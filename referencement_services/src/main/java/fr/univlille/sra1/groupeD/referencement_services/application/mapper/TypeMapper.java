@@ -9,5 +9,5 @@ import fr.univlille.sra1.groupeD.referencement_services.domain.model.Type;
 public interface TypeMapper {
 	
 	public Type toDomain(TypeRequest typeRequest);
-
+	
 }

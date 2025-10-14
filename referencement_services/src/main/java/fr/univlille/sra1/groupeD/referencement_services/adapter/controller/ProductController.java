@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.ProductRequest;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.response.ProductResponse;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.response.ProductSearchResponse;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.ProductEntity;
 import fr.univlille.sra1.groupeD.referencement_services.application.service.ProductService;
 import fr.univlille.sra1.groupeD.referencement_services.exception.EntityNotFoundException;
@@ -31,7 +32,7 @@ public class ProductController {
 	}
 	
 	@GetMapping("/{id}")
-	public ProductEntity getProduct(@PathVariable Long id) {
+	public ProductResponse getProduct(@PathVariable Long id) {
 		return this.ps.getProduct(id);
 	}
 	
@@ -41,11 +42,11 @@ public class ProductController {
 	 * @return a products page with their reference, name and price. 
 	 */
 	@GetMapping("/search")
-	public Page<ProductResponse> searchProduct(
+	public Page<ProductSearchResponse> searchProduct(
 			@RequestParam(required = false) List<String> categories,
 			@RequestParam(required = false) String name, 
 			@RequestParam(required = false) String reference,
-			@RequestParam(defaultValue = "0") int page
+			@RequestParam(defaultValue = "10") int page
 			) {
 		return this.ps.searchProduct(categories, name, reference, page);
 	}

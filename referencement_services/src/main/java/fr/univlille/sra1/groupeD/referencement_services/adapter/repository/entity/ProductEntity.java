@@ -58,8 +58,8 @@ public class ProductEntity {
     @Builder.Default
     private Set<CategoryEntity> categories = new HashSet<>();
     
-    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "product_reference", referencedColumnName = "reference")
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+//    @JoinColumn(name = "product_reference", referencedColumnName = "reference")
     @JsonManagedReference
     private List<StockEntity> stock;
 
