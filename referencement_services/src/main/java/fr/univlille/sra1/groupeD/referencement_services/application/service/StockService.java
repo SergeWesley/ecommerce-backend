@@ -62,7 +62,7 @@ public class StockService {
 			this.stockDomainService.updateExistingStock(existingStock, stock.expirationDate, stock.qty, stock.updateExpirationDate);
 		}
 		else {
-			existingStock = new Stock(product.getReference(), product.getName(), stock.qty, stock.expirationDate, stock.lot);
+			existingStock = new Stock(product, stock.qty, stock.expirationDate, stock.lot);
 			stocks.add(existingStock);
 		}
 		this.pr.save(this.pm.toEntity(product));
@@ -76,7 +76,7 @@ public class StockService {
 	 */
 	public void removeStock(Long id) {
 		StockEntity stock = this.sr.findById(id);
-		ProductEntity product = this.pr.findByReference(stock.getProductReference());
+		ProductEntity product = this.pr.findByReference(stock.getProductEntity().getReference());
 		product.getStock().remove(stock);
 		this.pr.save(product);
 	}

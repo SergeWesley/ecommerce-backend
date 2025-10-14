@@ -1,13 +1,13 @@
 package fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request;
 
-import java.util.List;
+import java.util.Set;
 
 public class ProductRequest {
 	
 	public String reference;
 	public String name;
 	public float price;
-	public List<CategoryRequest> categories;
+	public Set<CategoryRequest> categories;
 	public TypeRequest type;
 
 }

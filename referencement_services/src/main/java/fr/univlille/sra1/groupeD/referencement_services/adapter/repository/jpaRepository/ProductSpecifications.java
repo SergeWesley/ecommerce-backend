@@ -4,28 +4,33 @@ import java.util.List;
 
 import org.springframework.data.jpa.domain.Specification;
 
+import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.CategoryEntity;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.ProductEntity;
+import jakarta.persistence.criteria.Join;
 
 public class ProductSpecifications {
 	
 	public static Specification<ProductEntity> hasCategories(List<String> categories) {
 	    return (root, query, cb) -> {
 	        if (categories == null || categories.isEmpty()) return null;
-	        return root.get("category").in(categories);
+	        Join<ProductEntity, CategoryEntity> join = root.join("categories");
+	        query.distinct(true);
+	        
+	        return join.get("name").in(categories);
 	    };
 	}
 	
-	public static Specification<ProductEntity> nameStartsWith(String name) {
+	public static Specification<ProductEntity> nameContains(String name) {
         return (root, query, cb) -> {
             if (name == null || name.isEmpty()) return null;
-            return cb.like(cb.lower(root.get("name")), name.toLowerCase() + "%");
+            return cb.like(cb.lower(root.get("name")), "%" + name.toLowerCase() + "%");
         };
     }
 	
 	public static Specification<ProductEntity> referenceStartsWith(String reference) {
         return (root, query, cb) -> {
             if (reference == null || reference.isEmpty()) return null;
-            return cb.like(cb.lower(root.get("name")), reference.toLowerCase() + "%");
+            return cb.like(cb.lower(root.get("reference")), reference.toLowerCase() + "%");
         };
     }
 }

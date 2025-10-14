@@ -1,11 +1,12 @@
 package fr.univlille.sra1.groupeD.referencement_services.application.port;
 
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.data.domain.Page;
-import org.springframework.stereotype.Repository;
 
 import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.ProductRequest;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.CategoryEntity;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.ProductEntity;
 
 public interface ProductRepository {
@@ -25,5 +26,7 @@ public interface ProductRepository {
 	public boolean modify(Long id, ProductRequest request);
 
 	void delete(Long id);
+	
+	public boolean mergeDetachedProductWithNewCategories(Long id, ProductEntity detachedProduct, Set<CategoryEntity> newCategories);
 
 }
