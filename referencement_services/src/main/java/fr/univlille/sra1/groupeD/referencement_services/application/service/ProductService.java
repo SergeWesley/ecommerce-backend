@@ -80,8 +80,18 @@ public class ProductService {
 		return this.pr.mergeDetachedProductWithNewCategories(id, newProductEntity, newCategories);
 	}
 
+	/**
+	 * Map the productRequest to entity then find category managed by the database to set 
+	 * it in the mapped productEntity to save.
+	 * @param productRequest
+	 * @return
+	 */
 	public ProductEntity addProduct(ProductRequest productRequest) {
-		return this.pr.save(this.pm.toEntity(productRequest));
+		ProductEntity product = this.pm.toEntity(productRequest);
+		Set<CategoryEntity> managedCategory = productRequest.categories.stream()
+				.map(catReq -> this.cr.findByName(catReq.name)).collect(Collectors.toSet());
+		product.setCategories(managedCategory);
+		return this.pr.save(product);
 	}
 
 	public void deleteProduct(Long id) {
