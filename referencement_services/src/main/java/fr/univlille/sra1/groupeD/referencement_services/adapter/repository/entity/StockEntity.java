@@ -2,7 +2,6 @@ package fr.univlille.sra1.groupeD.referencement_services.adapter.repository.enti
 
 import java.time.LocalDate;
 
-import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import jakarta.persistence.Column;

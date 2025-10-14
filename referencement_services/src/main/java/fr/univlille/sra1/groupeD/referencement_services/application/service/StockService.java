@@ -1,12 +1,11 @@
 package fr.univlille.sra1.groupeD.referencement_services.application.service;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
 import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.StockRequest;
-import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.response.ExpiredStockResponse;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.response.StockResponse;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.ProductEntity;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.StockEntity;
 import fr.univlille.sra1.groupeD.referencement_services.application.mapper.ProductMapper;
@@ -39,8 +38,13 @@ public class StockService {
 			this.stockDomainService = stockDomainService;
 	}
 	
-	public Stock getStock(Long id) {
-		return this.sm.toDomain(this.sr.findById(id));
+	/**
+	 * get the stock from database by its id.
+	 * @param id
+	 * @return a StockResponse with the name and reference of the target product
+	 */
+	public StockResponse getStock(Long id) {
+		return this.sm.toResponse(this.sr.findById(id));
 	}
 	
 	/**
@@ -51,7 +55,7 @@ public class StockService {
 	 * @param stock
 	 * @return
 	 */
-	public Stock updateStock(StockRequest stock) {
+	public StockResponse updateStock(StockRequest stock) {
 		Product product = this.pm.toDomain(this.pr.findByReference(stock.productReference));
 		if (product.getType() == Type.Classic && stock.updateExpirationDate) {
 			throw new IllegalArgumentException("An Expiration date update found for a product not perishable.");
@@ -66,7 +70,7 @@ public class StockService {
 			stocks.add(existingStock);
 		}
 		this.pr.save(this.pm.toEntity(product));
-		return existingStock;
+		return this.sm.toResponse(existingStock);
 	}
 
 	/**
@@ -86,10 +90,10 @@ public class StockService {
 	 * then return the filterd stocks by mapping.
 	 * @return
 	 */
-	public List<ExpiredStockResponse> getExpiredStock() {
-		List<Stock> filteredExpiredStocks = this.stockDomainService.getFilteredExpiredStocks(this.sr.findAll()
-				.stream().map(this.sm::toDomain).collect(Collectors.toList()));
-		return filteredExpiredStocks.stream().map(this.sm::toExpiredStockResponse).collect(Collectors.toList());
+	public List<StockResponse> getExpiredStock() {
+		List<Stock> stocks = this.sm.toDomainList(this.sm.stockEntitytoResponseList(this.sr.findAll()));
+		List<Stock> filteredExpiredStocks = this.stockDomainService.getFilteredExpiredStocks(stocks);
+		return this.sm.stockDomaintoResponseList(filteredExpiredStocks);
 	}
 
 	public void removeStockByLot(String lot) {

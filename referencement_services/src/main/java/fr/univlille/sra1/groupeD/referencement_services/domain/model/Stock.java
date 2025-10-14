@@ -4,8 +4,6 @@ import java.util.Date;
 
 public class Stock {
 	
-//	private String productReference;
-//	private String productName;
 	private Product product;
 	private int qty;
 	private Date expirationDate;

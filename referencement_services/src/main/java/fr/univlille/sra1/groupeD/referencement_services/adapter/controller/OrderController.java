@@ -11,11 +11,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import fr.univlille.sra1.groupeD.referencement_services.application.service.OrderService;
-import fr.univlille.sra1.groupeD.referencement_services.domain.model.Customer;
 import fr.univlille.sra1.groupeD.referencement_services.domain.model.OrderLine;
 
 @RestController
-@RequestMapping("api/{user}/order")
+@RequestMapping("api/order")
 public class OrderController {
 	
 	private OrderService os;
@@ -25,19 +24,19 @@ public class OrderController {
 	}
 	
 	@PostMapping("/place")
-	public ResponseEntity<Void> placeOrder(@PathVariable String user, List<OrderLine> orderLines) {
+	public ResponseEntity<Void> placeOrder(List<OrderLine> orderLines) {
 		// TODO
 		return null;
 	}
 	
 	@PatchMapping("/{orderID}/vaild")
-	public ResponseEntity<Boolean> validOrder(@PathVariable String user, @PathVariable int orderID) {
+	public ResponseEntity<Boolean> validOrder(@PathVariable int orderID) {
 		// TODO 
 		return null;
 	}
 	
 	@GetMapping("/{orderID}") 
-	public ResponseEntity<List<OrderLine>>  getOrder(@PathVariable String user, @PathVariable int orderID) {
+	public ResponseEntity<List<OrderLine>>  getOrder(@PathVariable int orderID) {
 		// TODO 
 		return null;
 	}

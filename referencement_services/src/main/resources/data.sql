@@ -50,7 +50,7 @@ FROM referencement.products
 WHERE reference = 'REF-BAN';
 
 INSERT INTO referencement.stock_entries (product_id, qty, expiration_date, lot)
-SELECT id, 120, CURRENT_DATE + INTERVAL '20 days', 'LOT-MILK-20D'
+SELECT id, 120, CURRENT_DATE - INTERVAL '20 days', 'LOT-MILK-20D'
 FROM referencement.products
 WHERE reference = 'REF-MILK';
 
