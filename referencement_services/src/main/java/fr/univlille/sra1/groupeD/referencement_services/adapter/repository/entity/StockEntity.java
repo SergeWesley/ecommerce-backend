@@ -1,8 +1,8 @@
 package fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity;
 
 import java.time.LocalDate;
+import java.util.Date;
 
-import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import jakarta.persistence.Column;
@@ -42,7 +42,7 @@ public class StockEntity {
     @Column(nullable=false)
     private int qty;
 
-    private LocalDate expirationDate;
+    private Date expirationDate;
     
     @Column(nullable = false, unique = true)
     private String lot;
@@ -51,27 +51,32 @@ public class StockEntity {
 		return id;
 	}
 	
-	public ProductEntity getProductEntity() {
+	public ProductEntity getProduct() {
 		return this.product;
 	}
-	
-//	public String getProductReference() {
-//		return productReference;
-//	}
-//
-//	public String getProductName() {
-//		return productName;
-//	}
 
 	public int getQty() {
 		return qty;
 	}
+	
+	public void setQty(int qty) {
+		this.qty = qty;
+	}
 
-	public LocalDate getExpirationDate() {
+	public Date getExpirationDate() {
 		return expirationDate;
+	}
+	
+	public void setExpirationDate(Date expirationDate) {
+		this.expirationDate = expirationDate;
 	}
 
 	public String getLot() {
 		return lot;
 	}
+	
+	public void setProduct(ProductEntity productEntity) {
+		this.product = productEntity;
+	}
+
 }

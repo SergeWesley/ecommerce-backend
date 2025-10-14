@@ -4,8 +4,10 @@ import java.util.Date;
 
 public class StockResponse {
 	
+	public String lot;
+	public String productReference;
+	public String productName;
 	public int qty;
 	public Date expirationDate;
-	public String lot;
 
 }
