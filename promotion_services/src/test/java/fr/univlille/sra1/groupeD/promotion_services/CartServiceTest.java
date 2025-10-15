@@ -2,18 +2,20 @@ package fr.univlille.sra1.groupeD.promotion_services;
 
 
 import fr.univlille.sra1.groupeD.promotion_services.application.service.CartService;
-import fr.univlille.sra1.groupeD.promotion_services.application.service.ProductPromotionService;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.Cart;
-import fr.univlille.sra1.groupeD.promotion_services.domain.model.CartItem;
-import fr.univlille.sra1.groupeD.promotion_services.domain.model.ProductPromotion;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.CartRepository;
+import fr.univlille.sra1.groupeD.promotion_services.infra.client.ProductServiceClient;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.*;
-import java.math.BigDecimal;
-import java.util.*;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import java.util.ArrayList;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class CartServiceTest {
@@ -22,7 +24,7 @@ class CartServiceTest {
     private CartRepository cartRepository;
 
     @Mock
-    private ProductPromotionService productService;
+    private ProductServiceClient productService;
 
     @InjectMocks
     private CartService cartService;
@@ -33,83 +35,57 @@ class CartServiceTest {
     void setUp() {
         MockitoAnnotations.openMocks(this);
         cart = new Cart();
-        cart.setId(Long.valueOf(1L));
-        cart.setItems(new LinkedHashSet<>());
+        cart.setId(1L);
+        cart.setItems(new ArrayList<>());
     }
 
     @Test
-    void addItem_shouldAddNewProductToCart() {
-        // Given
-        Long idProduct = (Long) 10L;
-        Long idCart = (Long) 1L;
-        int quantity = 2;
+    void addItem_shouldAddProductReferenceToCart_whenProductExists() {
+        // given
+        String productRef = "PROD-123";
+        when(cartRepository.findById(1L)).thenReturn(Optional.of(cart));
+        when(productService.existsByReference(productRef)).thenReturn(true);
+        when(cartRepository.save(any(Cart.class))).thenReturn(cart);
 
-        when(cartRepository.findById(idCart)).thenReturn(Optional.of(cart));
+        // when
+        cartService.addItem(productRef, 1L);
 
-        // promotions simulées
-        ProductPromotion promo1 = new ProductPromotion();
-        promo1.setReductionValeur(BigDecimal.valueOf(5));
+        // then
+        ArgumentCaptor<Cart> cartCaptor = ArgumentCaptor.forClass(Cart.class);
+        verify(cartRepository).save(cartCaptor.capture());
 
-        ProductPromotion promo2 = new ProductPromotion();
-        promo2.setReductionValeur(BigDecimal.valueOf(3));
-
-        when(productService.getAllProductPromotionsByReference(idProduct))
-                .thenReturn(new LinkedList<>(List.of(promo1, promo2)));
-
-        // When
-        cartService.addItem(idProduct, idCart, quantity);
-
-        // Then
-        verify(cartRepository).save(cart);
-        assertThat(cart.getItems()).hasSize(2);
-        CartItem item = cart.getItems().stream().findFirst().orElseThrow();
-        assertThat(item.getProductId()).isEqualTo(idProduct);
-        assertThat(cart.getNumberOfProductsFromReference(idProduct)).isEqualTo(quantity);
-
+        Cart savedCart = cartCaptor.getValue();
+        assertTrue(savedCart.getItems().contains(productRef));
+        verify(productService, times(1)).existsByReference(productRef);
+        verify(cartRepository, times(1)).save(any(Cart.class));
     }
 
     @Test
-    void addItem_shouldIncreaseQuantityWhenProductAlreadyExists() {
-        // Given
-        Long idProduct = (Long) 20L;
-        Long idCart = (Long) 1L;
-        int existingQty = 1;
-        int additionalQty = 2;
+    void addItem_shouldThrowException_whenCartNotFound() {
+        // given
+        when(cartRepository.findById(99L)).thenReturn(Optional.empty());
 
-        CartItem existingItem = new CartItem();
-        existingItem.setProductId(idProduct);
-        existingItem.setAppliedDiscount(BigDecimal.valueOf(2));
-        cart.getItems().add(existingItem);
+        // when + then
+        RuntimeException ex = assertThrows(RuntimeException.class, () ->
+                cartService.addItem("PROD-123", 99L)
+        );
 
-        when(cartRepository.findById(idCart)).thenReturn(Optional.of(cart));
-
-        ProductPromotion promo1 = new ProductPromotion();
-        promo1.setReductionValeur(BigDecimal.valueOf(1));
-
-        ProductPromotion promo2 = new ProductPromotion();
-        promo2.setReductionValeur(BigDecimal.valueOf(1));
-
-        when(productService.getAllProductPromotionsByReference(idProduct))
-                .thenReturn(new LinkedList<>(List.of(promo1, promo2)));
-
-        // When
-        cartService.addItem(idProduct, idCart, additionalQty);
-
-        // Then
-        verify(cartRepository).save(cart);
-        assertThat(cart.getItems()).hasSize(3);
-        CartItem item = cart.getItems().stream().findFirst().orElseThrow();
-        assertThat(cart.getNumberOfProductsFromReference(idProduct)).isEqualTo(existingQty + additionalQty);
-        // 2 (ancien) + 1 + 1 (nouvelles réductions)
+        assertEquals("Panier introuvable", ex.getMessage());
+        verify(cartRepository, never()).save(any());
     }
 
     @Test
-    void addItem_shouldThrowIfCartNotFound() {
-        // Given
-        when(cartRepository.findById(Long.valueOf(999L))).thenReturn(Optional.empty());
+    void addItem_shouldThrowException_whenProductDoesNotExist() {
+        // given
+        when(cartRepository.findById(1L)).thenReturn(Optional.of(cart));
+        when(productService.existsByReference("BAD-PROD")).thenReturn(false);
 
-        // Then
-        org.junit.jupiter.api.Assertions.assertThrows(RuntimeException.class,
-                () -> cartService.addItem((Long) 1L, (Long)999L, 1));
+        // when + then
+        RuntimeException ex = assertThrows(RuntimeException.class, () ->
+                cartService.addItem("BAD-PROD", 1L)
+        );
+
+        assertEquals("Produit introuvable", ex.getMessage());
+        verify(cartRepository, never()).save(any());
     }
 }

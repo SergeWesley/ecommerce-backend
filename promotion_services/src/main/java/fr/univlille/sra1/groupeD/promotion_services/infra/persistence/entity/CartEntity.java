@@ -45,9 +45,8 @@ public class CartEntity {
     @JoinColumn(name = "id_simple_promotion_cart")
     private SimplePromotionEntity simplePromotion;
 
-    @OneToMany(mappedBy = "cartEntity")
-    @JsonManagedReference
-    private Set<CartItemEntity> items;
+    @Column
+    private Set<String> items;
 
     // @OneToMany(mappedBy = "cart")
     // private Set<CartAdvancedOperation> advancedOperations;
