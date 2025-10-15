@@ -22,7 +22,7 @@ public class ProductPromotion {
     private BigDecimal discountPercentage;
     private BigDecimal discountValue;   
     
-    private boolean isActive() {
+    public boolean isActive() {
         LocalDate now = LocalDate.now();
         return (startDate != null && endDate != null)
             && (now.isEqual(startDate) || now.isAfter(startDate))

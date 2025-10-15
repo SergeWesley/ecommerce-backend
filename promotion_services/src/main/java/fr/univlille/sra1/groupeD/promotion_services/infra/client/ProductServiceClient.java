@@ -1,7 +1,6 @@
 package fr.univlille.sra1.groupeD.promotion_services.infra.client;
 
 import java.util.Collections;
-import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -44,7 +43,7 @@ public class ProductServiceClient implements ProductServicePort {
     public List<Product> getProductsByPromotionId(Long promotionId) {
         try {
             List<ProductResponseDto> responseDtos = webClient.get()
-            .uri("/produits?promotionId={id}", promotionId)
+            .uri("/product?promotionId={id}", promotionId)
             .retrieve()
             .bodyToFlux(ProductResponseDto.class)
             .collectList()
@@ -69,7 +68,7 @@ public class ProductServiceClient implements ProductServicePort {
 
         return webClient.get()
             .uri(uriBuilder -> uriBuilder
-                .path("/products")
+                .path("/product")
                 .queryParamIfPresent("categories", Optional.ofNullable(categoriesParam))
                 .queryParamIfPresent("brands", Optional.ofNullable(brandsParam))
                 .queryParam("nearExpiration", nearExpiration)

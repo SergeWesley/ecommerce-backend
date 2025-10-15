@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -21,6 +22,7 @@ public class BulkPromotionRequestDto {
 
     private List<String> categories;
     private List<String> brands;
-    private boolean nearExpiration;
-    
+
+    @Schema(defaultValue = "false")
+    private boolean nearExpiration;   
 }

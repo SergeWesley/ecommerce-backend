@@ -23,9 +23,9 @@ public class BulkPromotionEntity extends PromotionEntity {
 
     @ElementCollection
     private List<String> brands;  
-    
-    private boolean nearExpiry;
 
     @ElementCollection
-    private List<Long> productIds; 
+    private List<String> productRefs; 
+
+    private boolean nearExpiration;
 }
