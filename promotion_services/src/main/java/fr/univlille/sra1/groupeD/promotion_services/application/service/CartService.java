@@ -1,6 +1,7 @@
 package fr.univlille.sra1.groupeD.promotion_services.application.service;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -80,9 +81,11 @@ public class CartService {
     public void addPromoOnCart(Long idCart, Long promoCode) {
 
         SimplePromotion simplePromotion = this.simplePromotionService.findByCode(promoCode);
-
-
         if(simplePromotion.getCodeRemaining() < 0) throw new RuntimeException("Promo indisponible");
+        if (simplePromotion.getStartDate().isAfter(LocalDate.now())
+                || simplePromotion.getEndDate().isBefore(LocalDate.now())) {
+            throw new RuntimeException("La promotion n'est pas dans la fenêtre de validité");
+        }
 
         Cart cart = cartRepository.findById(idCart)
                 .orElseThrow(() -> new RuntimeException("Panier introuvable"));
@@ -91,7 +94,7 @@ public class CartService {
 
 
         boolean promoAlreadyUsed = existingCarts.stream()
-                .flatMap(c -> c.getSimplePromotions().stream())  // parcourt toutes les promotions de chaque panier
+                .flatMap(c -> c.getSimplePromotions().stream())  // parcourt toutes les promotions de chaque panier de l'utilisateur
                 .anyMatch(promo -> promo.getCode().equals(promoCode));
 
         if (promoAlreadyUsed) {
@@ -99,6 +102,7 @@ public class CartService {
         }
 
         cart.getSimplePromotions().add(simplePromotion);
+        simplePromotion.setCodeRemaining(simplePromotion.getCodeRemaining() - 1);
 
 
         cartRepository.save(cart);
