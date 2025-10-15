@@ -27,106 +27,109 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(schema="referencement",name = "products")
-@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
+@Table(schema = "referencement", name = "products")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class ProductEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable=false, unique=true, length = 64)
+    @Column(name = "promotion_id")
+    private Long promotionId;
+
+    @Column(nullable = false, unique = true, length = 64)
     private String reference;
 
-    @Column(nullable=false)
+    @Column(nullable = false)
     private String name;
 
-    @Column(nullable=false)
+    @Column(nullable = false)
     private float price;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable=false, length = 20)
+    @Column(nullable = false, length = 20)
     private ProductType type;
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
-    schema = "referencement",
-    name = "product_categories",
-    joinColumns = @JoinColumn(name="product_id"),
-    inverseJoinColumns = @JoinColumn(name="category_id")
+            schema = "referencement",
+            name = "product_categories",
+            joinColumns = @JoinColumn(name = "product_id"),
+            inverseJoinColumns = @JoinColumn(name = "category_id")
     )
     @Builder.Default
     private Set<CategoryEntity> categories = new HashSet<>();
-    
+
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
-//    @JoinColumn(name = "product_reference", referencedColumnName = "reference")
     @JsonManagedReference
     private List<StockEntity> stock;
 
-    
-    
-	public Long getId() {
-		return id;
-	}
-	
-	public void setId(Long id) {
-		this.id = id;
-	}
+    private List<String> brands;
 
-	public String getReference() {
-		return reference;
-	}
-	
-	public void setReference(String reference) {
-		this.reference = reference;
-	}
+    // Getters and Setters
+    public Long getId() {
+        return id;
+    }
 
-	public String getName() {
-		return name;
-	}
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public String getReference() {
+        return reference;
+    }
 
+    public void setReference(String reference) {
+        this.reference = reference;
+    }
 
-	public float getPrice() {
-		return price;
-	}
-	
-	public void setPrice(Float newPrice) {
-		this.price = newPrice;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public void setPrice(float price) {
-		this.price = price;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
+    public float getPrice() {
+        return price;
+    }
 
-	public ProductType getType() {
-		return type;
-	}
-	
-	public void setType(ProductType type) {
-		this.type = type;
-	}
+    public void setPrice(Float newPrice) {
+        this.price = newPrice;
+    }
 
+    public void setPrice(float price) {
+        this.price = price;
+    }
 
+    public ProductType getType() {
+        return type;
+    }
 
-	public Set<CategoryEntity> getCategories() {
-		return categories;
-	}
-	
-	public void setCategories(Set<CategoryEntity> categories) {
-		this.categories = categories;
-	}
+    public void setType(ProductType type) {
+        this.type = type;
+    }
 
-	public List<StockEntity> getStock() {
-		return this.stock;
-	}
-	
-	public void setStock(List<StockEntity> stock) {
-		this.stock = stock;
-	}
-	
+    public Set<CategoryEntity> getCategories() {
+        return categories;
+    }
+
+    public void setCategories(Set<CategoryEntity> categories) {
+        this.categories = categories;
+    }
+
+    public List<StockEntity> getStock() {
+        return this.stock;
+    }
+
+    public void setStock(List<StockEntity> stock) {
+        this.stock = stock;
+    }
+
 }
