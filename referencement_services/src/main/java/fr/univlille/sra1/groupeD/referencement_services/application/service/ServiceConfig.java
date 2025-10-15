@@ -16,8 +16,10 @@ import fr.univlille.sra1.groupeD.referencement_services.domain.service.StockDoma
 public class ServiceConfig {
 
     @Bean
-    public OrderService orderService() {
-        return new OrderService();
+    public OrderService orderService(
+            @Qualifier("productRepositoryImpl") ProductRepository pr,
+            @Qualifier("stockRepositoryImpl") StockRepository sr) {
+        return new OrderService(pr, sr);
     }
 
     @Bean
