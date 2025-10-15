@@ -1,4 +1,4 @@
-package fr.univlille.sra1.groupeD.promotion_services.infra.messaging.adapter;
+package fr.univlille.sra1.groupeD.promotion_services.infra.messaging.adapter.producer;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.core.KafkaTemplate;
@@ -28,5 +28,4 @@ public class PromotionEventPublisherAdapter implements PromotionEventPublisherPo
         PromotionCreatedEvent event = mapper.toEvent(promotion);
         kafkaTemplate.send(topic, event);
     }
-    
 }

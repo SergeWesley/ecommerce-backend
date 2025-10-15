@@ -94,8 +94,6 @@ services:
       "
       kafka-topics --bootstrap-server kata-kafka:29092 --list
       sleep 5
-      echo 'Creating kafka topics'
-      kafka-topics --bootstrap-server kata-kafka:29092 --topic promotion-created --create --partitions 3 --replication-factor 1 --if-not-exists
       echo 'Topics:'
       kafka-topics --bootstrap-server kata-kafka:29092 --list
       "
