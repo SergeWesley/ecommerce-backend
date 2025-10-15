@@ -22,7 +22,7 @@ public class Cart {
     private BigDecimal amountBeforeDiscount;
     private BigDecimal amountAfterDiscount;
     private List<String> items;
-    private SimplePromotion simplePromotion;
+    private List<SimplePromotion> simplePromotions;
     // private Map<Product, OnProductMarketingOperation> products;
 
 }

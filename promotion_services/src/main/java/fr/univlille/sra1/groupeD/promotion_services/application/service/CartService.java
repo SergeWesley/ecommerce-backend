@@ -78,17 +78,28 @@ public class CartService {
     }
 
     public void addPromoOnCart(Long idCart, Long promoCode) {
+
         SimplePromotion simplePromotion = this.simplePromotionService.findByCode(promoCode);
+
+
+        if(simplePromotion.getCodeRemaining() < 0) throw new RuntimeException("Promo indisponible");
+
         Cart cart = cartRepository.findById(idCart)
                 .orElseThrow(() -> new RuntimeException("Panier introuvable"));
-        cart.setSimplePromotion(simplePromotion);
-        if(simplePromotion.getCodeRemaining() < 0) throw new RuntimeException("Promo indisponible");
-        if(simplePromotion.getValueToReduce() != null){
-            cart.setAmountAfterDiscount(cart.getAmountAfterDiscount().min(BigDecimal.valueOf(simplePromotion.getValueToReduce())));
 
-        } else {
-            cart.setAmountAfterDiscount(cart.getAmountAfterDiscount().multiply(BigDecimal.valueOf(simplePromotion.getPercentage() / 100)));
+        List<Cart> existingCarts = cartRepository.findByUserId(cart.getUser().getId());
+
+
+        boolean promoAlreadyUsed = existingCarts.stream()
+                .flatMap(c -> c.getSimplePromotions().stream())  // parcourt toutes les promotions de chaque panier
+                .anyMatch(promo -> promo.getCode().equals(promoCode));
+
+        if (promoAlreadyUsed) {
+            throw new RuntimeException("Ce code promotionnel a déjà été utilisé par cet utilisateur");
         }
+
+        cart.getSimplePromotions().add(simplePromotion);
+
 
         cartRepository.save(cart);
         promotionRepository.save(simplePromotion);

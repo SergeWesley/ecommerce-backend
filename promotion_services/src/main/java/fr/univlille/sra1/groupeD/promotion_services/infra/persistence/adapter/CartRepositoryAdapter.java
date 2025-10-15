@@ -30,10 +30,13 @@ public class CartRepositoryAdapter implements CartRepository {
     }
 
     @Override
-    public Optional<Cart> findByUserId(Long userId) {
+    public List<Cart> findByUserId(Long userId) {
         return cartJpaRepository.findByUserId(userId)
-            .map(mapper::toDomain);
+                .stream()
+                .map(mapper::toDomain)
+                .toList();
     }
+
 
     @Override
     public List<Cart> findAll() {

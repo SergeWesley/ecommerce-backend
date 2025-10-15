@@ -5,15 +5,7 @@ import java.util.Set;
 
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -35,15 +27,14 @@ public class CartEntity {
     @JoinColumn(name = "utilisateur_id")
     private UserEntity user;
 
-    @Column(name = "montant_avant_reduction")
-    private BigDecimal amountBeforeDiscount;
-
-    @Column(name = "montant_apres_reduction")
-    private BigDecimal amountAfterDiscount;
-
-    @ManyToOne
-    @JoinColumn(name = "id_simple_promotion_cart")
-    private SimplePromotionEntity simplePromotion;
+    @ManyToMany
+    @JoinTable(
+            name = "promotions_cart",
+            schema = "promotions",
+            joinColumns = @JoinColumn(name = "panier_id"),
+            inverseJoinColumns = @JoinColumn(name = "simple_promotion_id")
+    )
+    private Set<SimplePromotionEntity> simplePromotion;
 
     @Column
     private Set<String> items;
