@@ -20,13 +20,8 @@ import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.respo
 import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.response.ProductSearchResponse;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.ProductEntity;
 import fr.univlille.sra1.groupeD.referencement_services.application.service.ProductService;
-<<<<<<< HEAD
-import jakarta.persistence.EntityNotFoundException;
-import org.springframework.web.bind.annotation.RequestBody;
-
-=======
 import fr.univlille.sra1.groupeD.referencement_services.exception.EntityNotFoundException;
->>>>>>> origin/develop
+
 
 @RestController
 @RequestMapping("api/product")
@@ -64,11 +59,6 @@ public class ProductController {
 	 * @param productRequest
 	 * @return
 	 */
-<<<<<<< HEAD
-	@PutMapping("/modify/{productID}")
-	public ResponseEntity<Boolean> modifyProduct(@PathVariable("productID") Long id, @RequestBody ProductRequest productRequest) {
-		return ResponseEntity.ok(this.ps.modifyProduct(id, productRequest));
-=======
 	@PutMapping("/modify/{id}")
 	public ResponseEntity<Boolean> modifyProduct(@PathVariable Long id, @RequestBody ProductRequest productRequest) {
 		try {
@@ -77,7 +67,6 @@ public class ProductController {
 		} catch (EntityNotFoundException e) {
 			return ResponseEntity.ok(false);
 		}
->>>>>>> origin/develop
 	}
 	
 	/**
