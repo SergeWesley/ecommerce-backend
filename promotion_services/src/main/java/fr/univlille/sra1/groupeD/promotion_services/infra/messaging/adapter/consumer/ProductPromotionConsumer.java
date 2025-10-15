@@ -17,13 +17,12 @@ public class ProductPromotionConsumer {
     public ProductPromotionConsumer(
         ProductPromotionService productPromotionService,
         ProductPromotionDtoMapper mapper
-    ) 
-    {
+    ) {
         this.productPromotionService = productPromotionService;
         this.mapper = mapper;
     }
 
-    @KafkaListener(topics = "promotion.product.create", groupId = "promotion-service")
+    @KafkaListener(topics = "promotion.product.create", groupId = "promotion-service", containerFactory = "productKafkaListenerContainerFactory")
     public void consumeCreate(ProductPromotionRequestDto dto) {
         ProductPromotion promotion = mapper.toDomain(dto);
         productPromotionService.createProductPromotion(promotion);
