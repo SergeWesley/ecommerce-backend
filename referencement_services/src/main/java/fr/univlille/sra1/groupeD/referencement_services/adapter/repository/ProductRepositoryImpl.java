@@ -42,14 +42,16 @@ public class ProductRepositoryImpl implements ProductRepository{
 	}
 
 	@Override
-	public Page<ProductEntity> searchProduct(List<String> categories, String name, String reference,
-			int page) {
-		Specification<ProductEntity> spec = ProductSpecifications.hasCategories(categories); ;
-		spec = spec == null ? ProductSpecifications.nameContains(name) : spec.and(ProductSpecifications.nameContains(name));
-		spec = spec == null ? ProductSpecifications.referenceStartsWith(reference) : spec.and(ProductSpecifications.referenceStartsWith(reference));
-		Pageable pageable = PageRequest.of(0, page);
-		return jpaRepo.findAll(spec, pageable);
-	}
+    public Page<ProductEntity> searchProduct(List<String> categories, String name, String reference,
+            int page) {
+        Specification<ProductEntity> spec = ProductSpecifications.hasCategories(categories);
+        spec = spec == null ? ProductSpecifications.nameContains(name) : spec.and(ProductSpecifications.nameContains(name));
+        spec = spec == null ? ProductSpecifications.referenceStartsWith(reference) : spec.and(ProductSpecifications.referenceStartsWith(reference));
+        // Only return products available for purchase (in-stock classics or perishables with > 5 days)
+        spec = spec == null ? ProductSpecifications.hasAvailableForPurchase() : spec.and(ProductSpecifications.hasAvailableForPurchase());
+        Pageable pageable = PageRequest.of(0, page);
+        return jpaRepo.findAll(spec, pageable);
+    }
 
 	@Override
 	public ProductEntity save(ProductEntity entity) {
