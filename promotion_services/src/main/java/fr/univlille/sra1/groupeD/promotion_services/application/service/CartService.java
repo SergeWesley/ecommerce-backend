@@ -10,6 +10,7 @@ import fr.univlille.sra1.groupeD.promotion_services.domain.model.CartItem;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.ProductPromotion;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.marketing.SimplePromotion;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.SimplePromotionRepository;
+import fr.univlille.sra1.groupeD.promotion_services.domain.port.external.ProductServicePort;
 import fr.univlille.sra1.groupeD.promotion_services.infra.client.ProductServiceClient;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -29,7 +30,7 @@ public class CartService {
     private  SimplePromotionRepository promotionRepository;
 
     @Autowired
-    private ProductServiceClient productService;
+    private ProductServicePort productServicePort;
 
 
 
@@ -49,7 +50,7 @@ public class CartService {
         Cart cart = cartRepository.findById(idCart)
                 .orElseThrow(() -> new RuntimeException("Panier introuvable"));
 
-        if(!(this.productService.existsByReference(reference))) throw new RuntimeException("Produit introuvable");
+        if(!(this.productServicePort.existsByReference(reference))) throw new RuntimeException("Produit introuvable");
 
         cart.getItems().add(reference);
         this.cartRepository.save(cart);
