@@ -99,7 +99,7 @@ public class ProductService {
 		this.pr.delete(id);
 	}
 
-		public ProductEntity findByReference(String reference) {
+	public ProductEntity findByReference(String reference) {
 		return this.pr.findByReference(reference);
 	}
 }

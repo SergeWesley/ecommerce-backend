@@ -9,8 +9,11 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class SaleOnTheCartMarketingOperation extends MarketingOperation{
+public class SimplePromotion {
 
+    private Long id;
     private Integer percentage;
-    private Integer value;
+    private Integer valueToReduce;
+    private Integer codeRemaining;
+    private Long code;
 }
