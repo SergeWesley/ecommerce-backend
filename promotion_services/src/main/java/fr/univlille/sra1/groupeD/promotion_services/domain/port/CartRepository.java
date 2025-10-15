@@ -10,5 +10,5 @@ public interface CartRepository {
     List<Cart> findAll();
     Cart save(Cart cart);
     void deleteById(Long id);
-    Optional<Cart> findByUserId(Long userId);
+    List<Cart> findByUserId(Long userId);
 }
