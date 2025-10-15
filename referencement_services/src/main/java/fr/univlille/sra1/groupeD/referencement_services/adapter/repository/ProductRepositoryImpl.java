@@ -22,11 +22,12 @@ import jakarta.transaction.Transactional;
 @Repository
 public class ProductRepositoryImpl implements ProductRepository{
 	
-	private ProductJPARepository jpaRepo;
-	
+	private final ProductJPARepository jpaRepo;
+
 	public ProductRepositoryImpl(ProductJPARepository jpaRepo) {
 		this.jpaRepo = jpaRepo;
 	}
+
 	
 	@Override
 	public ProductEntity findById(Long id) {
@@ -41,14 +42,16 @@ public class ProductRepositoryImpl implements ProductRepository{
 	}
 
 	@Override
-	public Page<ProductEntity> searchProduct(List<String> categories, String name, String reference,
-			int page) {
-		Specification<ProductEntity> spec = ProductSpecifications.hasCategories(categories); ;
-		spec = spec == null ? ProductSpecifications.nameContains(name) : spec.and(ProductSpecifications.nameContains(name));
-		spec = spec == null ? ProductSpecifications.referenceStartsWith(reference) : spec.and(ProductSpecifications.referenceStartsWith(reference));
-		Pageable pageable = PageRequest.of(0, page);
-		return jpaRepo.findAll(spec, pageable);
-	}
+    public Page<ProductEntity> searchProduct(List<String> categories, String name, String reference,
+            int page) {
+        Specification<ProductEntity> spec = ProductSpecifications.hasCategories(categories);
+        spec = spec == null ? ProductSpecifications.nameContains(name) : spec.and(ProductSpecifications.nameContains(name));
+        spec = spec == null ? ProductSpecifications.referenceStartsWith(reference) : spec.and(ProductSpecifications.referenceStartsWith(reference));
+        // Only return products available for purchase (in-stock classics or perishables with > 5 days)
+        spec = spec == null ? ProductSpecifications.hasAvailableForPurchase() : spec.and(ProductSpecifications.hasAvailableForPurchase());
+        Pageable pageable = PageRequest.of(0, page);
+        return jpaRepo.findAll(spec, pageable);
+    }
 
 	@Override
 	public ProductEntity save(ProductEntity entity) {
