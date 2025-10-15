@@ -16,12 +16,17 @@ public class PromotionEventConsumer {
 
     @KafkaListener(topics = "promotion-created", groupId = "referencement")
     public void onPromotionCreated(PromotionCreatedEvent event) {
-        productService.applyPromotion(
-                event.produitId,
-                event.reductionPourcentage,
-                event.reductionValeur,
-                event.dateDebut,
-                event.dateFin
-        );
+        if (event.productRef == null) {
+            return;
+        }
+        for (String ref : event.productRef) {
+            productService.applyPromotionByReference(
+                ref,
+                event.discountPercentage,
+                event.discountValue,
+                event.startDate,
+                event.endDate
+            );
+        }
     }
 }
