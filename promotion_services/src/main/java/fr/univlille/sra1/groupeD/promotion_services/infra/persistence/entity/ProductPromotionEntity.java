@@ -15,7 +15,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
-@Table(name = "promotions_produit", schema = "promotions")
+@Table(name = "product_promotions", schema = "promotions")
 public class ProductPromotionEntity extends PromotionEntity {
 
     @ElementCollection
