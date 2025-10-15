@@ -68,7 +68,7 @@ public class ProductServiceClient implements ProductServicePort {
 
         return webClient.get()
             .uri(uriBuilder -> uriBuilder
-                .path("/product")
+                .path("/product/search")
                 .queryParamIfPresent("categories", Optional.ofNullable(categoriesParam))
                 .queryParamIfPresent("brands", Optional.ofNullable(brandsParam))
                 .queryParam("nearExpiration", nearExpiration)

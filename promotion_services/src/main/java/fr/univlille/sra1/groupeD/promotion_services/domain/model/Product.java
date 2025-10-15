@@ -5,7 +5,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.util.Date;
 
 @Getter
 @Setter
@@ -13,13 +12,16 @@ import java.util.Date;
 @AllArgsConstructor
 public class Product {
 
-    private Integer id;
+    private String reference;
     private String name;
-    private float price;
-    private float promotion;
-    private Float priceOnSale;
-    private Integer brandId;
-    private Date expires;
+	private float price;
+    // private Integer id;
+    // private String name;
+    // private float price;
+    // private float promotion;
+    // private Float priceOnSale;
+    // private Integer brandId;
+    // private Date expires;
 
 
 }
