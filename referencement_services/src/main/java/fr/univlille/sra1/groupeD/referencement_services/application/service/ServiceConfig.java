@@ -17,24 +17,24 @@ public class ServiceConfig {
 
     @Bean
     public OrderService orderService(
-            @Qualifier("productRepositoryImpl") ProductRepository pr,
-            @Qualifier("stockRepositoryImpl") StockRepository sr) {
+            ProductRepository pr,
+            StockRepository sr) {
         return new OrderService(pr, sr);
     }
 
     @Bean
     public ProductService productService(ProductMapper pm, 
-    		@Qualifier("productRepositoryImpl") ProductRepository pr,
-    		@Qualifier("categoryRepositoryImpl") CategoryRepository cr,
-    		ProductDomainService productDomainService) {
+            ProductRepository pr,
+            CategoryRepository cr,
+            ProductDomainService productDomainService) {
         return new ProductService(pm, pr, cr, productDomainService);
     }
 
     @Bean
     public StockService stockService(StockMapper sm, 
-    		ProductMapper pm,
-    		@Qualifier("stockRepositoryImpl") StockRepository sr, 
-            @Qualifier("productRepositoryImpl") ProductRepository pr,
+            ProductMapper pm,
+            StockRepository sr, 
+            ProductRepository pr,
             StockDomainService stockDomainService) {
         return new StockService(sm, pm, sr, pr, stockDomainService);
     }
