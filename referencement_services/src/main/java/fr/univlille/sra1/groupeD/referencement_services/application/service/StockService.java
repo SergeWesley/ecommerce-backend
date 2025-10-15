@@ -1,12 +1,14 @@
 package fr.univlille.sra1.groupeD.referencement_services.application.service;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
 import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.StockRequest;
-import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.response.ExpiredStockResponse;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.response.StockResponse;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.ProductEntity;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.StockEntity;
 import fr.univlille.sra1.groupeD.referencement_services.application.mapper.ProductMapper;
@@ -15,8 +17,8 @@ import fr.univlille.sra1.groupeD.referencement_services.application.port.Product
 import fr.univlille.sra1.groupeD.referencement_services.application.port.StockRepository;
 import fr.univlille.sra1.groupeD.referencement_services.domain.model.Product;
 import fr.univlille.sra1.groupeD.referencement_services.domain.model.Stock;
-import fr.univlille.sra1.groupeD.referencement_services.domain.model.Type;
 import fr.univlille.sra1.groupeD.referencement_services.domain.service.StockDomainService;
+import jakarta.transaction.Transactional;
 
 @Service
 public class StockService {
@@ -39,8 +41,13 @@ public class StockService {
 			this.stockDomainService = stockDomainService;
 	}
 	
-	public Stock getStock(Long id) {
-		return this.sm.toDomain(this.sr.findById(id));
+	/**
+	 * get the stock from database by its id.
+	 * @param id
+	 * @return a StockResponse with the name and reference of the target product
+	 */
+	public StockResponse getStock(Long id) {
+		return this.sm.toResponse(this.sr.findById(id));
 	}
 	
 	/**
@@ -51,22 +58,40 @@ public class StockService {
 	 * @param stock
 	 * @return
 	 */
-	public Stock updateStock(StockRequest stock) {
-		Product product = this.pm.toDomain(this.pr.findByReference(stock.productReference));
-		if (product.getType() == Type.Classic && stock.updateExpirationDate) {
-			throw new IllegalArgumentException("An Expiration date update found for a product not perishable.");
-		}
-		List<Stock> stocks = product.getStock();
-		Stock existingStock = this.stockDomainService.getExistingStock(stocks, stock.lot);
-		if (existingStock != null) {
-			this.stockDomainService.updateExistingStock(existingStock, stock.expirationDate, stock.qty, stock.updateExpirationDate);
-		}
-		else {
-			existingStock = new Stock(product.getReference(), product.getName(), stock.qty, stock.expirationDate, stock.lot);
-			stocks.add(existingStock);
-		}
-		this.pr.save(this.pm.toEntity(product));
-		return existingStock;
+	@Transactional
+	public StockResponse updateStock(StockRequest request) {
+        ProductEntity productEntity = this.pr.findByReference(request.productReference);
+        Product product = this.pm.toDomainWithStock(productEntity, this.sm);
+
+        Stock newStock = this.sm.toDomain(request);
+        newStock.setProduct(product);
+
+        stockDomainService.addOrUpdateStock(product, newStock, request.updateExpirationDate);
+
+        Map<String, StockEntity> existingStocksByLot = productEntity.getStock().stream()
+                .collect(Collectors.toMap(StockEntity::getLot, s -> s));
+
+        List<StockEntity> updatedEntities = new ArrayList<>();
+
+        for (Stock stock : product.getStock()) {
+            StockEntity entity;
+
+            if (existingStocksByLot.containsKey(stock.getLot())) {
+                entity = existingStocksByLot.get(stock.getLot());
+                entity.setQty(stock.getQty());
+                entity.setExpirationDate(stock.getExpirationDate());
+            } else {
+                entity = this.sm.toEntity(stock);
+                entity.setProduct(productEntity);
+            }
+
+            updatedEntities.add(entity);
+        }
+
+        productEntity.getStock().clear();
+        productEntity.getStock().addAll(updatedEntities);
+        this.pr.save(productEntity);
+        return this.sm.toResponse(newStock);
 	}
 
 	/**
@@ -76,7 +101,7 @@ public class StockService {
 	 */
 	public void removeStock(Long id) {
 		StockEntity stock = this.sr.findById(id);
-		ProductEntity product = this.pr.findByReference(stock.getProductReference());
+		ProductEntity product = this.pr.findByReference(stock.getProduct().getReference());
 		product.getStock().remove(stock);
 		this.pr.save(product);
 	}
@@ -86,10 +111,10 @@ public class StockService {
 	 * then return the filterd stocks by mapping.
 	 * @return
 	 */
-	public List<ExpiredStockResponse> getExpiredStock() {
-		List<Stock> filteredExpiredStocks = this.stockDomainService.getFilteredExpiredStocks(this.sr.findAll()
-				.stream().map(this.sm::toDomain).collect(Collectors.toList()));
-		return filteredExpiredStocks.stream().map(this.sm::toExpiredStockResponse).collect(Collectors.toList());
+	public List<StockResponse> getExpiredStock() {
+		List<Stock> stocks = this.sm.toDomainList(this.sm.stockEntitytoResponseList(this.sr.findAll()));
+		List<Stock> filteredExpiredStocks = this.stockDomainService.getFilteredExpiredStocks(stocks);
+		return this.sm.stockDomaintoResponseList(filteredExpiredStocks);
 	}
 
 	public void removeStockByLot(String lot) {

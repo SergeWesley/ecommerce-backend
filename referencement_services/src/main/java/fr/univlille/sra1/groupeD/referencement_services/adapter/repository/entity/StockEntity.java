@@ -1,12 +1,12 @@
 package fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity;
 
 import java.time.LocalDate;
+import java.util.Date;
 
-import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -27,17 +27,22 @@ public class StockEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    
+    @ManyToOne
+    @JoinColumn(name = "product_id", nullable = false)
+    @JsonIgnore
+    private ProductEntity product;
 
-    @Column(name = "product_reference", nullable = false, length = 64)
-    private String productReference;
-
-    @Column(name = "product_name", nullable = false, length = 255)
-    private String productName;
+//    @Column(name = "product_reference", nullable = false, length = 64)
+//    private String productReference;
+//
+//    @Column(name = "product_name", nullable = false, length = 255)
+//    private String productName;
 
     @Column(nullable=false)
     private int qty;
 
-    private LocalDate expirationDate;
+    private Date expirationDate;
     
     @Column(nullable = false, unique = true)
     private String lot;
@@ -46,23 +51,32 @@ public class StockEntity {
 		return id;
 	}
 	
-	public String getProductReference() {
-		return productReference;
-	}
-
-	public String getProductName() {
-		return productName;
+	public ProductEntity getProduct() {
+		return this.product;
 	}
 
 	public int getQty() {
 		return qty;
 	}
+	
+	public void setQty(int qty) {
+		this.qty = qty;
+	}
 
-	public LocalDate getExpirationDate() {
+	public Date getExpirationDate() {
 		return expirationDate;
+	}
+	
+	public void setExpirationDate(Date expirationDate) {
+		this.expirationDate = expirationDate;
 	}
 
 	public String getLot() {
 		return lot;
 	}
+	
+	public void setProduct(ProductEntity productEntity) {
+		this.product = productEntity;
+	}
+
 }

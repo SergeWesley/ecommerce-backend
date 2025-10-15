@@ -2,10 +2,11 @@ package fr.univlille.sra1.groupeD.referencement_services.adapter.controller.resp
 
 import java.util.Date;
 
-public class ExpiredStockResponse {
+public class StockResponse {
 	
 	public String lot;
 	public String productReference;
+	public String productName;
 	public int qty;
 	public Date expirationDate;
 
