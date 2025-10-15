@@ -22,6 +22,6 @@ public class SimplePromotionEntity extends PromotionEntity{
     @Column(name = "spc_code")
     private Long code;
 
-    @ManyToMany(mappedBy = "simplePromotions")
+    @ManyToMany(mappedBy = "simplePromotion")
     private Set<CartEntity> carts;
 }
