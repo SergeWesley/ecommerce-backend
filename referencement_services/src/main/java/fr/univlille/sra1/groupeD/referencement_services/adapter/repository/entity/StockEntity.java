@@ -1,6 +1,5 @@
 package fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity;
 
-import java.time.LocalDate;
 import java.util.Date;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;

@@ -20,6 +20,7 @@ public class CartController {
     @Autowired
     private CartService cartService;
 
+
     @Autowired
     private CartDtoMapper cartMapper;
 
@@ -40,10 +41,11 @@ public class CartController {
         return cartService.createCart(cart);
     }
 
-    @PostMapping("/{idCart}/product/{idProduct}")
-    public void addItem(@PathVariable Long idCart, @PathVariable Long idProduct) {
-        cartService.addItem(idProduct, idCart);
+    @PostMapping("/{idCart}/product/{reference}")
+    public void addItem(@PathVariable Long idCart, @PathVariable String  reference) {
+        cartService.addItem(reference, idCart);
     }
+
 
     // Retirer un produit du panier
     @DeleteMapping("/{idCart}/product/{idProduct}")
@@ -61,5 +63,10 @@ public class CartController {
     @PostMapping("/{idCart}/sold")
     public void soldCart(@PathVariable Integer idCart, @RequestParam Integer price) {
         cartService.soldCart(idCart, price);
+    }
+
+    @PostMapping("/{idCart}/addPromo")
+    public void addPromo(@PathVariable Long idCart, @RequestParam Long promoCode) {
+        this.cartService.addPromoOnCart(idCart, promoCode);
     }
 }

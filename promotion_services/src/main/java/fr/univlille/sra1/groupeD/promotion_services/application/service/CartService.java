@@ -1,10 +1,18 @@
 package fr.univlille.sra1.groupeD.promotion_services.application.service;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.Cart;
 
+import fr.univlille.sra1.groupeD.promotion_services.domain.model.CartItem;
+import fr.univlille.sra1.groupeD.promotion_services.domain.model.ProductPromotion;
+import fr.univlille.sra1.groupeD.promotion_services.domain.model.marketing.SimplePromotion;
+import fr.univlille.sra1.groupeD.promotion_services.domain.port.SimplePromotionRepository;
+import fr.univlille.sra1.groupeD.promotion_services.domain.port.external.ProductServicePort;
+import fr.univlille.sra1.groupeD.promotion_services.infra.client.ProductServiceClient;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.CartRepository;
@@ -12,11 +20,19 @@ import fr.univlille.sra1.groupeD.promotion_services.domain.port.CartRepository;
 @Service
 public class CartService {
 
-    private final CartRepository cartRepository;
+    @Autowired
+    private SimplePromotionService simplePromotionService;
 
-    public CartService(CartRepository cartRepositoryPort) {
-        this.cartRepository = cartRepositoryPort;
-    }
+    @Autowired
+    private CartRepository cartRepository;
+
+    @Autowired
+    private  SimplePromotionRepository promotionRepository;
+
+    @Autowired
+    private ProductServicePort productServicePort;
+
+
 
     public List<Cart> getAllCarts() {
         return cartRepository.findAll();
@@ -30,8 +46,24 @@ public class CartService {
         return cartRepository.save(cart);
     }
 
-    public void addItem(Long idProduct, Long idCart) {
+    public void addItem(String reference, Long idCart) {
+        Cart cart = cartRepository.findById(idCart)
+                .orElseThrow(() -> new RuntimeException("Panier introuvable"));
+
+        if(!(this.productServicePort.existsByReference(reference))) throw new RuntimeException("Produit introuvable");
+
+        cart.getItems().add(reference);
+        this.cartRepository.save(cart);
+
     }
+
+
+
+
+
+
+
+
 
     public void removeItem(Long idProduct, Long idCart) {
 
@@ -43,6 +75,23 @@ public class CartService {
 
     public void soldCart(Integer idCart, Integer price) {
 
+    }
+
+    public void addPromoOnCart(Long idCart, Long promoCode) {
+        SimplePromotion simplePromotion = this.simplePromotionService.findByCode(promoCode);
+        Cart cart = cartRepository.findById(idCart)
+                .orElseThrow(() -> new RuntimeException("Panier introuvable"));
+        cart.setSimplePromotion(simplePromotion);
+        if(simplePromotion.getCodeRemaining() < 0) throw new RuntimeException("Promo indisponible");
+        if(simplePromotion.getValueToReduce() != null){
+            cart.setAmountAfterDiscount(cart.getAmountAfterDiscount().min(BigDecimal.valueOf(simplePromotion.getValueToReduce())));
+
+        } else {
+            cart.setAmountAfterDiscount(cart.getAmountAfterDiscount().multiply(BigDecimal.valueOf(simplePromotion.getPercentage() / 100)));
+        }
+
+        cartRepository.save(cart);
+        promotionRepository.save(simplePromotion);
     }
   
 }

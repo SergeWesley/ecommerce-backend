@@ -56,5 +56,5 @@ public class ProductPromotionRepositoryAdapter implements ProductPromotionReposi
         return productPromotionJpaRepository.findActivePromotions(LocalDate.now()).stream()
             .map(mapper::toDomain)
             .toList();
-    }    
+    }
 }

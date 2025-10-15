@@ -1,5 +1,7 @@
 package fr.univlille.sra1.groupeD.referencement_services.application.service;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -21,6 +23,7 @@ import fr.univlille.sra1.groupeD.referencement_services.domain.service.ProductDo
 
 @Service
 public class ProductService {
+
 	
 	private ProductMapper pm;
 	private ProductRepository pr;
@@ -99,7 +102,34 @@ public class ProductService {
 		this.pr.delete(id);
 	}
 
-		public ProductEntity findByReference(String reference) {
+	public ProductEntity findByReference(String reference) {
 		return this.pr.findByReference(reference);
+	}
+
+		public void applyPromotion(Long productId, BigDecimal percent, BigDecimal value, LocalDate from, LocalDate to) {
+
+		ProductEntity entity = pr.findById(productId);
+		if (entity == null) {
+		return;
+		}
+
+		LocalDate today = LocalDate.now();
+		if (from != null && to != null && (today.isBefore(from) || today.isAfter(to))) {
+		return;
+		}
+
+		float basePrice = entity.getPrice();
+		float newPrice = basePrice;
+
+		if (percent != null) {
+		newPrice = basePrice * (1f - percent.floatValue() / 100f);
+		} else if (value != null) {
+		newPrice = basePrice - value.floatValue();
+		}
+
+		if (newPrice < 0f) newPrice = 0f;
+
+		entity.setPrice(newPrice);
+		pr.save(entity);
 	}
 }

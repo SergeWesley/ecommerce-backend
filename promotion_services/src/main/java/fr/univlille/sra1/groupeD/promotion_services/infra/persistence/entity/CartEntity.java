@@ -41,9 +41,12 @@ public class CartEntity {
     @Column(name = "montant_apres_reduction")
     private BigDecimal amountAfterDiscount;
 
-    @OneToMany(mappedBy = "cartEntity")
-    @JsonManagedReference
-    private Set<CartItemEntity> items;
+    @ManyToOne
+    @JoinColumn(name = "id_simple_promotion_cart")
+    private SimplePromotionEntity simplePromotion;
+
+    @Column
+    private Set<String> items;
 
     // @OneToMany(mappedBy = "cart")
     // private Set<CartAdvancedOperation> advancedOperations;

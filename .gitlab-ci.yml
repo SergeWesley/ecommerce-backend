@@ -33,7 +33,8 @@ maven-build:
   stage: build
   needs: ["maven-test"]
   script:
-    - mvn ${MAVEN_CLI_OPTS} -DskipTests package
+    # Build thin jars (skip Spring Boot fat-jar repackaging) to keep artifacts small
+    - mvn ${MAVEN_CLI_OPTS} -DskipTests -Dspring-boot.repackage.skip=true package
   artifacts:
     when: always
     paths:

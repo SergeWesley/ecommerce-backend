@@ -31,7 +31,7 @@ public class ProductServiceClient implements ProductServicePort {
     @Override
     public boolean existsByReference(String productReference) {
         Boolean exists = webClient.get()
-        .uri("product/exists/reference/{reference}", productReference)
+        .uri("/api/product/exists/reference/{reference}", productReference)
         .retrieve()
         .bodyToMono(Boolean.class)
         .block();

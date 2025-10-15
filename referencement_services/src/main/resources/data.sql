@@ -1,61 +1,85 @@
--- Put everything in the 'referencement' schema
-SET search_path TO referencement;
+-- Root data.sql (Postgres). Hibernate creates tables; this only seeds.
+-- No DO $$ blocks; all statements are plain INSERTs with ON CONFLICT.
 
--- ==========================
--- Categories
--- ==========================
+-- Create schemas (safe if they already exist)
+CREATE SCHEMA IF NOT EXISTS auth;
+CREATE SCHEMA IF NOT EXISTS promotions;
+CREATE SCHEMA IF NOT EXISTS referencement;
+
+-- ===========================
+-- REFERENCEMENT seed
+-- ===========================
+
+-- Categories (requires: referencement.categories with UNIQUE(name))
 INSERT INTO referencement.categories (name) VALUES
-  ('Fruits'),
-  ('Dairy'),
-  ('Houseware')
+  ('Produits laitiers'),
+  ('Fruits et légumes'),
+  ('Viandes et poissons'),
+  ('Épicerie'),
+  ('Boissons'),
+  ('Surgelés')
 ON CONFLICT DO NOTHING;
 
--- ==========================
--- Products
--- ==========================
--- IMPORTANT: 'type' must match your ProductType enum values (Classic, PERISHABLE)
+-- Products (requires: referencement.products with UNIQUE(reference))
+-- (Your entities don’t have created_at -> do not include)
 INSERT INTO referencement.products (reference, name, price, type) VALUES
-  ('REF-BAN',  'Banana',         2.50, 'PERISHABLE'),
-  ('REF-MILK', 'Whole Milk 1L',  1.39, 'PERISHABLE'),
-  ('REF-MUG',  'Ceramic Mug',    4.99, 'Classic')
+  ('PROD-001','Yaourt nature Bio', 2.50,'PERISHABLE'),
+  ('PROD-002','Lait demi-écrémé 1L',1.80,'PERISHABLE'),
+  ('PROD-003','Pâtes spaghetti 500g',1.20,'Classic'),
+  ('PROD-004','Tomates en grappe', 3.50,'PERISHABLE'),
+  ('PROD-005','Eau minérale 1.5L', 0.80,'Classic'),
+  ('PROD-006','Poulet fermier', 8.90,'PERISHABLE'),
+  ('PROD-007','Riz basmati 1kg', 2.30,'Classic'),
+  ('PROD-008','Jus d''orange 1L', 2.80,'PERISHABLE'),
+  ('PROD-009','Pain de mie', 1.50,'PERISHABLE'),
+  ('PROD-010','Huile d''olive 75cl',5.90,'Classic')
 ON CONFLICT DO NOTHING;
 
--- ==========================
--- Product–Category links (many-to-many)
--- ==========================
+-- Product ↔ Category (requires: referencement.product_categories PK(product_id,category_id))
 INSERT INTO referencement.product_categories (product_id, category_id)
-SELECT p.id, c.id
-FROM referencement.products p, referencement.categories c
-WHERE p.reference = 'REF-BAN' AND c.name = 'Fruits'
+SELECT p.id, c.id FROM referencement.products p
+JOIN referencement.categories c ON TRUE
+WHERE (p.reference='PROD-001' AND c.name='Produits laitiers')
+   OR (p.reference='PROD-002' AND c.name='Produits laitiers')
+   OR (p.reference='PROD-003' AND c.name='Épicerie')
+   OR (p.reference='PROD-004' AND c.name='Fruits et légumes')
+   OR (p.reference='PROD-005' AND c.name='Boissons')
+   OR (p.reference='PROD-006' AND c.name='Viandes et poissons')
+   OR (p.reference='PROD-007' AND c.name='Épicerie')
+   OR (p.reference='PROD-008' AND c.name='Boissons')
+   OR (p.reference='PROD-009' AND c.name='Épicerie')
+   OR (p.reference='PROD-010' AND c.name='Épicerie')
 ON CONFLICT DO NOTHING;
 
-INSERT INTO referencement.product_categories (product_id, category_id)
-SELECT p.id, c.id
-FROM referencement.products p, referencement.categories c
-WHERE p.reference = 'REF-MILK' AND c.name = 'Dairy'
-ON CONFLICT DO NOTHING;
 
-INSERT INTO referencement.product_categories (product_id, category_id)
-SELECT p.id, c.id
-FROM referencement.products p, referencement.categories c
-WHERE p.reference = 'REF-MUG' AND c.name = 'Houseware'
-ON CONFLICT DO NOTHING;
-
--- ==========================
--- Stock entries
--- ==========================
+-- Stock entries (requires: referencement.stock_entries with NOT NULL UNIQUE(lot))
+-- Perishables
 INSERT INTO referencement.stock_entries (product_id, qty, expiration_date, lot)
-SELECT id, 80, CURRENT_DATE + INTERVAL '10 days', 'LOT-BAN-10D'
-FROM referencement.products
-WHERE reference = 'REF-BAN';
-
-INSERT INTO referencement.stock_entries (product_id, qty, expiration_date, lot)
-SELECT id, 120, CURRENT_DATE - INTERVAL '20 days', 'LOT-MILK-20D'
-FROM referencement.products
-WHERE reference = 'REF-MILK';
+SELECT p.id, 100, CURRENT_DATE + INTERVAL '10 days', 'LOT-' || p.reference || '-001'
+FROM referencement.products p
+WHERE p.reference IN ('PROD-001','PROD-002','PROD-004','PROD-006')
+ON CONFLICT (lot) DO NOTHING;
 
 INSERT INTO referencement.stock_entries (product_id, qty, expiration_date, lot)
-SELECT id, 40, NULL, 'LOT-MUG-30D'
-FROM referencement.products
-WHERE reference = 'REF-MUG';
+SELECT p.id, 50, CURRENT_DATE + INTERVAL '15 days', 'LOT-' || p.reference || '-002'
+FROM referencement.products p
+WHERE p.reference IN ('PROD-008','PROD-009')
+ON CONFLICT (lot) DO NOTHING;
 
+-- Classics (no expiration_date)
+INSERT INTO referencement.stock_entries (product_id, qty, lot)
+SELECT p.id, 200, 'LOT-' || p.reference || '-001'
+FROM referencement.products p
+WHERE p.type='Classic'
+ON CONFLICT (lot) DO NOTHING;
+
+-- ===========================
+-- AUTH seed
+-- ===========================
+-- (requires: auth.users with UNIQUE(username) or UNIQUE(email))
+INSERT INTO auth.users (username, password, email, role, created_at) VALUES
+  ('admin',    '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'admin@example.com',   'ADMIN',   NOW()),
+  ('employe1', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'employe@example.com', 'EMPLOYE', NOW()),
+  ('client1',  '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'client1@example.com', 'CLIENT',  NOW()),
+  ('client2',  '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'client2@example.com', 'CLIENT',  NOW())
+ON CONFLICT DO NOTHING;

@@ -22,13 +22,12 @@ import jakarta.transaction.Transactional;
 
 @Service
 public class StockService {
-	
-	private StockMapper sm;
-	private ProductMapper pm;
-	private StockRepository sr;
-	private ProductRepository pr;
-	private StockDomainService stockDomainService;
-	
+	private final StockMapper sm;
+	private final ProductMapper pm;		
+	private final StockRepository sr;
+	private final ProductRepository pr;
+	private final StockDomainService stockDomainService;
+		
 	public StockService(StockMapper sm, 
 			ProductMapper pm,
 			StockRepository sr, 

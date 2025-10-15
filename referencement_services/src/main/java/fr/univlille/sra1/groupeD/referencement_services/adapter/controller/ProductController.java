@@ -1,3 +1,4 @@
+
 package fr.univlille.sra1.groupeD.referencement_services.adapter.controller;
 
 import java.util.List;
@@ -20,6 +21,7 @@ import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.respo
 import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.ProductEntity;
 import fr.univlille.sra1.groupeD.referencement_services.application.service.ProductService;
 import fr.univlille.sra1.groupeD.referencement_services.exception.EntityNotFoundException;
+
 
 @RestController
 @RequestMapping("api/product")
