@@ -4,11 +4,20 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class PromotionCreatedEvent {
-  public Long promotionId;
-  public List<String> productRef;
-  public LocalDate startDate;
-  public LocalDate endDate;
-  public BigDecimal discountPercentage;
-  public BigDecimal discountValue;
+  private Long promotionId;           
+  private List<String> productRefs;             
+  private LocalDate startDate;
+  private LocalDate endDate;
+  private BigDecimal discountPercentage;   
+  private BigDecimal discountValue;        
 }

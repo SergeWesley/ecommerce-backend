@@ -43,7 +43,7 @@ public class ProductPromotionService {
     }
 
     public ProductPromotion createProductPromotion(ProductPromotion productPromotion) {
-        List<String> productRefs = productPromotion.getProductRef();
+        List<String> productRefs = productPromotion.getProductRefs();
 
         for (String productRef : productRefs) {
             if (!productService.existsByReference(productRef)) {
@@ -69,7 +69,7 @@ public class ProductPromotionService {
 
         return new PromotionDetailsResponse(
             promotion.getId(),
-            promotion.getProductRef(),
+            promotion.getProductRefs(),
             productDtos    
         );
     }
