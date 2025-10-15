@@ -5,6 +5,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -13,7 +16,10 @@ public class SimplePromotion {
 
     private Long id;
     private Integer percentage;
-    private Integer valueToReduce;
+    private BigDecimal discountPercentage;
+    private BigDecimal discountValue;
     private Integer codeRemaining;
     private Long code;
+    private LocalDate startDate;
+    private LocalDate endDate;
 }
