@@ -13,7 +13,7 @@ services:
     # Mount a FOLDER with all init scripts: schema + data (executed once on empty volume)
     volumes:
       - ./Db/data:/var/lib/postgresql/data
-      - ./db-init:/docker-entrypoint-initdb.d:ro
+      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U stock_user -d stock_db"]
       interval: 5s
