@@ -19,5 +19,5 @@ import lombok.Setter;
 public class ProductPromotionEntity extends PromotionEntity {
 
     @ElementCollection
-    private List<String> productRef;  // Référence par ID uniquement
+    private List<String> productRefs;  // Référence par ID uniquement
 }
