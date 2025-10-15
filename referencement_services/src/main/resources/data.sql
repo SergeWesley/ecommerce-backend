@@ -52,31 +52,23 @@ WHERE (p.reference='PROD-001' AND c.name='Produits laitiers')
 ON CONFLICT DO NOTHING;
 
 
-INSERT INTO referencement.stock_entries (product_reference, product_name, qty, expiration_date, lot)
-VALUES ('REF-BAN', 'Banana', 80, CURRENT_DATE + INTERVAL '10 days', 'LOT-BAN-10D');
-
-INSERT INTO referencement.stock_entries (product_reference, product_name, qty, expiration_date, lot)
-VALUES ('REF-MILK', 'Whole Milk 1L', 120, CURRENT_DATE + INTERVAL '20 days', 'LOT-MILK-20D');
-
-INSERT INTO referencement.stock_entries (product_reference, product_name, qty, expiration_date, lot)
-VALUES ('REF-MUG', 'Ceramic Mug', 40, NULL, 'LOT-MUG-30D');
 -- Stock entries (requires: referencement.stock_entries with NOT NULL UNIQUE(lot))
 -- Perishables
-INSERT INTO referencement.stock_entries (product_reference, product_name, qty, expiration_date, lot)
-SELECT p.reference, p.name, 100, CURRENT_DATE + INTERVAL '10 days', 'LOT-' || p.reference || '-001'
+INSERT INTO referencement.stock_entries (product_id, qty, expiration_date, lot)
+SELECT p.id, 100, CURRENT_DATE + INTERVAL '10 days', 'LOT-' || p.reference || '-001'
 FROM referencement.products p
 WHERE p.reference IN ('PROD-001','PROD-002','PROD-004','PROD-006')
 ON CONFLICT (lot) DO NOTHING;
 
-INSERT INTO referencement.stock_entries (product_reference, product_name, qty, expiration_date, lot)
-SELECT p.reference, p.name, 50, CURRENT_DATE + INTERVAL '15 days', 'LOT-' || p.reference || '-002'
+INSERT INTO referencement.stock_entries (product_id, qty, expiration_date, lot)
+SELECT p.id, 50, CURRENT_DATE + INTERVAL '15 days', 'LOT-' || p.reference || '-002'
 FROM referencement.products p
 WHERE p.reference IN ('PROD-008','PROD-009')
 ON CONFLICT (lot) DO NOTHING;
 
 -- Classics (no expiration_date)
-INSERT INTO referencement.stock_entries (product_reference, product_name, qty, lot)
-SELECT p.reference, p.name, 200, 'LOT-' || p.reference || '-001'
+INSERT INTO referencement.stock_entries (product_id, qty, lot)
+SELECT p.id, 200, 'LOT-' || p.reference || '-001'
 FROM referencement.products p
 WHERE p.type='Classic'
 ON CONFLICT (lot) DO NOTHING;
@@ -90,15 +82,4 @@ INSERT INTO auth.users (username, password, email, role, created_at) VALUES
   ('employe1', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'employe@example.com', 'EMPLOYE', NOW()),
   ('client1',  '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'client1@example.com', 'CLIENT',  NOW()),
   ('client2',  '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'client2@example.com', 'CLIENT',  NOW())
-ON CONFLICT DO NOTHING;
-
--- ===========================
--- PROMOTIONS seed
--- ===========================
--- promotions.promotions_produit exists when promotion_services runs
-INSERT INTO promotions.promotions_produit
-  (produit_id, date_debut, date_fin, reduction_pourcentage, reduction_valeur)
-SELECT p.id, CURRENT_DATE, CURRENT_DATE + INTERVAL '7 days', 10.00, NULL
-FROM referencement.products p
-WHERE p.reference IN ('PROD-003','PROD-007')
 ON CONFLICT DO NOTHING;
