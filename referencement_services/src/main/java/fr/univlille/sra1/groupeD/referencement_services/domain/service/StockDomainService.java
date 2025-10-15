@@ -2,7 +2,10 @@ package fr.univlille.sra1.groupeD.referencement_services.domain.service;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
+import fr.univlille.sra1.groupeD.referencement_services.domain.model.Product;
 import fr.univlille.sra1.groupeD.referencement_services.domain.model.Stock;
 
 public class StockDomainService {
@@ -22,19 +25,42 @@ public class StockDomainService {
 		}
 		return null;
 	}
-
+	
+	/**
+	 * Filter the stocks list in parameter by checking 
+	 * if the date of a stock is before the current date then return a new list.
+	 * @param stocks
+	 * @return
+	 */
+	public List<Stock> getFilteredExpiredStocks(List<Stock> stocks) {
+		return stocks.stream()
+				.filter(stock ->(
+				stock.getExpirationDate() != null && stock.getExpirationDate().before(new Date())))
+				.collect(Collectors.toList());
+	}
+	
 	/**
 	 * Update the qty of the stock. 
-	 * If the product of the stock is perishable, we update the expirationDate.
-	 * @param existingStock
-	 * @param expirationDate
-	 * @param qty
+	 * If updateExpirationDate is true, we update the expirationDate.
+	 * @param product
+	 * @param newStock
+	 * @param updateExpirationDate
 	 */
-	public void updateExistingStock(Stock stock, Date expirationDate, int qty, boolean updateExpirationDate) {
-		stock.setQty(stock.getQty() + qty);
-		if (updateExpirationDate) {
-			stock.setExpirationDate(expirationDate);
-		}
-	}
+    public void addOrUpdateStock(Product product, Stock newStock, boolean updateExpirationDate) {
+        Optional<Stock> existingStockOpt = product.getStock().stream()
+                .filter(s -> s.getLot().equals(newStock.getLot()))
+                .findFirst();
+
+        if (existingStockOpt.isPresent()) {
+            Stock existingStock = existingStockOpt.get();
+            existingStock.setQty(existingStock.getQty() + newStock.getQty());
+
+            if (updateExpirationDate && newStock.getExpirationDate() != null) {
+                existingStock.setExpirationDate(newStock.getExpirationDate());
+            }
+        } else {
+            product.getStock().add(newStock);
+        }
+    }
 	
 }

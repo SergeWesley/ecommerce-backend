@@ -12,7 +12,7 @@ public interface ProductServicePort {
      * @param productReference la référence du produit à vérifier
      * @return true si le produit existe, false sinon
      */
-    boolean existsByReference(Long productReference);
+    boolean existsByReference(String productReference);
 
     /**
      * Récupère tous les produits liés à une promotion donnée.
@@ -21,4 +21,14 @@ public interface ProductServicePort {
      * @return liste des produits impactés par la promotion
      */
     List<Product> getProductsByPromotionId(Long promotionId);
+
+    /**
+     * Récupère les produits correspondant à des critères de sélection.
+     *
+     * @param categories liste des catégories (optionnel)
+     * @param brands liste des marques (optionnel)
+     * @param nearExpiration si vrai, inclut seulement les produits proches de leur date de péremption
+     * @return liste des produits correspondant aux critères
+     */
+    List<Product> getProductsByCriteria(List<String> categories, List<String> brands, boolean nearExpiration);
 }

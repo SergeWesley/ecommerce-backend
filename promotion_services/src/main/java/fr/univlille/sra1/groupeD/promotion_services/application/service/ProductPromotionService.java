@@ -42,11 +42,13 @@ public class ProductPromotionService {
         return productPromtotionRepository.findAllActive();
     }
 
-    public ProductPromotion createPromotion(ProductPromotion productPromotion) {
-        Long productRef = productPromotion.getProductId();
+    public ProductPromotion createProductPromotion(ProductPromotion productPromotion) {
+        List<String> productRefs = productPromotion.getProductRef();
 
-        if (!productService.existsByReference(productRef)) {
-            throw new ResourceNotFoundException("Le produit de référence " + productRef + " n'existe pas");
+        for (String productRef : productRefs) {
+            if (!productService.existsByReference(productRef)) {
+                throw new ResourceNotFoundException("Le produit de référence " + productRef + " n'existe pas");
+            }
         }
         
         ProductPromotion saveProductPromotion = productPromtotionRepository.save(productPromotion);
@@ -67,7 +69,7 @@ public class ProductPromotionService {
 
         return new PromotionDetailsResponse(
             promotion.getId(),
-            promotion.getProductId(),
+            promotion.getProductRef(),
             productDtos    
         );
     }

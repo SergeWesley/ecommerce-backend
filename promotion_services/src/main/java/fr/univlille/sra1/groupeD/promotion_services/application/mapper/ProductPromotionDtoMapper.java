@@ -8,7 +8,6 @@ import fr.univlille.sra1.groupeD.promotion_services.infra.dto.request.ProductPro
 
 @Mapper(componentModel = "spring")
 public interface ProductPromotionDtoMapper {
-
-    @Mapping(source = "referenceProduit", target = "productId")
+    
     ProductPromotion toDomain(ProductPromotionRequestDto dto);
 }

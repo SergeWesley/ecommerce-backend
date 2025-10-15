@@ -2,6 +2,7 @@ package fr.univlille.sra1.groupeD.promotion_services.infra.messaging.dto;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -15,10 +16,10 @@ import lombok.Setter;
 public class PromotionCreatedEvent {
 
     private Long promotionId;  
-    private Long produitId; 
-    private LocalDate dateDebut;
-    private LocalDate dateFin;
-    private BigDecimal reductionPourcentage;
-    private BigDecimal reductionValeur; 
+    private List<String> productRef; 
+    private LocalDate startDate;
+    private LocalDate endDate;
+    private BigDecimal discountPercentage;
+    private BigDecimal discountValue; 
     
 }

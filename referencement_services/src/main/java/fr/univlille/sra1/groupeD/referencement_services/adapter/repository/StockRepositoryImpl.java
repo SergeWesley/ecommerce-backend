@@ -1,5 +1,7 @@
 package fr.univlille.sra1.groupeD.referencement_services.adapter.repository;
 
+import java.util.List;
+
 import org.springframework.stereotype.Repository;
 
 import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.StockEntity;
@@ -16,6 +18,11 @@ public class StockRepositoryImpl implements StockRepository {
 	public StockRepositoryImpl(StockJPARepository jpaRepo) {
 		this.jpaRepo = jpaRepo;
 	}
+	
+	@Override
+	public List<StockEntity> findAll() {
+		return this.jpaRepo.findAll();
+	}
 
 	@Override
 	public StockEntity findById(Long id) {
@@ -31,6 +38,13 @@ public class StockRepositoryImpl implements StockRepository {
 	@Override
 	public void deleteById(Long id) {
 		this.jpaRepo.deleteById(id);
+	}
+	
+	@Override
+	public void deleteByLot(String lot) {
+		StockEntity stock = this.jpaRepo.findByLot(lot).orElseThrow(
+				() -> new EntityNotFoundException("Stock not found"));
+		this.jpaRepo.delete(stock);
 	}
 
 }

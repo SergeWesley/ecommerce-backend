@@ -2,6 +2,7 @@ package fr.univlille.sra1.groupeD.promotion_services.domain.model;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -15,13 +16,13 @@ import lombok.Setter;
 public class ProductPromotion {
         
     private Long id;
-    private Long productId; 
+    private List<String> productRef; 
     private LocalDate startDate;
     private LocalDate endDate;
     private BigDecimal discountPercentage;
     private BigDecimal discountValue;   
     
-    private boolean isActive() {
+    public boolean isActive() {
         LocalDate now = LocalDate.now();
         return (startDate != null && endDate != null)
             && (now.isEqual(startDate) || now.isAfter(startDate))
