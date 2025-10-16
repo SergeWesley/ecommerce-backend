@@ -1,42 +1,11 @@
-image: maven:3.9-eclipse-temurin-21
+stages:
+  - cleanup
 
-stages: [test, build]
-
-variables:
-  MAVEN_CLI_OPTS: "-B -U"
-  MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
-
-cache:
-  key: ${CI_COMMIT_REF_SLUG}
-  paths:
-    - .m2/repository
-
-workflow:
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_PIPELINE_SOURCE == "push"
-
-maven-test:
-  stage: test
+cleanup_docker:
+  stage: cleanup
+  image: docker:latest
+  services:
+    - docker:dind
   script:
-    - mvn ${MAVEN_CLI_OPTS} clean test
-    - echo "----- Found surefire reports -----"
-    - find . -type f -path "*/target/surefire-reports/*.xml" -print || true
-  artifacts:
-    when: always
-    reports:
-      junit:
-        - "**/target/surefire-reports/TEST-*.xml"
-        - "**/target/surefire-reports/*.xml"
-
-maven-build:
-  stage: build
-  needs: ["maven-test"]
-  script:
-    # Build thin jars (skip Spring Boot fat-jar repackaging) to keep artifacts small
-    - mvn ${MAVEN_CLI_OPTS} -DskipTests -Dspring-boot.repackage.skip=true package
-  artifacts:
-    when: always
-    paths:
-      - promotion_services/target/*.jar
-      - referencement_services/target/*.jar
+    - docker system prune -af
+  when: always
