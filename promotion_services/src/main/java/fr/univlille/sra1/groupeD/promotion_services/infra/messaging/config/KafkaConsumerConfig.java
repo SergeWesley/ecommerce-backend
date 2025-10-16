@@ -17,6 +17,7 @@ import org.springframework.kafka.support.serializer.JsonDeserializer;
 import fr.univlille.sra1.groupeD.promotion_services.infra.dto.request.BulkPromotionRequestDto;
 import fr.univlille.sra1.groupeD.promotion_services.infra.dto.request.CartRequestDto;
 import fr.univlille.sra1.groupeD.promotion_services.infra.dto.request.ProductPromotionRequestDto;
+import fr.univlille.sra1.groupeD.promotion_services.infra.dto.request.SimplePromotionDto;
 
 @Configuration
 @EnableKafka
@@ -50,6 +51,14 @@ public class KafkaConsumerConfig {
             new ErrorHandlingDeserializer<>(new JsonDeserializer<>(CartRequestDto.class, false)));
     }
 
+    public ConsumerFactory<String, SimplePromotionDto> simplePromotionConsumerFactory() {
+        Map<String, Object> props = commonProps();
+        props.put(JsonDeserializer.VALUE_DEFAULT_TYPE, "fr.univlille.sra1.groupeD.promotion_services.infra.dto.request.SimplePromotionDto");
+        return new DefaultKafkaConsumerFactory<>(props,
+            new StringDeserializer(),
+            new ErrorHandlingDeserializer<>(new JsonDeserializer<>(SimplePromotionDto.class, false)));
+    }
+
     @Bean
     public ConcurrentKafkaListenerContainerFactory<String, ProductPromotionRequestDto> productKafkaListenerContainerFactory() {
         ConcurrentKafkaListenerContainerFactory<String, ProductPromotionRequestDto> factory =
@@ -71,6 +80,14 @@ public class KafkaConsumerConfig {
         ConcurrentKafkaListenerContainerFactory<String, CartRequestDto> factory =
             new ConcurrentKafkaListenerContainerFactory<>();
         factory.setConsumerFactory(cartConsumerFactory());
+        return factory;
+    }
+
+    @Bean
+    public ConcurrentKafkaListenerContainerFactory<String, SimplePromotionDto> simplePromotionKafkaListenerContainerFactory() {
+        ConcurrentKafkaListenerContainerFactory<String, SimplePromotionDto> factory =
+            new ConcurrentKafkaListenerContainerFactory<>();
+        factory.setConsumerFactory(simplePromotionConsumerFactory());
         return factory;
     }
 

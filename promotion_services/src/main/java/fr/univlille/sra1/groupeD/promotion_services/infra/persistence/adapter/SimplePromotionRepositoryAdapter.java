@@ -1,6 +1,5 @@
 package fr.univlille.sra1.groupeD.promotion_services.infra.persistence.adapter;
 
-import fr.univlille.sra1.groupeD.promotion_services.domain.model.ProductPromotion;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.marketing.SimplePromotion;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.SimplePromotionRepository;
 import fr.univlille.sra1.groupeD.promotion_services.infra.persistence.entity.SimplePromotionEntity;

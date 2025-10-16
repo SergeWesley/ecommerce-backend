@@ -11,7 +11,6 @@ import lombok.Setter;
 @AllArgsConstructor
 public class SimplePromotionDto {
 
-    private Long id;
     private Integer percentage;
     private Integer valueToReduce;
     private Integer codeRemaining;
