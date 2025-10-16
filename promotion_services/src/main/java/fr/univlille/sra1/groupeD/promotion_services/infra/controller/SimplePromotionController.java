@@ -24,10 +24,5 @@ public class SimplePromotionController {
     public SimplePromotion addSimplePromotion(@RequestBody SimplePromotionDto simplePromotion){
         SimplePromotion simplePromotionOnCart = simplePromotionMapper.toDomain(simplePromotion);
         return this.simplePromotionService.createSimplePromotion(simplePromotionOnCart);
-
     }
-
-
-
-
 }

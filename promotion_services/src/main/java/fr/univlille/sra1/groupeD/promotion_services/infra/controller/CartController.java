@@ -46,7 +46,6 @@ public class CartController {
         cartService.addItem(reference, idCart);
     }
 
-
     // Retirer un produit du panier
     @DeleteMapping("/{idCart}/product/{idProduct}")
     public void removeItem(@PathVariable Long idCart, @PathVariable Long idProduct) {

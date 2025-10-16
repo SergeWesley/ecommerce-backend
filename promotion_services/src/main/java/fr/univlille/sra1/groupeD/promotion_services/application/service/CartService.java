@@ -7,12 +7,9 @@ import java.util.Optional;
 
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.Cart;
 
-import fr.univlille.sra1.groupeD.promotion_services.domain.model.CartItem;
-import fr.univlille.sra1.groupeD.promotion_services.domain.model.ProductPromotion;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.marketing.SimplePromotion;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.SimplePromotionRepository;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.external.ProductServicePort;
-import fr.univlille.sra1.groupeD.promotion_services.infra.client.ProductServiceClient;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -57,14 +54,6 @@ public class CartService {
         this.cartRepository.save(cart);
 
     }
-
-
-
-
-
-
-
-
 
     public void removeItem(Long idProduct, Long idCart) {
 

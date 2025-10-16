@@ -15,6 +15,7 @@ import org.springframework.kafka.support.serializer.ErrorHandlingDeserializer;
 import org.springframework.kafka.support.serializer.JsonDeserializer;
 
 import fr.univlille.sra1.groupeD.promotion_services.infra.dto.request.BulkPromotionRequestDto;
+import fr.univlille.sra1.groupeD.promotion_services.infra.dto.request.CartRequestDto;
 import fr.univlille.sra1.groupeD.promotion_services.infra.dto.request.ProductPromotionRequestDto;
 
 @Configuration
@@ -39,6 +40,16 @@ public class KafkaConsumerConfig {
             new ErrorHandlingDeserializer<>(new JsonDeserializer<>(BulkPromotionRequestDto.class, false)));
     }
 
+
+    @Bean
+    public ConsumerFactory<String, CartRequestDto> cartConsumerFactory() {
+        Map<String, Object> props = commonProps();
+        props.put(JsonDeserializer.VALUE_DEFAULT_TYPE, "fr.univlille.sra1.groupeD.promotion_services.infra.dto.request.CartRequestDto");
+        return new DefaultKafkaConsumerFactory<>(props,
+            new StringDeserializer(),
+            new ErrorHandlingDeserializer<>(new JsonDeserializer<>(CartRequestDto.class, false)));
+    }
+
     @Bean
     public ConcurrentKafkaListenerContainerFactory<String, ProductPromotionRequestDto> productKafkaListenerContainerFactory() {
         ConcurrentKafkaListenerContainerFactory<String, ProductPromotionRequestDto> factory =
@@ -52,6 +63,14 @@ public class KafkaConsumerConfig {
         ConcurrentKafkaListenerContainerFactory<String, BulkPromotionRequestDto> factory =
             new ConcurrentKafkaListenerContainerFactory<>();
         factory.setConsumerFactory(bulkConsumerFactory());
+        return factory;
+    }
+
+    @Bean
+    public ConcurrentKafkaListenerContainerFactory<String, CartRequestDto> cartKafkaListenerContainerFactory() {
+        ConcurrentKafkaListenerContainerFactory<String, CartRequestDto> factory =
+            new ConcurrentKafkaListenerContainerFactory<>();
+        factory.setConsumerFactory(cartConsumerFactory());
         return factory;
     }
 
