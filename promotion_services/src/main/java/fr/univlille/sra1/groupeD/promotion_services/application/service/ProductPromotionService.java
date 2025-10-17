@@ -51,8 +51,11 @@ public class ProductPromotionService {
     }
 
     public ProductPromotion getPromotionWithProducts(Long id) {
-        return productPromtotionRepository.findById(id)
-            .orElseThrow(() -> new IllegalArgumentException("Promotion non trouvée : " + id));
+        ProductPromotion promotion = productPromtotionRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Promotion non trouvée : " + id));
+        List<Product> products = getProductsForPromotion(id);
+        promotion.setProducts(products);
+        return promotion;
     }
     
     public List<Product> getProductsForPromotion(Long promotionId) {

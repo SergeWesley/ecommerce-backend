@@ -20,7 +20,8 @@ public class ProductPromotion {
     private LocalDate startDate;
     private LocalDate endDate;
     private BigDecimal discountPercentage;
-    private BigDecimal discountValue;   
+    private BigDecimal discountValue;
+    private List<Product> products;
     
     public boolean isActive() {
         LocalDate now = LocalDate.now();

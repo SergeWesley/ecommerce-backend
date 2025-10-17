@@ -49,9 +49,10 @@ public class ProductController {
             @RequestParam(required = false) List<String> brands,
 			@RequestParam(required = false) String name, 
 			@RequestParam(required = false) String reference,
+			@RequestParam(required = false) Long promotionId,
 			@RequestParam(defaultValue = "10") int page
 			) {
-		return this.ps.searchProduct(categories, brands, name, reference, page);
+		return this.ps.searchProduct(categories, brands, name, reference, promotionId, page);
 	}
 	
 	/**

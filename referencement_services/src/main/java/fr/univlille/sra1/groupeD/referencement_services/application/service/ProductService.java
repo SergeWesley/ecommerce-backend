@@ -54,8 +54,8 @@ public class ProductService {
 	 * @param page
 	 * @return a products page with their reference, name and price. 
 	 */
-	public Page<ProductSearchResponse> searchProduct(List<String> categories, List<String> brands, String name, String reference, int page) {
-		Page<ProductEntity> pageEntity = this.pr.searchProduct(categories, brands, name, reference, page);
+	public Page<ProductSearchResponse> searchProduct(List<String> categories, List<String> brands, String name, String reference, Long promotionId, int page) {
+		Page<ProductEntity> pageEntity = this.pr.searchProduct(categories, brands, name, reference, promotionId, page);
 		List<ProductSearchResponse> productResponseList = pageEntity.getContent()
 				.stream()
 				.map(this.pm::toSearchResponse)
