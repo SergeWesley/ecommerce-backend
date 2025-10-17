@@ -35,6 +35,38 @@ INSERT INTO referencement.products (reference, name, price, type) VALUES
   ('PROD-010','Huile d''olive 75cl',5.90,'Classic')
 ON CONFLICT DO NOTHING;
 
+-- Product brands (requires: referencement.product_brands)
+INSERT INTO referencement.product_brands (product_id, brands)
+SELECT p.id, 'Danone' FROM referencement.products p WHERE p.reference='PROD-001'
+ON CONFLICT DO NOTHING;
+INSERT INTO referencement.product_brands (product_id, brands)
+SELECT p.id, 'Candia' FROM referencement.products p WHERE p.reference='PROD-002'
+ON CONFLICT DO NOTHING;
+INSERT INTO referencement.product_brands (product_id, brands)
+SELECT p.id, 'Barilla' FROM referencement.products p WHERE p.reference='PROD-003'
+ON CONFLICT DO NOTHING;
+INSERT INTO referencement.product_brands (product_id, brands)
+SELECT p.id, 'Prince de Bretagne' FROM referencement.products p WHERE p.reference='PROD-004'
+ON CONFLICT DO NOTHING;
+INSERT INTO referencement.product_brands (product_id, brands)
+SELECT p.id, 'Evian' FROM referencement.products p WHERE p.reference='PROD-005'
+ON CONFLICT DO NOTHING;
+INSERT INTO referencement.product_brands (product_id, brands)
+SELECT p.id, 'Le Gaulois' FROM referencement.products p WHERE p.reference='PROD-006'
+ON CONFLICT DO NOTHING;
+INSERT INTO referencement.product_brands (product_id, brands)
+SELECT p.id, 'Taureau Ailé' FROM referencement.products p WHERE p.reference='PROD-007'
+ON CONFLICT DO NOTHING;
+INSERT INTO referencement.product_brands (product_id, brands)
+SELECT p.id, 'Tropicana' FROM referencement.products p WHERE p.reference='PROD-008'
+ON CONFLICT DO NOTHING;
+INSERT INTO referencement.product_brands (product_id, brands)
+SELECT p.id, 'Harrys' FROM referencement.products p WHERE p.reference='PROD-009'
+ON CONFLICT DO NOTHING;
+INSERT INTO referencement.product_brands (product_id, brands)
+SELECT p.id, 'Puget' FROM referencement.products p WHERE p.reference='PROD-010'
+ON CONFLICT DO NOTHING;
+
 -- Product ↔ Category (requires: referencement.product_categories PK(product_id,category_id))
 INSERT INTO referencement.product_categories (product_id, category_id)
 SELECT p.id, c.id FROM referencement.products p

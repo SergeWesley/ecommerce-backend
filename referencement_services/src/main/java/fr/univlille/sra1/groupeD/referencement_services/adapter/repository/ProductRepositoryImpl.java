@@ -42,9 +42,9 @@ public class ProductRepositoryImpl implements ProductRepository{
 	}
 
 	@Override
-    public Page<ProductEntity> searchProduct(List<String> categories, String name, String reference,
-            int page) {
+    public Page<ProductEntity> searchProduct(List<String> categories, List<String> brands, String name, String reference, int page) {
         Specification<ProductEntity> spec = ProductSpecifications.hasCategories(categories);
+        spec = spec == null ? ProductSpecifications.hasBrands(brands) : spec.and(ProductSpecifications.hasBrands(brands));
         spec = spec == null ? ProductSpecifications.nameContains(name) : spec.and(ProductSpecifications.nameContains(name));
         spec = spec == null ? ProductSpecifications.referenceStartsWith(reference) : spec.and(ProductSpecifications.referenceStartsWith(reference));
         // Only return products available for purchase (in-stock classics or perishables with > 5 days)

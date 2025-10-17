@@ -15,8 +15,7 @@ import lombok.Setter;
 @AllArgsConstructor
 public class BulkPromotion {
     
-    private Long id;
-    private List<Long> productIds;
+    private List<String> productRefs;
     private LocalDate startDate;
     private LocalDate endDate;
     private BigDecimal discountPercentage;

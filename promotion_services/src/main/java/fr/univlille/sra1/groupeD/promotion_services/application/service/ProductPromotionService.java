@@ -5,7 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import fr.univlille.sra1.groupeD.promotion_services.application.mapper.ProductResponseMapper;
+import fr.univlille.sra1.groupeD.promotion_services.application.mapper.SearchDtoMapper;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.Product;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.ProductPromotion;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.ProductPromotionRepository;
@@ -25,7 +25,7 @@ public class ProductPromotionService {
     private final PromotionEventPublisherPort promotionEventPublisher;
 
     @Autowired
-    private ProductResponseMapper mapper;
+    private SearchDtoMapper mapper;
 
     public ProductPromotionService(
         ProductPromotionRepository productPromtotionRepository,

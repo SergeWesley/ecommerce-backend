@@ -7,7 +7,9 @@ import java.util.Set;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -69,6 +71,13 @@ public class ProductEntity {
     @JsonManagedReference
     private List<StockEntity> stock;
 
+    @ElementCollection(fetch = FetchType.LAZY)
+    @CollectionTable(
+        schema = "referencement",
+        name = "product_brands",
+        joinColumns = @JoinColumn(name = "product_id")
+    )
+    @Column(name = "brands")
     private List<String> brands;
 
     // Getters and Setters

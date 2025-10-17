@@ -46,7 +46,7 @@ public class ProductService {
 	}
 	
 	/**
-	 * Convert categoriesRequest DTO in Category model list to find a product by its categories, name, id.
+	 * Convert categoriesRequest DTO in Category model list to find a product by its categories, brands, name, id.
 	 * The methode paginate products.
 	 * @param categoriesRequest
 	 * @param name
@@ -54,8 +54,8 @@ public class ProductService {
 	 * @param page
 	 * @return a products page with their reference, name and price. 
 	 */
-	public Page<ProductSearchResponse> searchProduct(List<String> categories, String name, String reference, int page) {
-		Page<ProductEntity> pageEntity = this.pr.searchProduct(categories, name, reference, page);
+	public Page<ProductSearchResponse> searchProduct(List<String> categories, List<String> brands, String name, String reference, int page) {
+		Page<ProductEntity> pageEntity = this.pr.searchProduct(categories, brands, name, reference, page);
 		List<ProductSearchResponse> productResponseList = pageEntity.getContent()
 				.stream()
 				.map(this.pm::toSearchResponse)

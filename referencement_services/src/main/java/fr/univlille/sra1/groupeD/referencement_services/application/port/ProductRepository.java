@@ -16,10 +16,12 @@ public interface ProductRepository {
 	public ProductEntity findByReference(String reference);
 
 	public Page<ProductEntity> searchProduct(
-			List<String> categoriesRequest, 
-			String name, 
-			String reference,
-			int page);
+        List<String> categoriesRequest, 
+        List<String> brandsRequest,
+        String name, 
+        String reference,
+        int page
+    );
 
 	public ProductEntity save(ProductEntity entity);
 

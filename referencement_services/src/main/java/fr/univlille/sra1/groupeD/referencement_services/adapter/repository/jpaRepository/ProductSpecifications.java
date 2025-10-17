@@ -25,6 +25,18 @@ public class ProductSpecifications {
 	        return join.get("name").in(categories);
 	    };
 	}
+
+    public static Specification<ProductEntity> hasBrands(List<String> brands) {
+        return (root, query, cb) -> {
+            if (brands == null || brands.isEmpty()) return null;
+        
+            // Join sur la collection ElementCollection "brands"
+            Join<ProductEntity, String> brandJoin = root.join("brands", JoinType.INNER);
+            query.distinct(true);
+            
+            return brandJoin.in(brands);
+        };
+    }
 	
 	public static Specification<ProductEntity> nameContains(String name) {
         return (root, query, cb) -> {
