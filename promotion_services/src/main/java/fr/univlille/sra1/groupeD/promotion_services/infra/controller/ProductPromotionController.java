@@ -27,10 +27,10 @@ public class ProductPromotionController {
         return productPromotionService.getAllActiveProductPromotions();
     }
 
-    // @GetMapping("/{id}")
-    // public PromotionDetailsResponse getPromotionWithProducts(@PathVariable Long id) {
-    //     return productPromotionService.getPromotionDetailsWithProducts(id);
-    // }
+    @GetMapping("/{id}")
+    public ProductPromotion getPromotionWithProducts(@PathVariable Long id) {
+        return productPromotionService.getPromotionWithProducts(id);
+    }
 
     @PostMapping()
     public ProductPromotion addProductPromotion(@RequestBody ProductPromotionRequestDto productPromotionRequest) {

@@ -106,7 +106,7 @@ public class ProductService {
 		return this.pr.findByReference(reference);
 	}
 
-	public void applyPromotionByReference(String productReference, BigDecimal percent, BigDecimal value, LocalDate from, LocalDate to) {
+	public void applyPromotionByReference(String productReference, Long promotionId, BigDecimal percent, BigDecimal value, LocalDate from, LocalDate to) {
 
 		ProductEntity entity = pr.findByReference(productReference);
 		if (entity == null) {
@@ -130,6 +130,7 @@ public class ProductService {
 		if (newPrice < 0f) newPrice = 0f;
 
 		entity.setPrice(newPrice);
+		entity.setPromotionId(promotionId);
 		pr.save(entity);
 	}
 }
