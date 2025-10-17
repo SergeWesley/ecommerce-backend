@@ -1,4 +1,4 @@
-package fr.univlille.sra1.groupeD.promotion_services.application.mapper;
+package fr.univlille.sra1.groupeD.promotion_services.infra.client.mapper;
 
 import org.mapstruct.Mapper;
 

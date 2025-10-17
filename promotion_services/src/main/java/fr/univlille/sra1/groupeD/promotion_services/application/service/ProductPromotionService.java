@@ -2,18 +2,14 @@ package fr.univlille.sra1.groupeD.promotion_services.application.service;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import fr.univlille.sra1.groupeD.promotion_services.application.mapper.SearchDtoMapper;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.Product;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.ProductPromotion;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.ProductPromotionRepository;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.PromotionEventPublisherPort;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.external.ProductServicePort;
 import fr.univlille.sra1.groupeD.promotion_services.exception.ResourceNotFoundException;
-import fr.univlille.sra1.groupeD.promotion_services.infra.dto.response.ProductResponseDto;
-import fr.univlille.sra1.groupeD.promotion_services.infra.dto.response.PromotionDetailsResponse;
 
 @Service
 public class ProductPromotionService {
@@ -23,9 +19,6 @@ public class ProductPromotionService {
     private final ProductServicePort productService;
 
     private final PromotionEventPublisherPort promotionEventPublisher;
-
-    @Autowired
-    private SearchDtoMapper mapper;
 
     public ProductPromotionService(
         ProductPromotionRepository productPromtotionRepository,
@@ -57,20 +50,12 @@ public class ProductPromotionService {
         return saveProductPromotion;
     }
 
-    public PromotionDetailsResponse getPromotionDetailsWithProducts(Long id) {
-        ProductPromotion promotion = productPromtotionRepository.findById(id)
-            .orElseThrow(() -> new ResourceNotFoundException("Promotion non trouvée : " + id));
-
-        List<Product> products = productService.getProductsByPromotionId(id);
-
-        List<ProductResponseDto> productDtos = products.stream()
-            .map(mapper::toDto)
-            .toList();
-
-        return new PromotionDetailsResponse(
-            promotion.getId(),
-            promotion.getProductRefs(),
-            productDtos    
-        );
+    public ProductPromotion getPromotionWithProducts(Long id) {
+        return productPromtotionRepository.findById(id)
+            .orElseThrow(() -> new IllegalArgumentException("Promotion non trouvée : " + id));
+    }
+    
+    public List<Product> getProductsForPromotion(Long promotionId) {
+        return productService.getProductsByPromotionId(promotionId);
     }
 }

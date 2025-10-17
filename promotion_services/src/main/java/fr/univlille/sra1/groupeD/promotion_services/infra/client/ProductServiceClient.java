@@ -11,11 +11,11 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
-import fr.univlille.sra1.groupeD.promotion_services.application.mapper.SearchDtoMapper;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.Product;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.external.ProductServicePort;
 import fr.univlille.sra1.groupeD.promotion_services.infra.client.dto.ProductSearchResponseDto;
 import fr.univlille.sra1.groupeD.promotion_services.infra.client.dto.RestResponsePage;
+import fr.univlille.sra1.groupeD.promotion_services.infra.client.mapper.SearchDtoMapper;
 import fr.univlille.sra1.groupeD.promotion_services.infra.dto.response.ProductResponseDto;
 
 @Component
