@@ -85,39 +85,6 @@ public class ProductController {
 		this.ps.deleteProduct(id);
 	}
 
-    /**
-     * HTTP request to modify a product.
-     *
-     * @param id
-     * @param productRequest
-     * @return
-     */
-    @PutMapping("/modify/{id}")
-    public ResponseEntity<Boolean> modifyProduct(@PathVariable Long id, @RequestBody ProductRequest productRequest) {
-        try {
-            this.ps.modifyProduct(id, productRequest);
-            return ResponseEntity.ok(true);
-        } catch (EntityNotFoundException e) {
-            return ResponseEntity.ok(false);
-        }
-    }
-
-    /**
-     * HTTP request to add a product.
-     *
-     * @param productRequest
-     * @return
-     */
-    @PostMapping("/add")
-    public ProductEntity addProduct(@RequestBody ProductRequest productRequest) {
-        return this.ps.addProduct(productRequest);
-    }
-
-    @DeleteMapping("/delete/{id}")
-    public void deleteProduct(@PathVariable Long id) {
-        this.ps.deleteProduct(id);
-    }
-
     @GetMapping("/exists/reference/{reference}")
     public ResponseEntity<Boolean> existsByReference(@PathVariable String reference) {
         try {
