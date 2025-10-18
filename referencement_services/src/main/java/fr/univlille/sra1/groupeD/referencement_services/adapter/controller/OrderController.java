@@ -2,7 +2,6 @@ package fr.univlille.sra1.groupeD.referencement_services.adapter.controller;
 
 import java.util.List;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -12,9 +11,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.OrderAdjustmentRequest;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.RefusedProductRequest;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.OrderRequest;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.response.OrderResponse;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.response.RefusedProductResponse;
 import fr.univlille.sra1.groupeD.referencement_services.application.service.OrderService;
 
 @RestController
@@ -42,10 +42,9 @@ public class OrderController {
         return ResponseEntity.ok(this.os.validOrder(orderID));
     }
 
-    @PostMapping("/adjust")
-    public ResponseEntity<Void> adjustStocks(@RequestBody List<OrderAdjustmentRequest> adjustments) {
-        os.processReturns(adjustments);
-        return ResponseEntity.ok().build();
+    @PostMapping("/refuse")
+    public ResponseEntity<List<RefusedProductResponse>> refuse(@RequestBody List<RefusedProductRequest> refusedProductRequests) {
+        return ResponseEntity.ok(this.os.processReturns(refusedProductRequests));
     }
 	
 }

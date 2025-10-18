@@ -3,7 +3,8 @@ package fr.univlille.sra1.groupeD.referencement_services.adapter.repository.jpaR
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.OrderLineEntity;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.OrderLineId;
 
-public interface OrderLineJPARepository extends JpaRepository<OrderLineEntity, Long> {
+public interface OrderLineJPARepository extends JpaRepository<OrderLineEntity, OrderLineId> {
 
 }

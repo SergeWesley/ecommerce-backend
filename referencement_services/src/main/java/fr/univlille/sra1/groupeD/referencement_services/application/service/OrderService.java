@@ -14,7 +14,9 @@ import org.springframework.stereotype.Service;
 import com.tngtech.archunit.thirdparty.com.google.common.base.Optional;
 
 import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.OrderRequest;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.RefusedProductRequest;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.response.OrderResponse;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.response.RefusedProductResponse;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.OrderEntity;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.OrderLineEntity;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.OrderLineId;
@@ -24,6 +26,7 @@ import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entit
 import fr.univlille.sra1.groupeD.referencement_services.application.mapper.OrderMapper;
 import fr.univlille.sra1.groupeD.referencement_services.application.mapper.ProductMapper;
 import fr.univlille.sra1.groupeD.referencement_services.application.mapper.StockMapper;
+import fr.univlille.sra1.groupeD.referencement_services.application.port.OrderLineRepository;
 import fr.univlille.sra1.groupeD.referencement_services.application.port.OrderRepository;
 import fr.univlille.sra1.groupeD.referencement_services.application.port.ProductRepository;
 import fr.univlille.sra1.groupeD.referencement_services.application.port.StockRepository;
@@ -32,12 +35,13 @@ import fr.univlille.sra1.groupeD.referencement_services.domain.model.Product;
 import fr.univlille.sra1.groupeD.referencement_services.domain.model.Stock;
 import fr.univlille.sra1.groupeD.referencement_services.domain.service.OrderDomainService;
 import fr.univlille.sra1.groupeD.referencement_services.exception.EntityNotFoundException;
+import jakarta.transaction.Transactional;
 
 @Service
 public class OrderService {
 
     private final ProductRepository productRepository;
-    private final StockRepository stockRepository;
+    private final OrderLineRepository orderLineRepository;
     private final OrderRepository orderRepository;
     private final OrderMapper orderMapper;
     private final StockMapper stockMapper;
@@ -45,7 +49,7 @@ public class OrderService {
     private final OrderDomainService orderDomainService;
 
     public OrderService(ProductRepository productRepository, 
-    		StockRepository stockRepository, 
+    		OrderLineRepository orderLineRepository, 
     		OrderRepository orderRepository, 
     		OrderMapper orderMapper, 
     		StockMapper stockMapper, 
@@ -53,7 +57,7 @@ public class OrderService {
     		OrderDomainService orderDomainService
     		) {
         this.productRepository = productRepository;
-        this.stockRepository = stockRepository;
+        this.orderLineRepository = orderLineRepository;
 		this.orderRepository = orderRepository;
 		this.orderMapper = orderMapper;
 		this.stockMapper = stockMapper;
@@ -81,12 +85,19 @@ public class OrderService {
 		return true;
 	}
 	
+	/**
+	 * If stocks are insufficient or the order is already validated -> return false
+	 * If enough stocks and order isn't validated -> For each product consume stocks.
+	 * @param id
+	 * @return true if stocks are consummed correctly
+	 */
 	public boolean validOrder(Long id) {
 		OrderEntity orderEntity = this.orderRepository.findById(id);
 		if (!this.verifyStock(orderEntity.getOrderLines()) || orderEntity.isValidated()) return false;
 		for (OrderLineEntity orderLineEntity : orderEntity.getOrderLines()) {
 			ProductEntity productEntity = this.productRepository.findByReference(orderLineEntity.getProductRef());
 			this.consumeFromStock(productEntity, orderLineEntity.getQty());
+			orderLineEntity.setWithdrawalDateLimit(Date.from(LocalDate.now().plusDays(7).atStartOfDay(ZoneId.systemDefault()).toInstant()));
 			this.productRepository.save(productEntity);
 		}
 		orderEntity.setValidated(true);
@@ -110,42 +121,35 @@ public class OrderService {
 		return true;
 	}
 
-    public void processReturns(List<fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.OrderAdjustmentRequest> adjustments) {
-        Date now = new Date();
-        for (var adj : adjustments) {
-            ProductEntity entity = productRepository.findByReference(adj.productReference);
-            if (adj.action == fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.OrderAdjustmentRequest.Action.REFUSED) {
-                if (entity.getType() == ProductType.PERISHABLE) {
-                    // Destroy: do nothing
-                    continue;
-                }
-                restock(entity, adj.qty, null, "REFUSED");
-                productRepository.save(entity);
-            } else if (adj.action == fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.OrderAdjustmentRequest.Action.RETURNED) {
-                if (adj.withdrawalDate == null) continue;
-                long diffMs = now.getTime() - adj.withdrawalDate.getTime();
-                long sevenDaysMs = 7L * 24 * 60 * 60 * 1000;
-                if (diffMs > sevenDaysMs) {
-                    continue; // return window elapsed
-                }
-                // Restock; expiration unknown from request -> keep null. Returned lot won't be visible for perishable in search filter.
-                restock(entity, adj.qty, null, "RETURNED");
-                productRepository.save(entity);
+	@Transactional
+    public List<RefusedProductResponse> processReturns(List<RefusedProductRequest> refusedProductRequests) {
+        List<RefusedProductResponse> refusedProductResponses = new ArrayList<>();
+    	for (RefusedProductRequest refusedProduct : refusedProductRequests) {
+        	OrderLineEntity orderLineEntity = this.orderLineRepository.findById(new OrderLineId(refusedProduct.numero, refusedProduct.productRef));
+            ProductEntity productEntity = productRepository.findByReference(refusedProduct.productRef);
+            if (orderLineEntity.getWithdrawalDateLimit() == null) continue;
+            if (!this.orderDomainService.hasTheWithdrawalDateLimitBeenPassed(orderLineEntity.getWithdrawalDateLimit())) {
+                if (productEntity.getType() != ProductType.PERISHABLE) {
+                	restock(productEntity, refusedProduct.qty);
+                	this.productRepository.save(productEntity);
+                }; 
+            }
+            else {
+            	refusedProductResponses.add(new RefusedProductResponse(refusedProduct.productRef, refusedProduct.qty));
             }
         }
+		return refusedProductResponses;
     }
 
-    public void restock(ProductEntity product, int qty, Date expiration, String reason) {
+    public void restock(ProductEntity product, int qty) {
         if (qty <= 0) return;
         StockEntity entity = StockEntity.builder()
                 .qty(qty)
-                .expirationDate(expiration)
-                .lot("RET-" + product.getReference() + "-" + reason + "-" + System.currentTimeMillis())
+                .expirationDate(null)
+                .lot("RET-" + product.getReference() + "-" + System.currentTimeMillis())
                 .build();
         entity.setProduct(product);
-        if (product.getStock() == null) {
-            product.setStock(new ArrayList<>());
-        }
+        if (product.getStock() == null) product.setStock(new ArrayList<>());
         product.getStock().add(entity);
     }
     

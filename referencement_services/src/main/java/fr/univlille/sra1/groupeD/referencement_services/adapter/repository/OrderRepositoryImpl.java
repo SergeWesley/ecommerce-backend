@@ -40,7 +40,6 @@ public class OrderRepositoryImpl implements OrderRepository {
 			ole.setOrderId(new OrderLineId());
 			ole.getOrderId().setProductRef(ole.getProductRef());
 			ole.setIsReturned(false);
-			ole.setWithdrawalDateLimit(Date.from(LocalDate.now().plusDays(7).atStartOfDay(ZoneId.systemDefault()).toInstant()));
 			});;
 		orderEntity.setValidated(false);
 	}

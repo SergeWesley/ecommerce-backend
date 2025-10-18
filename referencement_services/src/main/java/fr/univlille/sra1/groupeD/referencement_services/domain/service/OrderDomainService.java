@@ -50,5 +50,12 @@ public class OrderDomainService {
 
         return remaining;
     }
+    
+    public boolean hasTheWithdrawalDateLimitBeenPassed(Date withrawalDateLimit) {
+        Date now = new Date();
+    	long diffMs = now.getTime() - withrawalDateLimit.getTime();
+        long sevenDaysMs = 7L * 24 * 60 * 60 * 1000;
+        return diffMs > sevenDaysMs;
+    }
 
 }

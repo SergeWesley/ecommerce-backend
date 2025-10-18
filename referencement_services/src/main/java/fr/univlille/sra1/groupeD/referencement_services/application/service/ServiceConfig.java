@@ -7,6 +7,7 @@ import fr.univlille.sra1.groupeD.referencement_services.application.mapper.Order
 import fr.univlille.sra1.groupeD.referencement_services.application.mapper.ProductMapper;
 import fr.univlille.sra1.groupeD.referencement_services.application.mapper.StockMapper;
 import fr.univlille.sra1.groupeD.referencement_services.application.port.CategoryRepository;
+import fr.univlille.sra1.groupeD.referencement_services.application.port.OrderLineRepository;
 import fr.univlille.sra1.groupeD.referencement_services.application.port.OrderRepository;
 import fr.univlille.sra1.groupeD.referencement_services.application.port.ProductRepository;
 import fr.univlille.sra1.groupeD.referencement_services.application.port.StockRepository;
@@ -20,13 +21,13 @@ public class ServiceConfig {
     @Bean
     public OrderService orderService(
             ProductRepository pr,
-            StockRepository sr,
+            OrderLineRepository olr,
             OrderRepository or,
             OrderMapper om,
             StockMapper sm,
             ProductMapper pm,
             OrderDomainService ods) {
-        return new OrderService(pr, sr, or, om, sm, pm, ods);
+        return new OrderService(pr, olr, or, om, sm, pm, ods);
     }
 
     @Bean
