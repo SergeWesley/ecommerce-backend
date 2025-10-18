@@ -21,18 +21,17 @@ INSERT INTO referencement.categories (name) VALUES
 ON CONFLICT DO NOTHING;
 
 -- Products (requires: referencement.products with UNIQUE(reference))
--- (Your entities don’t have created_at -> do not include)
-INSERT INTO referencement.products (reference, name, price, type) VALUES
-  ('PROD-001','Yaourt nature Bio', 2.50,'PERISHABLE'),
-  ('PROD-002','Lait demi-écrémé 1L',1.80,'PERISHABLE'),
-  ('PROD-003','Pâtes spaghetti 500g',1.20,'Classic'),
-  ('PROD-004','Tomates en grappe', 3.50,'PERISHABLE'),
-  ('PROD-005','Eau minérale 1.5L', 0.80,'Classic'),
-  ('PROD-006','Poulet fermier', 8.90,'PERISHABLE'),
-  ('PROD-007','Riz basmati 1kg', 2.30,'Classic'),
-  ('PROD-008','Jus d''orange 1L', 2.80,'PERISHABLE'),
-  ('PROD-009','Pain de mie', 1.50,'PERISHABLE'),
-  ('PROD-010','Huile d''olive 75cl',5.90,'Classic')
+INSERT INTO referencement.products (reference, name, price, base_price, type) VALUES
+  ('PROD-001','Yaourt nature',0.99,0.99,'PERISHABLE'),
+  ('PROD-002','Lait demi-écrémé',1.20,1.20,'PERISHABLE'),
+  ('PROD-003','Pâtes penne',1.50,1.50,'Classic'),
+  ('PROD-004','Pommes Golden',2.99,2.99,'PERISHABLE'),
+  ('PROD-005','Eau minérale 1L',0.80,0.80,'Classic'),
+  ('PROD-006','Filet de poulet',5.50,5.50,'PERISHABLE'),
+  ('PROD-007','Sauce tomate basilic',1.10,1.10,'Classic'),
+  ('PROD-008','Jus d''orange',2.00,2.00,'PERISHABLE'),
+  ('PROD-009','Pain de mie complet',1.75,1.75,'PERISHABLE'),
+  ('PROD-010','Huile d''olive vierge',6.00,6.00,'Classic')
 ON CONFLICT DO NOTHING;
 
 -- Product brands (requires: referencement.product_brands)

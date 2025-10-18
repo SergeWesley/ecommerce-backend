@@ -53,6 +53,9 @@ public class ProductEntity {
     @Column(nullable = false)
     private float price;
 
+    @Column(nullable = false)
+    private float basePrice;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private ProductType type;
@@ -73,14 +76,13 @@ public class ProductEntity {
 
     @ElementCollection(fetch = FetchType.LAZY)
     @CollectionTable(
-        schema = "referencement",
-        name = "product_brands",
-        joinColumns = @JoinColumn(name = "product_id")
+            schema = "referencement",
+            name = "product_brands",
+            joinColumns = @JoinColumn(name = "product_id")
     )
     @Column(name = "brands")
     private List<String> brands;
 
-    // Getters and Setters
     public Long getId() {
         return id;
     }
@@ -139,6 +141,50 @@ public class ProductEntity {
 
     public void setStock(List<StockEntity> stock) {
         this.stock = stock;
+    }
+
+    
+
+    /**
+     * @return Long return the promotionId
+     */
+    public Long getPromotionId() {
+        return promotionId;
+    }
+
+    /**
+     * @param promotionId the promotionId to set
+     */
+    public void setPromotionId(Long promotionId) {
+        this.promotionId = promotionId;
+    }
+
+    /**
+     * @return float return the basePrice
+     */
+    public float getBasePrice() {
+        return basePrice;
+    }
+
+    /**
+     * @param basePrice the basePrice to set
+     */
+    public void setBasePrice(float basePrice) {
+        this.basePrice = basePrice;
+    }
+
+    /**
+     * @return List<String> return the brands
+     */
+    public List<String> getBrands() {
+        return brands;
+    }
+
+    /**
+     * @param brands the brands to set
+     */
+    public void setBrands(List<String> brands) {
+        this.brands = brands;
     }
 
 }
