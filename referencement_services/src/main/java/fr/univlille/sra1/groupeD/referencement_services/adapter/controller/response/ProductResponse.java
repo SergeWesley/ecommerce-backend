@@ -9,6 +9,7 @@ public class ProductResponse {
 	public String reference; 
 	public String name;
 	public float price; 
+	public float basePrice;
 	public List<CategoryResponse> categories;
 	public List<StockResponse> stock;
 	public TypeRequest type;
