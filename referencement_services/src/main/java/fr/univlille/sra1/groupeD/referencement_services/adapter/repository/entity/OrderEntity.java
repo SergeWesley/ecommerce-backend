@@ -35,6 +35,8 @@ public class OrderEntity {
 	@OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
 	@JsonManagedReference
 	private List<OrderLineEntity> orderLines = new ArrayList<>();
+	
+	private boolean validated;
 
 	public Long getId() {
 		return id;
@@ -58,6 +60,14 @@ public class OrderEntity {
 
 	public void setOrderLines(List<OrderLineEntity> orderLines) {
 		this.orderLines = orderLines;
+	}
+
+	public boolean isValidated() {
+		return validated;
+	}
+
+	public void setValidated(boolean validated) {
+		this.validated = validated;
 	}
 	
 }

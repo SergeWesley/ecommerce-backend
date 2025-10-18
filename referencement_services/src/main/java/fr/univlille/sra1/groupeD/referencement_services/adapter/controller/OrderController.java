@@ -28,7 +28,7 @@ public class OrderController {
 	}
 	
 	@GetMapping("/{id}")
-	public OrderResponse get(@PathVariable Long id) {
+	public OrderResponse getOrder(@PathVariable Long id) {
 		return this.os.get(id);
 	}
 	
@@ -37,16 +37,9 @@ public class OrderController {
 		return this.os.add(orderRequest);
 	}
 	
-//    @PostMapping("/place")
-//    public ResponseEntity<Boolean> placeOrder(@RequestBody List<OrderLine> orderLines) {
-//        boolean ok = os.validateAndApplyOrder(orderLines);
-//        return ResponseEntity.status(ok ? HttpStatus.OK : HttpStatus.BAD_REQUEST).body(ok);
-//    }
-	
     @PatchMapping("/{orderID}/valid")
-    public ResponseEntity<Boolean> validOrder(@PathVariable int orderID) {
-        // Not implemented: requires order persistence
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).body(false);
+    public ResponseEntity<Boolean> validOrder(@PathVariable Long orderID) {
+        return ResponseEntity.ok(this.os.validOrder(orderID));
     }
 
     @PostMapping("/adjust")

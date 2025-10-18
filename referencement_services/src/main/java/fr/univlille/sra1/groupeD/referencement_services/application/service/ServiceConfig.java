@@ -23,8 +23,10 @@ public class ServiceConfig {
             StockRepository sr,
             OrderRepository or,
             OrderMapper om,
+            StockMapper sm,
+            ProductMapper pm,
             OrderDomainService ods) {
-        return new OrderService(pr, sr, or, om, ods);
+        return new OrderService(pr, sr, or, om, sm, pm, ods);
     }
 
     @Bean

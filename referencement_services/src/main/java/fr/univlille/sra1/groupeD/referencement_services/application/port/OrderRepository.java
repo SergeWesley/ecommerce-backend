@@ -8,4 +8,6 @@ public interface OrderRepository {
 
 	OrderEntity findById(Long id);
 
+	void configureOrderEntity(OrderEntity orderEntity);
+
 }

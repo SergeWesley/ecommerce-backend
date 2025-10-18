@@ -7,8 +7,11 @@ import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
+
+import com.tngtech.archunit.thirdparty.com.google.common.base.Optional;
 
 import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.OrderRequest;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.response.OrderResponse;
@@ -19,11 +22,14 @@ import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entit
 import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.ProductType;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.StockEntity;
 import fr.univlille.sra1.groupeD.referencement_services.application.mapper.OrderMapper;
+import fr.univlille.sra1.groupeD.referencement_services.application.mapper.ProductMapper;
+import fr.univlille.sra1.groupeD.referencement_services.application.mapper.StockMapper;
 import fr.univlille.sra1.groupeD.referencement_services.application.port.OrderRepository;
 import fr.univlille.sra1.groupeD.referencement_services.application.port.ProductRepository;
 import fr.univlille.sra1.groupeD.referencement_services.application.port.StockRepository;
 import fr.univlille.sra1.groupeD.referencement_services.domain.model.OrderLine;
 import fr.univlille.sra1.groupeD.referencement_services.domain.model.Product;
+import fr.univlille.sra1.groupeD.referencement_services.domain.model.Stock;
 import fr.univlille.sra1.groupeD.referencement_services.domain.service.OrderDomainService;
 import fr.univlille.sra1.groupeD.referencement_services.exception.EntityNotFoundException;
 
@@ -34,14 +40,26 @@ public class OrderService {
     private final StockRepository stockRepository;
     private final OrderRepository orderRepository;
     private final OrderMapper orderMapper;
+    private final StockMapper stockMapper;
+    private final ProductMapper productMapper;
     private final OrderDomainService orderDomainService;
 
-    public OrderService(ProductRepository productRepository, StockRepository stockRepository, OrderRepository orderRepository, OrderMapper orderMapper, OrderDomainService orderDomainService) {
+    public OrderService(ProductRepository productRepository, 
+    		StockRepository stockRepository, 
+    		OrderRepository orderRepository, 
+    		OrderMapper orderMapper, 
+    		StockMapper stockMapper, 
+    		ProductMapper productMapper,
+    		OrderDomainService orderDomainService
+    		) {
         this.productRepository = productRepository;
         this.stockRepository = stockRepository;
 		this.orderRepository = orderRepository;
 		this.orderMapper = orderMapper;
+		this.stockMapper = stockMapper;
+		this.productMapper = productMapper;
 		this.orderDomainService = orderDomainService;
+		
     }
     
     public OrderResponse get(Long id) {
@@ -58,14 +76,20 @@ public class OrderService {
 		OrderEntity orderEntity = this.orderMapper.toEntity(orderRequest);
 		System.out.println("Request body: " + orderRequest.orderLines);
 		if (!this.verifyStock(orderEntity.getOrderLines())) return false;
-		orderEntity.getOrderLines()
-		.forEach(ole -> {
-			ole.setOrder(orderEntity);
-			ole.setOrderId(new OrderLineId());
-			ole.getOrderId().setProductRef(ole.getProductRef());
-			ole.setIsReturned(false);
-			ole.setWithdrawalDateLimit(Date.from(LocalDate.now().plusDays(7).atStartOfDay(ZoneId.systemDefault()).toInstant()));
-			});;
+		this.orderRepository.configureOrderEntity(orderEntity);
+		this.orderRepository.save(orderEntity);
+		return true;
+	}
+	
+	public boolean validOrder(Long id) {
+		OrderEntity orderEntity = this.orderRepository.findById(id);
+		if (!this.verifyStock(orderEntity.getOrderLines()) || orderEntity.isValidated()) return false;
+		for (OrderLineEntity orderLineEntity : orderEntity.getOrderLines()) {
+			ProductEntity productEntity = this.productRepository.findByReference(orderLineEntity.getProductRef());
+			this.consumeFromStock(productEntity, orderLineEntity.getQty());
+			this.productRepository.save(productEntity);
+		}
+		orderEntity.setValidated(true);
 		this.orderRepository.save(orderEntity);
 		return true;
 	}
@@ -85,31 +109,6 @@ public class OrderService {
 		}
 		return true;
 	}
-    
-
-//    public boolean validateAndApplyOrder(List<OrderLine> orderLines) {
-//        Objects.requireNonNull(orderLines, "orderLines must not be null");
-//
-//        for (OrderLine line : orderLines) {
-//            Product prod = line.getProduct();
-//            if (prod == null || prod.getReference() == null) {
-//                throw new IllegalArgumentException("Each line must include product with reference");
-//            }
-//            ProductEntity entity = productRepository.findByReference(prod.getReference());
-//
-//            // Check available qty according to rules
-//            int requested = line.getQty();
-//            int available = availableQtyForClient(entity);
-//            if (requested > available) {
-//                return false;
-//            }
-//
-//            consumeFromStock(entity, requested);
-//            productRepository.save(entity);
-//        }
-//
-//        return true;
-//    }
 
     public void processReturns(List<fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.OrderAdjustmentRequest> adjustments) {
         Date now = new Date();
@@ -136,52 +135,7 @@ public class OrderService {
         }
     }
 
-    private int availableQtyForClient(ProductEntity product) {
-        Date fiveDaysFromNow = Date.from(LocalDate.now().plusDays(5).atStartOfDay(ZoneId.systemDefault()).toInstant());
-        int total = 0;
-        if (product.getStock() == null) return 0;
-        for (StockEntity se : product.getStock()) {
-            if (se.getQty() <= 0) continue;
-            if (product.getType() == ProductType.PERISHABLE) {
-                Date exp = se.getExpirationDate();
-                if (exp != null && exp.after(fiveDaysFromNow)) {
-                    total += se.getQty();
-                }
-            } else {
-                total += se.getQty();
-            }
-        }
-        return total;
-    }
-
-    private void consumeFromStock(ProductEntity product, int qty) {
-        if (qty <= 0) return;
-        List<StockEntity> stocks = new ArrayList<>(product.getStock());
-        // Sort: perishables by earliest expiration first; classics arbitrary
-        stocks.sort(Comparator.comparing((StockEntity s) -> {
-            Date d = s.getExpirationDate();
-            return d == null ? new Date(Long.MAX_VALUE) : d;
-        }));
-
-        int remaining = qty;
-        List<StockEntity> toRemove = new ArrayList<>();
-        for (StockEntity se : stocks) {
-            if (remaining == 0) break;
-            if (se.getQty() <= 0) continue;
-            int take = Math.min(remaining, se.getQty());
-            se.setQty(se.getQty() - take);
-            remaining -= take;
-            if (se.getQty() == 0) {
-                toRemove.add(se);
-            }
-        }
-        product.getStock().removeAll(toRemove);
-        if (remaining > 0) {
-            throw new EntityNotFoundException("Insufficient stock while consuming");
-        }
-    }
-
-    private void restock(ProductEntity product, int qty, Date expiration, String reason) {
+    public void restock(ProductEntity product, int qty, Date expiration, String reason) {
         if (qty <= 0) return;
         StockEntity entity = StockEntity.builder()
                 .qty(qty)
@@ -194,4 +148,26 @@ public class OrderService {
         }
         product.getStock().add(entity);
     }
+    
+    public void consumeFromStock(ProductEntity product, int qty) {
+        if (qty <= 0) return;
+
+        List<Stock> stockDomainList = this.stockMapper.stockEntityToStockDomain(product.getStock());
+        List<Stock> sortedDomainStocks = this.orderDomainService.sortStocksByExpiration(stockDomainList);
+        int remainingQty = this.orderDomainService.consumeQuantityFromStocks(sortedDomainStocks, qty);
+        for (Stock modifiedStock : sortedDomainStocks) {
+            StockEntity entity = product.getStock().stream()
+                .filter(se -> se.getLot().equals(modifiedStock.getLot()))
+                .findFirst()
+                .orElseThrow(() -> new EntityNotFoundException("StockEntity not found for lot: " + modifiedStock.getLot()));
+
+            entity.setQty(modifiedStock.getQty());
+        }
+        product.getStock().removeIf(stock -> stock.getQty() == 0);
+        if (remainingQty > 0) {
+            throw new EntityNotFoundException("Insufficient stock while consuming");
+        }
+    }
+
+
 }

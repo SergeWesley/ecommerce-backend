@@ -8,11 +8,13 @@ public class Order {
 	private Long numero;
 	private Date orderDate;
 	private List<OrderLine> orderLines;
+	private boolean validated;
 	
-	public Order(Long numero, Date orderDate, List<OrderLine> orderLines) {
+	public Order(Long numero, Date orderDate, List<OrderLine> orderLines, boolean validated) {
 		this.numero = numero;
 		this.orderDate = orderDate;
 		this.orderLines = orderLines;
+		this.validated = validated;
 	}
 
 	public Long getNumero() {
@@ -38,8 +40,14 @@ public class Order {
 	public void setOrderLines(List<OrderLine> orderLines) {
 		this.orderLines = orderLines;
 	}
-	
-	
+
+	public boolean isValidated() {
+		return validated;
+	}
+
+	public void setValidated(boolean validated) {
+		this.validated = validated;
+	}
 	
 
 }
