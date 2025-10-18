@@ -3,6 +3,7 @@ package fr.univlille.sra1.groupeD.promotion_services.application.service;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.Product;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.ProductPromotion;
@@ -56,5 +57,13 @@ public class ProductPromotionService extends PromotionService {
         List<Product> products = getProductsForPromotion(id);
         promotion.setProducts(products);
         return promotion;
+    }
+
+    @Transactional
+    public void deleteProductPromotion(Long id) {
+        ProductPromotion promotion = productPromtotionRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Promotion non trouvée : " + id));
+        productPromtotionRepository.deleteById(promotion.getId());
+        promotionEventPublisher.publishPromotionDeleted(promotion);
     }
 }

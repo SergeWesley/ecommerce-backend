@@ -138,4 +138,14 @@ public class ProductService {
 		entity.setPromotionId(promotionId);
 		pr.save(entity);
 	}
+
+    public void removePromotionByPromotionId(Long promotionId) {
+		List<ProductEntity> products = pr.searchProduct(null, null, null, null, promotionId, 1000).getContent();
+		for (ProductEntity product : products) {
+			product.setPromotionId(null);
+            product.setPrice(product.getPreviousPrice() != null ? product.getPreviousPrice() : product.getPrice());
+			product.setPreviousPrice(null);
+			pr.save(product);
+		}
+	}
 }
