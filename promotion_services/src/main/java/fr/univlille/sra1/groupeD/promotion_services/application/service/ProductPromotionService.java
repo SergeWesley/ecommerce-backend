@@ -57,4 +57,11 @@ public class ProductPromotionService extends PromotionService {
         promotion.setProducts(products);
         return promotion;
     }
+
+    public void deleteProductPromotion(Long id) {
+        ProductPromotion promotion = productPromtotionRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Promotion non trouvée : " + id));
+        productPromtotionRepository.deleteById(promotion.getId());
+        promotionEventPublisher.publishPromotionDeleted(promotion);
+    }
 }

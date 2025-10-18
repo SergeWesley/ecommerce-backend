@@ -4,6 +4,7 @@ import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
 import fr.univlille.sra1.groupeD.referencement_services.adapter.messaging.dto.PromotionCreatedEvent;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.messaging.dto.PromotionDeletedEvent;
 import fr.univlille.sra1.groupeD.referencement_services.application.service.ProductService;
 
 @Component
@@ -30,5 +31,10 @@ public class PromotionEventConsumer {
                 event.getStartDate()
             );
         }
+    }
+
+    @KafkaListener(topics = "promotion-deleted", groupId = "referencement")
+    public void onPromotionDeleted(PromotionDeletedEvent event) {
+        productService.removePromotionByPromotionId(event.getPromotionId());
     }
 }

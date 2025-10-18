@@ -35,4 +35,9 @@ public class ProductPromotionController {
         ProductPromotion productPromotion = mapper.toDomain(productPromotionRequest);
         return this.productPromotionService.createProductPromotion(productPromotion);
     }
+
+    @DeleteMapping("/{id}")
+    public void deleteProductPromotion(@PathVariable Long id) {
+        productPromotionService.deleteProductPromotion(id);
+    }
 }
