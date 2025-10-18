@@ -53,6 +53,9 @@ public class ProductEntity {
     @Column(nullable = false)
     private float price;
 
+    @Column(name = "previous_price")
+    private Float previousPrice;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private ProductType type;
@@ -115,6 +118,22 @@ public class ProductEntity {
 
     public void setPrice(float price) {
         this.price = price;
+    }
+
+    public float getCurrentPrice() {
+        return this.getPrice();
+    }
+
+    public void setCurrentPrice(float currentPrice) {
+        this.setPrice(currentPrice);
+    }
+
+    public Float getPreviousPrice() {
+        return previousPrice;
+    }
+
+    public void setPreviousPrice(Float previousPrice) {
+        this.previousPrice = previousPrice;
     }
 
     public ProductType getType() {

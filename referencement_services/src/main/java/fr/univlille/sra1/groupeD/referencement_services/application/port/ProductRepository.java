@@ -22,6 +22,7 @@ public interface ProductRepository {
         List<String> brandsRequest,
         String name, 
         String reference,
+        Long promotionId,
         int page
     );
 

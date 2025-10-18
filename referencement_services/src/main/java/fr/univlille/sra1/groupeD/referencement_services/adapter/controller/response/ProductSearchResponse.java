@@ -5,4 +5,5 @@ public class ProductSearchResponse {
 	public String reference;
 	public String name;
 	public float price;
+    public Float previousPrice;
 }

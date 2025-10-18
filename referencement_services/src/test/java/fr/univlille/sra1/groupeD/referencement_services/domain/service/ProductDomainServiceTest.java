@@ -1,8 +1,8 @@
 package fr.univlille.sra1.groupeD.referencement_services.domain.service;
 
 import static java.util.Arrays.asList;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -19,8 +19,8 @@ public class ProductDomainServiceTest {
 	@BeforeEach
 	public void setUp() {
 		this.productDomainService = new ProductDomainService();
-		this.product = new Product("REF-POM", "Pomme", 2.50F, null, null, Type.PERISHABLE);
-		this.productV2 = new Product(null, null, 2.50F, null, null, null);
+		this.product = new Product("REF-POM", null, "Pomme", 2.50F, null, null, Type.PERISHABLE);
+		this.productV2 = new Product(null, null, "Pomme", 2.50F, null, null, Type.PERISHABLE);
 	}
 	
 

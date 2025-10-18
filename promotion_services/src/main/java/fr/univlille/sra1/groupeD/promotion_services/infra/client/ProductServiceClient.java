@@ -16,7 +16,6 @@ import fr.univlille.sra1.groupeD.promotion_services.domain.port.external.Product
 import fr.univlille.sra1.groupeD.promotion_services.infra.client.dto.ProductSearchResponseDto;
 import fr.univlille.sra1.groupeD.promotion_services.infra.client.dto.RestResponsePage;
 import fr.univlille.sra1.groupeD.promotion_services.infra.client.mapper.SearchDtoMapper;
-import fr.univlille.sra1.groupeD.promotion_services.infra.dto.response.ProductResponseDto;
 
 @Component
 public class ProductServiceClient implements ProductServicePort {
@@ -46,20 +45,26 @@ public class ProductServiceClient implements ProductServicePort {
     @Override
     public List<Product> getProductsByPromotionId(Long promotionId) {
         try {
-            List<ProductResponseDto> responseDtos = webClient.get()
-            .uri("/api/product?promotionId={id}", promotionId)
-            .retrieve()
-            .bodyToFlux(ProductResponseDto.class)
-            .collectList()
-            .block();
-
-            if (responseDtos == null) {
+            RestResponsePage<ProductSearchResponseDto> page = webClient.get()
+                .uri(uriBuilder -> uriBuilder
+                    .path("/api/product/search")
+                    .queryParam("promotionId", promotionId)
+                    .queryParam("page", 100)
+                    .build()
+                )
+                .retrieve()
+                .bodyToMono(new ParameterizedTypeReference<RestResponsePage<ProductSearchResponseDto>>() {})
+                .block();
+            
+            if (page == null || page.getContent() == null) {
                 return Collections.emptyList();
             }
-
-            return responseDtos.stream()
+            
+            List<Product> products = page.getContent().stream()
                 .map(mapper::toDomain)
-                .toList();
+                .collect(Collectors.toList());
+            
+            return products;
         } catch (Exception e) {
             return Collections.emptyList();
         }

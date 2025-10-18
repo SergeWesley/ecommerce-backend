@@ -1,19 +1,18 @@
 package fr.univlille.sra1.groupeD.referencement_services.domain.service;
 
-import static java.util.Arrays.asList;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import static java.util.Arrays.asList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -33,7 +32,7 @@ public class StockDomainServiceTest {
 				new Stock(null, 10, new SimpleDateFormat("dd-MM-yyyy").parse("09-10-2026"), "REF-BAN"),
 				new Stock(null, 0, null, "REF-MILK"),
 				new Stock(null, 0, null, "REF-MUG"));
-		this.product = new Product("REF-TEST", "Test", 0f, null, null, null);;
+		this.product = new Product("REF-TEST", null, "Test", 0f, null, null, null);
 	}
 	
 	@Test
