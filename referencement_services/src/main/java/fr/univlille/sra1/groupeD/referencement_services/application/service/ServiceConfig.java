@@ -1,12 +1,13 @@
 package fr.univlille.sra1.groupeD.referencement_services.application.service;
 
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import fr.univlille.sra1.groupeD.referencement_services.application.mapper.OrderMapper;
 import fr.univlille.sra1.groupeD.referencement_services.application.mapper.ProductMapper;
 import fr.univlille.sra1.groupeD.referencement_services.application.mapper.StockMapper;
 import fr.univlille.sra1.groupeD.referencement_services.application.port.CategoryRepository;
+import fr.univlille.sra1.groupeD.referencement_services.application.port.OrderRepository;
 import fr.univlille.sra1.groupeD.referencement_services.application.port.ProductRepository;
 import fr.univlille.sra1.groupeD.referencement_services.application.port.StockRepository;
 import fr.univlille.sra1.groupeD.referencement_services.domain.service.ProductDomainService;
@@ -18,8 +19,10 @@ public class ServiceConfig {
     @Bean
     public OrderService orderService(
             ProductRepository pr,
-            StockRepository sr) {
-        return new OrderService(pr, sr);
+            StockRepository sr,
+            OrderRepository or,
+            OrderMapper om) {
+        return new OrderService(pr, sr, or, om);
     }
 
     @Bean

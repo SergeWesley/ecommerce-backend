@@ -8,9 +8,13 @@ import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.OrderRequest;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.response.OrderResponse;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.ProductEntity;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.ProductType;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.StockEntity;
+import fr.univlille.sra1.groupeD.referencement_services.application.mapper.OrderMapper;
+import fr.univlille.sra1.groupeD.referencement_services.application.port.OrderRepository;
 import fr.univlille.sra1.groupeD.referencement_services.application.port.ProductRepository;
 import fr.univlille.sra1.groupeD.referencement_services.application.port.StockRepository;
 import fr.univlille.sra1.groupeD.referencement_services.domain.model.OrderLine;
@@ -21,11 +25,20 @@ public class OrderService {
 
     private final ProductRepository productRepository;
     private final StockRepository stockRepository;
+    private final OrderRepository orderRepository;
+    private final OrderMapper orderMapper;
 
-    public OrderService(ProductRepository productRepository, StockRepository stockRepository) {
+    public OrderService(ProductRepository productRepository, StockRepository stockRepository, OrderRepository orderRepository, OrderMapper orderMapper) {
         this.productRepository = productRepository;
         this.stockRepository = stockRepository;
+		this.orderRepository = orderRepository;
+		this.orderMapper = orderMapper;
     }
+    
+	public OrderResponse add(OrderRequest orderRequest) {
+		return null;
+	}
+    
 
     public boolean validateAndApplyOrder(List<OrderLine> orderLines) {
         Objects.requireNonNull(orderLines, "orderLines must not be null");

@@ -5,23 +5,21 @@ import java.util.List;
 
 public class Order {
 	
-	private int numero;
+	private Long numero;
 	private Date orderDate;
-	private Customer client;
 	private List<OrderLine> articles;
 	
-	public Order(int numero, Date orderDate, Customer client, List<OrderLine> articles) {
+	public Order(Long numero, Date orderDate, List<OrderLine> articles) {
 		this.numero = numero;
 		this.orderDate = orderDate;
-		this.client = client;
 		this.articles = articles;
 	}
 
-	public int getNumero() {
+	public Long getNumero() {
 		return numero;
 	}
 
-	public void setNumero(int numero) {
+	public void setNumero(Long numero) {
 		this.numero = numero;
 	}
 
@@ -31,14 +29,6 @@ public class Order {
 
 	public void setOrderDate(Date orderDate) {
 		this.orderDate = orderDate;
-	}
-
-	public Customer getClient() {
-		return client;
-	}
-
-	public void setClient(Customer client) {
-		this.client = client;
 	}
 
 	public List<OrderLine> getArticles() {

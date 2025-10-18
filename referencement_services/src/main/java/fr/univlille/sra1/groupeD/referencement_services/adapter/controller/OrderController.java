@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.RestController;
 import fr.univlille.sra1.groupeD.referencement_services.application.service.OrderService;
 import fr.univlille.sra1.groupeD.referencement_services.domain.model.OrderLine;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.OrderAdjustmentRequest;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.OrderRequest;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.response.OrderResponse;
 
 @RestController
 @RequestMapping("api/order")
@@ -26,11 +28,16 @@ public class OrderController {
 		this.os = os;
 	}
 	
-    @PostMapping("/place")
-    public ResponseEntity<Boolean> placeOrder(@RequestBody List<OrderLine> orderLines) {
-        boolean ok = os.validateAndApplyOrder(orderLines);
-        return ResponseEntity.status(ok ? HttpStatus.OK : HttpStatus.BAD_REQUEST).body(ok);
-    }
+	@PostMapping("/add")
+	public OrderResponse add(@RequestBody OrderRequest orderRequest) {
+		return this.os.add(orderRequest);
+	}
+	
+//    @PostMapping("/place")
+//    public ResponseEntity<Boolean> placeOrder(@RequestBody List<OrderLine> orderLines) {
+//        boolean ok = os.validateAndApplyOrder(orderLines);
+//        return ResponseEntity.status(ok ? HttpStatus.OK : HttpStatus.BAD_REQUEST).body(ok);
+//    }
 	
     @PatchMapping("/{orderID}/valid")
     public ResponseEntity<Boolean> validOrder(@PathVariable int orderID) {
