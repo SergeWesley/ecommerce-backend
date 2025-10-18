@@ -10,7 +10,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.SuperBuilder;
 
-
 @Setter
 @Getter
 @NoArgsConstructor
@@ -26,4 +25,10 @@ public  abstract class Promotion {
     protected BigDecimal discountValue;
     protected List<Product> products;
 
+    protected boolean isActive() {
+        LocalDate now = LocalDate.now();
+        return (startDate != null && endDate != null)
+            && (now.isEqual(startDate) || now.isAfter(startDate))
+            && (now.isBefore(endDate) || now.isEqual(endDate));
+    }
 }
