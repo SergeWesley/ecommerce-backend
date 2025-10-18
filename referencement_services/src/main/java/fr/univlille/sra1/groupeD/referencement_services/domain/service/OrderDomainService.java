@@ -5,11 +5,18 @@ import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import fr.univlille.sra1.groupeD.referencement_services.domain.model.Product;
 import fr.univlille.sra1.groupeD.referencement_services.domain.model.Stock;
 
 public class OrderDomainService {
 	
+	
+	/**
+	 * Sorts the list of stock items by their expiration date in ascending order.
+	 * If a stock item has no expiration date (null), it is placed at the end of the list.
+	 *
+	 * @param stockList The list of stocks to sort.
+	 * @return A new sorted list with soon-to-expire stock items first.
+	 */
     public List<Stock> sortStocksByExpiration(List<Stock> stockList) {
         return stockList.stream()
         				.sorted(Comparator.comparing((Stock s) -> {
@@ -20,6 +27,15 @@ public class OrderDomainService {
         				.collect(Collectors.toList());
         }
     
+    /**
+     * Consumes the requested quantity from the provided list of stocks.
+     * It updates the stock quantities in-place, reducing them as needed, 
+     * and stops once the total quantity is fulfilled or the stocks are exhausted.
+     *
+     * @param stocks The list of stocks to consume from.
+     * @param qtyToConsume The total quantity to consume.
+     * @return The remaining quantity that could not be fulfilled (0 if fully consumed).
+     */
     public int consumeQuantityFromStocks(List<Stock> stocks, int qtyToConsume) {
         int remaining = qtyToConsume;
 
@@ -33,12 +49,6 @@ public class OrderDomainService {
         }
 
         return remaining;
-    }
-    
-    public List<Stock> getDepletedStock(Product product, List<Stock> stocks) {
-        return stocks.stream()
-            .filter(stock -> stock.getQty() == 0)
-            .collect(Collectors.toList());
     }
 
 }

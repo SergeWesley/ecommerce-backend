@@ -5,8 +5,8 @@ import java.util.Date;
 public class OrderAdjustmentRequest {
     public String productReference;
     public int qty;
-    public Date withdrawalDate; // required for RETURNED
-    public Action action; // REFUSED or RETURNED
+    public Date withdrawalDate; 
+    public Action action;
 
     public enum Action {
         REFUSED,

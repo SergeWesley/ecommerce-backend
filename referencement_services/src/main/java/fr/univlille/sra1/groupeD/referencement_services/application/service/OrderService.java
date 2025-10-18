@@ -149,6 +149,15 @@ public class OrderService {
         product.getStock().add(entity);
     }
     
+    /**
+     * Consumes the requested quantity of a product from its associated stock entries.
+     * It modifies the quantities based on stock expiration (FEFO: First-Expire, First-Out),
+     * synchronizes changes back to the JPA entities, and removes depleted entries.
+     *
+     * @param product The product whose stock should be consumed.
+     * @param qty The quantity to consume.
+     * @throws EntityNotFoundException if the quantity to consume exceeds the available stock.
+     */
     public void consumeFromStock(ProductEntity product, int qty) {
         if (qty <= 0) return;
 
