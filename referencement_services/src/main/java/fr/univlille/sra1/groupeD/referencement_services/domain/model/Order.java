@@ -7,12 +7,12 @@ public class Order {
 	
 	private Long numero;
 	private Date orderDate;
-	private List<OrderLine> articles;
+	private List<OrderLine> orderLines;
 	
-	public Order(Long numero, Date orderDate, List<OrderLine> articles) {
+	public Order(Long numero, Date orderDate, List<OrderLine> orderLines) {
 		this.numero = numero;
 		this.orderDate = orderDate;
-		this.articles = articles;
+		this.orderLines = orderLines;
 	}
 
 	public Long getNumero() {
@@ -31,12 +31,12 @@ public class Order {
 		this.orderDate = orderDate;
 	}
 
-	public List<OrderLine> getArticles() {
-		return articles;
+	public List<OrderLine> getOrderLines() {
+		return orderLines;
 	}
 
-	public void setArticles(List<OrderLine> articles) {
-		this.articles = articles;
+	public void setOrderLines(List<OrderLine> orderLines) {
+		this.orderLines = orderLines;
 	}
 	
 	

@@ -4,7 +4,6 @@ import java.util.List;
 
 public class OrderRequest {
 	
-	public Long userId;
-	public List<OrderLineRequest> orderLine;
+	public List<OrderLineRequest> orderLines;
 
 }

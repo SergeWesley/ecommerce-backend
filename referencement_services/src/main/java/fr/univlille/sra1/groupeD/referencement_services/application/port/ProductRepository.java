@@ -14,6 +14,8 @@ public interface ProductRepository {
 	public ProductEntity findById(Long id);
 	
 	public ProductEntity findByReference(String reference);
+	
+	boolean hasEnoughStockForRequestedQty(String productRef, int requestedQty);
 
 	public Page<ProductEntity> searchProduct(
         List<String> categoriesRequest, 

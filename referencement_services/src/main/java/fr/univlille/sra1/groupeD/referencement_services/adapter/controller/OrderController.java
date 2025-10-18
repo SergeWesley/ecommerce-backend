@@ -12,11 +12,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import fr.univlille.sra1.groupeD.referencement_services.application.service.OrderService;
-import fr.univlille.sra1.groupeD.referencement_services.domain.model.OrderLine;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.OrderAdjustmentRequest;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.OrderRequest;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.response.OrderResponse;
+import fr.univlille.sra1.groupeD.referencement_services.application.service.OrderService;
 
 @RestController
 @RequestMapping("api/order")
@@ -28,8 +27,13 @@ public class OrderController {
 		this.os = os;
 	}
 	
+	@GetMapping("/{id}")
+	public OrderResponse get(@PathVariable Long id) {
+		return this.os.get(id);
+	}
+	
 	@PostMapping("/add")
-	public OrderResponse add(@RequestBody OrderRequest orderRequest) {
+	public boolean add(@RequestBody OrderRequest orderRequest) {
 		return this.os.add(orderRequest);
 	}
 	
@@ -43,11 +47,6 @@ public class OrderController {
     public ResponseEntity<Boolean> validOrder(@PathVariable int orderID) {
         // Not implemented: requires order persistence
         return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).body(false);
-    }
-	
-    @GetMapping("/{orderID}") 
-    public ResponseEntity<List<OrderLine>>  getOrder(@PathVariable int orderID) {
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
     }
 
     @PostMapping("/adjust")

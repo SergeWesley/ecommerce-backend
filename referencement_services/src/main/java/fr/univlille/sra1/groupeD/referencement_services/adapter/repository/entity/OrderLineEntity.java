@@ -3,41 +3,48 @@ package fr.univlille.sra1.groupeD.referencement_services.adapter.repository.enti
 import java.util.Date;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.MapsId;
 import jakarta.persistence.Table;
 
 @Entity
 @Table(schema="referencement",name = "order_lines")
 public class OrderLineEntity {
 	
-	@Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-	private Long id;
+	@EmbeddedId
+	private OrderLineId orderId;
 	
 	@Column(name = "product_name", nullable = false)
 	private String productName;
 	
-	@Column(name = "product_reference", unique=true, nullable = false)
+	@Column(name = "product_reference", nullable = false)
 	private String productRef;
 	
 	@Column(nullable = false)
 	private int qty;
 	
-	@Column(name = "withdrawal_date")
-	private Date withdrawalDate; 
+	@Column(name = "withdrawal_date_limite")
+	private Date withdrawalDateLimit; 
 	
 	@Column(name = "is_returned")
 	private Boolean isReturned;
+	
 
-	public Long getId() {
-		return id;
+	@ManyToOne(fetch = FetchType.LAZY)
+	@MapsId("orderId") 
+	@JoinColumn(name = "order_id")
+	private OrderEntity order;
+	
+	public OrderLineId getOrderId() {
+		return orderId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setOrderId(OrderLineId orderId) {
+		this.orderId = orderId;
 	}
 
 	public String getProductName() {
@@ -64,12 +71,12 @@ public class OrderLineEntity {
 		this.qty = qty;
 	}
 
-	public Date getWithdrawalDate() {
-		return withdrawalDate;
+	public Date getWithdrawalDateLimit() {
+		return withdrawalDateLimit;
 	}
 
-	public void setWithdrawalDate(Date withdrawalDate) {
-		this.withdrawalDate = withdrawalDate;
+	public void setWithdrawalDateLimit(Date withdrawalDateLimit) {
+		this.withdrawalDateLimit = withdrawalDateLimit;
 	}
 
 	public Boolean getIsReturned() {
@@ -78,6 +85,14 @@ public class OrderLineEntity {
 
 	public void setIsReturned(Boolean isReturned) {
 		this.isReturned = isReturned;
+	}
+
+	public OrderEntity getOrder() {
+		return order;
+	}
+
+	public void setOrder(OrderEntity order) {
+		this.order = order;
 	}
 	
 }

@@ -33,7 +33,6 @@ public interface StockMapper {
 	@Mapping(target = "product", ignore = true)
 	StockEntity toEntity(Stock stock);
 
-	// For responses
 	@Mapping(target = "productReference", source = "product.reference")
 	@Mapping(target = "productName", source = "product.name")
 	StockResponse toResponse(StockEntity stock);

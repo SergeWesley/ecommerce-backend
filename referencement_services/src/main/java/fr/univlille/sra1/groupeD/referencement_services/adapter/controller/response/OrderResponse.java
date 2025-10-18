@@ -5,16 +5,16 @@ import java.util.List;
 
 public class OrderResponse {
 	
-	private Long reference;
+	private Long numero;
 	private Date orderDate;
 	private List<OrderLineResponse> orderLines;
 	
-	public Long getReference() {
-		return reference;
+	public Long getNumero() {
+		return numero;
 	}
 	
-	public void setReference(Long reference) {
-		this.reference = reference;
+	public void setNumero(Long reference) {
+		this.numero = reference;
 	}
 	
 	public Date getOrderDate() {

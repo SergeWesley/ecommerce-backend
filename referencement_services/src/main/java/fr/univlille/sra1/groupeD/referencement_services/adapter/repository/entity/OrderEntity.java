@@ -1,5 +1,6 @@
 package fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -26,18 +27,14 @@ public class OrderEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 	
-	@Column(name = "user_id", nullable = false)
-	private Long userId;
-	
 	@Column(name = "order_date")
 	@Temporal(TemporalType.TIMESTAMP)
 	@CreationTimestamp
 	private Date orderDate;
 	
-	@Column(name = "order_line")
-	@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+	@OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
 	@JsonManagedReference
-	private List<OrderLineEntity> orderLine;
+	private List<OrderLineEntity> orderLines = new ArrayList<>();
 
 	public Long getId() {
 		return id;
@@ -45,14 +42,6 @@ public class OrderEntity {
 
 	public void setId(Long id) {
 		this.id = id;
-	}
-
-	public Long getUserId() {
-		return userId;
-	}
-
-	public void setUserId(Long userId) {
-		this.userId = userId;
 	}
 
 	public Date getOrderDate() {
@@ -63,12 +52,12 @@ public class OrderEntity {
 		this.orderDate = orderDate;
 	}
 
-	public List<OrderLineEntity> getOrderLine() {
-		return orderLine;
+	public List<OrderLineEntity> getOrderLines() {
+		return orderLines;
 	}
 
-	public void setOrderLine(List<OrderLineEntity> orderLine) {
-		this.orderLine = orderLine;
+	public void setOrderLines(List<OrderLineEntity> orderLines) {
+		this.orderLines = orderLines;
 	}
 	
 }

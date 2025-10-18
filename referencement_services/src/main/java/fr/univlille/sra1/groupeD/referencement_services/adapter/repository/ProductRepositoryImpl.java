@@ -27,7 +27,6 @@ public class ProductRepositoryImpl implements ProductRepository{
 	public ProductRepositoryImpl(ProductJPARepository jpaRepo) {
 		this.jpaRepo = jpaRepo;
 	}
-
 	
 	@Override
 	public ProductEntity findById(Long id) {
@@ -40,6 +39,11 @@ public class ProductRepositoryImpl implements ProductRepository{
 		return this.jpaRepo.findByReference(reference)
 				.orElseThrow(() -> new EntityNotFoundException("Product " + reference + " not found"));
 	}
+	
+	@Override
+	public boolean hasEnoughStockForRequestedQty(String productRef, int requestedQty) {
+		return this.jpaRepo.hasEnoughStockForRequestedQty(productRef, requestedQty);
+	}
 
 	@Override
     public Page<ProductEntity> searchProduct(List<String> categories, List<String> brands, String name, String reference, int page) {
@@ -47,7 +51,6 @@ public class ProductRepositoryImpl implements ProductRepository{
         spec = spec == null ? ProductSpecifications.hasBrands(brands) : spec.and(ProductSpecifications.hasBrands(brands));
         spec = spec == null ? ProductSpecifications.nameContains(name) : spec.and(ProductSpecifications.nameContains(name));
         spec = spec == null ? ProductSpecifications.referenceStartsWith(reference) : spec.and(ProductSpecifications.referenceStartsWith(reference));
-        // Only return products available for purchase (in-stock classics or perishables with > 5 days)
         spec = spec == null ? ProductSpecifications.hasAvailableForPurchase() : spec.and(ProductSpecifications.hasAvailableForPurchase());
         Pageable pageable = PageRequest.of(0, page);
         return jpaRepo.findAll(spec, pageable);

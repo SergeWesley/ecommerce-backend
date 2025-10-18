@@ -4,28 +4,37 @@ import java.util.Date;
 
 public class OrderLine {
 			
-	private Product product;
+	private String productName;
+	private String productRef;
 	private int qty;
-	private Date withdrawalDate; 
+	private Date withdrawalDateLimit; 
 	private Boolean isReturned;
 	
 	
-	public OrderLine(Product product, int qty, Date withdrawalDate, Boolean isReturned) {
-		this.product = product;
+	public OrderLine(String productName, String productRef, int qty, Date withdrawalDateLimit, Boolean isReturned) {
+		this.productName = productName;
+		this.productRef = productRef;
 		this.qty = qty;
-		this.withdrawalDate = withdrawalDate;
+		this.withdrawalDateLimit = withdrawalDateLimit;
 		this.isReturned = isReturned;
 	}
-
-
-	public Product getProduct() {
-		return product;
+	
+	public String getProductName() {
+		return productName;
 	}
 
-
-	public void setProduct(Product product) {
-		this.product = product;
+	public void setProductName(String productName) {
+		this.productName = productName;
 	}
+
+	public String getProductRef() {
+		return productRef;
+	}
+
+	public void setProductRef(String productRef) {
+		this.productRef = productRef;
+	}
+
 
 
 	public int getQty() {
@@ -38,13 +47,13 @@ public class OrderLine {
 	}
 
 
-	public Date getWithdrawalDate() {
-		return withdrawalDate;
+	public Date getWithdrawalDateLimit() {
+		return withdrawalDateLimit;
 	}
 
 
-	public void setWithdrawalDate(Date withdrawalDate) {
-		this.withdrawalDate = withdrawalDate;
+	public void setWithdrawalDateLimit(Date withdrawalDateLimit) {
+		this.withdrawalDateLimit = withdrawalDateLimit;
 	}
 
 
