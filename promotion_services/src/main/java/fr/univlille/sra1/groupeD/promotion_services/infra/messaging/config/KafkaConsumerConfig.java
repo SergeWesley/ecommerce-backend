@@ -18,6 +18,7 @@ import fr.univlille.sra1.groupeD.promotion_services.infra.dto.request.BulkPromot
 import fr.univlille.sra1.groupeD.promotion_services.infra.dto.request.CartRequestDto;
 import fr.univlille.sra1.groupeD.promotion_services.infra.dto.request.ProductPromotionRequestDto;
 import fr.univlille.sra1.groupeD.promotion_services.infra.dto.request.SimplePromotionDto;
+import fr.univlille.sra1.groupeD.promotion_services.infra.messaging.dto.PromotionDeletedEvent;
 
 @Configuration
 @EnableKafka
@@ -41,7 +42,6 @@ public class KafkaConsumerConfig {
             new ErrorHandlingDeserializer<>(new JsonDeserializer<>(BulkPromotionRequestDto.class, false)));
     }
 
-
     @Bean
     public ConsumerFactory<String, CartRequestDto> cartConsumerFactory() {
         Map<String, Object> props = commonProps();
@@ -51,12 +51,22 @@ public class KafkaConsumerConfig {
             new ErrorHandlingDeserializer<>(new JsonDeserializer<>(CartRequestDto.class, false)));
     }
 
+    @Bean
     public ConsumerFactory<String, SimplePromotionDto> simplePromotionConsumerFactory() {
         Map<String, Object> props = commonProps();
         props.put(JsonDeserializer.VALUE_DEFAULT_TYPE, "fr.univlille.sra1.groupeD.promotion_services.infra.dto.request.SimplePromotionDto");
         return new DefaultKafkaConsumerFactory<>(props,
             new StringDeserializer(),
             new ErrorHandlingDeserializer<>(new JsonDeserializer<>(SimplePromotionDto.class, false)));
+    }
+
+    @Bean
+    public ConsumerFactory<String, PromotionDeletedEvent> promotionDeletedConsumerFactory() {
+        Map<String, Object> props = commonProps();
+        props.put(JsonDeserializer.VALUE_DEFAULT_TYPE, "fr.univlille.sra1.groupeD.promotion_services.infra.messaging.dto.PromotionDeletedEvent");
+        return new DefaultKafkaConsumerFactory<>(props,
+            new StringDeserializer(),
+            new ErrorHandlingDeserializer<>(new JsonDeserializer<>(PromotionDeletedEvent.class, false)));
     }
 
     @Bean
@@ -88,6 +98,14 @@ public class KafkaConsumerConfig {
         ConcurrentKafkaListenerContainerFactory<String, SimplePromotionDto> factory =
             new ConcurrentKafkaListenerContainerFactory<>();
         factory.setConsumerFactory(simplePromotionConsumerFactory());
+        return factory;
+    }
+
+    @Bean
+    public ConcurrentKafkaListenerContainerFactory<String, PromotionDeletedEvent> promotionDeletedKafkaListenerContainerFactory() {
+        ConcurrentKafkaListenerContainerFactory<String, PromotionDeletedEvent> factory =
+            new ConcurrentKafkaListenerContainerFactory<>();
+        factory.setConsumerFactory(promotionDeletedConsumerFactory());
         return factory;
     }
 

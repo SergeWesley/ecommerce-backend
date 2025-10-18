@@ -25,7 +25,9 @@ public interface StockMapper {
 
 	Stock toDomain(StockRequest stock);
 	
-	public List<Stock> toDomainList(List<StockResponse> stock);
+	public List<Stock> toDomainList(List<StockResponse> stocks);
+	
+	public List<Stock> stockEntityToStockDomain(List<StockEntity> stocks);
 
 	@Mapping(target = "product", ignore = true)
 	StockEntity toEntity(StockRequest stockRequest);
@@ -33,7 +35,6 @@ public interface StockMapper {
 	@Mapping(target = "product", ignore = true)
 	StockEntity toEntity(Stock stock);
 
-	// For responses
 	@Mapping(target = "productReference", source = "product.reference")
 	@Mapping(target = "productName", source = "product.name")
 	StockResponse toResponse(StockEntity stock);
@@ -44,10 +45,12 @@ public interface StockMapper {
 
 	@Mapping(target = "productReference", source = "product.reference")
 	@Mapping(target = "productName", source = "product.name")
-	List<StockResponse> stockDomaintoResponseList(List<Stock> stock);
+	List<StockResponse> stockDomaintoResponseList(List<Stock> stocks);
 
 	@Mapping(target = "productReference", source = "product.reference")
 	@Mapping(target = "productName", source = "product.name")
-	List<StockResponse> stockEntitytoResponseList(List<StockEntity> stock);
+	List<StockResponse> stockEntitytoResponseList(List<StockEntity> stocks);
+
+	List<StockEntity> stockDomaintoEntities(List<Stock> stocks);
 }
 

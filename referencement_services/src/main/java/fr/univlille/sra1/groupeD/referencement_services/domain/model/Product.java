@@ -4,16 +4,17 @@ import java.util.List;
 
 public class Product {
 
+	private Long promotionId;
 	private String reference; 
 	private String name;
 	private float price; 
 	private List<Category> categories;
 	private List<Stock> stock;
 	private Type type;
-	
-	public Product(String reference, String name, float price, List<Category> categories,
-			List<Stock> stock, Type type) {
+
+	public Product(String reference, Long promotionId, String name, float price, List<Category> categories, List<Stock> stock, Type type) {
 		this.reference = reference;
+		this.promotionId = promotionId;
 		this.name = name;
 		this.price = price;
 		this.categories = categories;
@@ -69,4 +70,11 @@ public class Product {
 		this.type = type;
 	}
 
+	public Long getPromotionId() {
+		return promotionId;
+	}
+
+	public void setPromotionId(Long promotionId) {
+		this.promotionId = promotionId;
+	}
 }

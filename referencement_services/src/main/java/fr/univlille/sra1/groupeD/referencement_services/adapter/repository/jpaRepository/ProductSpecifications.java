@@ -83,4 +83,11 @@ public class ProductSpecifications {
         };
     }
 
+    public static Specification<ProductEntity> hasPromotionId(Long promotionId) {
+        return (root, query, cb) -> {
+            if (promotionId == null) return null;
+            return cb.equal(root.get("promotionId"), promotionId);
+        };
+    }
+
 }

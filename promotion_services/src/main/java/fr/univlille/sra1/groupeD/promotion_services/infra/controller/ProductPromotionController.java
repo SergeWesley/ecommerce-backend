@@ -10,8 +10,6 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import fr.univlille.sra1.groupeD.promotion_services.infra.dto.response.PromotionDetailsResponse;
-
 @RestController
 @RequestMapping("/promotion/product")
 public class ProductPromotionController {
@@ -27,14 +25,19 @@ public class ProductPromotionController {
         return productPromotionService.getAllActiveProductPromotions();
     }
 
-    // @GetMapping("/{id}")
-    // public PromotionDetailsResponse getPromotionWithProducts(@PathVariable Long id) {
-    //     return productPromotionService.getPromotionDetailsWithProducts(id);
-    // }
+    @GetMapping("/{id}")
+    public ProductPromotion getPromotionWithProducts(@PathVariable Long id) {
+        return productPromotionService.getPromotionWithProducts(id);
+    }
 
     @PostMapping()
     public ProductPromotion addProductPromotion(@RequestBody ProductPromotionRequestDto productPromotionRequest) {
         ProductPromotion productPromotion = mapper.toDomain(productPromotionRequest);
         return this.productPromotionService.createProductPromotion(productPromotion);
+    }
+
+    @DeleteMapping("/{id}")
+    public void deleteProductPromotion(@PathVariable Long id) {
+        productPromotionService.deleteProductPromotion(id);
     }
 }

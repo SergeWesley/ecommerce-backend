@@ -38,6 +38,29 @@ public class ProductService {
         this.cr = cr;
         this.productDomainService = productDomainService;
     }
+	
+	
+	public ProductResponse getProduct(Long id) {
+		return this.pm.toResponse(this.pr.findById(id));
+	}
+	
+	/**
+	 * Convert categoriesRequest DTO in Category model list to find a product by its categories, brands, name, id.
+	 * The methode paginate products.
+	 * @param categoriesRequest
+	 * @param name
+	 * @param id
+	 * @param page
+	 * @return a products page with their reference, name and price. 
+	 */
+	public Page<ProductSearchResponse> searchProduct(List<String> categories, List<String> brands, String name, String reference, Long promotionId, int page) {
+		Page<ProductEntity> pageEntity = this.pr.searchProduct(categories, brands, name, reference, promotionId, page);
+		List<ProductSearchResponse> productResponseList = pageEntity.getContent()
+				.stream()
+				.map(this.pm::toSearchResponse)
+				.collect(Collectors.toList());
+		return new PageImpl<>(productResponseList, pageEntity.getPageable(), pageEntity.getTotalElements());
+	}
 
     public ProductResponse getProduct(Long id) {
         return this.pm.toResponse(this.pr.findById(id));
@@ -81,8 +104,7 @@ public class ProductService {
         Set<CategoryEntity> newCategories = productRequest.categories.stream()
                 .map(catReq -> this.cr.findByName(catReq.name)).collect(Collectors.toSet());
 
-        return this.pr.mergeDetachedProductWithNewCategories(id, newProductEntity, newCategories);
-    }
+	public void applyPromotionByReference(String productReference, Long promotionId, BigDecimal percent, BigDecimal value, LocalDate from, LocalDate to) {
 
     /**
      * Map the productRequest to entity then find category managed by the
@@ -115,18 +137,23 @@ public class ProductService {
             return;
         }
 
-        LocalDate today = LocalDate.now();
-        if (from != null && to != null && (today.isBefore(from) || today.isAfter(to))) {
-            return;
-        }
+		// If price changed, store the old price as previousPrice before updating
+		if (Float.compare(newPrice, basePrice) != 0) {
+			entity.setPreviousPrice(basePrice);
+			entity.setPrice(newPrice);
+		}
 
-        float basePrice = entity.getPrice();
-        float newPrice = this.productDomainService.calculateDiscountedPrice(basePrice, percent);
-        if (newPrice < 0f) {
-            newPrice = 0f;
-        }
+		entity.setPromotionId(promotionId);
+		pr.save(entity);
+	}
 
-        entity.setPrice(newPrice);
-        pr.save(entity);
-    }
+    public void removePromotionByPromotionId(Long promotionId) {
+		List<ProductEntity> products = pr.searchProduct(null, null, null, null, promotionId, 1000).getContent();
+		for (ProductEntity product : products) {
+			product.setPromotionId(null);
+            product.setPrice(product.getPreviousPrice() != null ? product.getPreviousPrice() : product.getPrice());
+			product.setPreviousPrice(null);
+			pr.save(product);
+		}
+	}
 }

@@ -4,28 +4,41 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
 
-import fr.univlille.sra1.groupeD.promotion_services.domain.model.ProductPromotion;
+import fr.univlille.sra1.groupeD.promotion_services.domain.model.Promotion;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.PromotionEventPublisherPort;
 import fr.univlille.sra1.groupeD.promotion_services.infra.messaging.dto.PromotionCreatedEvent;
+import fr.univlille.sra1.groupeD.promotion_services.infra.messaging.dto.PromotionDeletedEvent;
 import fr.univlille.sra1.groupeD.promotion_services.infra.messaging.mapper.PromotionCreatedEventMapper;
 
 @Component
 public class PromotionEventPublisherAdapter implements PromotionEventPublisherPort {
 
-    private final KafkaTemplate<String, PromotionCreatedEvent> kafkaTemplate;
+    private final KafkaTemplate<String, PromotionCreatedEvent> kafkaTemplateCreated;
+    private final KafkaTemplate<String, PromotionDeletedEvent> kafkaTemplateDeleted;
 
     @Autowired
     private PromotionCreatedEventMapper mapper;
 
-    private final String topic = "promotion-created";
+    private final String createdTopic = "promotion-created";
+    private final String deletedTopic = "promotion-deleted";
 
-    public PromotionEventPublisherAdapter(KafkaTemplate<String, PromotionCreatedEvent> kafkaTemplate) {
-        this.kafkaTemplate = kafkaTemplate;
+    public PromotionEventPublisherAdapter(
+        KafkaTemplate<String, PromotionCreatedEvent> kafkaTemplateCreated,
+        KafkaTemplate<String, PromotionDeletedEvent> kafkaTemplateDeleted
+    ) {
+        this.kafkaTemplateCreated = kafkaTemplateCreated;
+        this.kafkaTemplateDeleted = kafkaTemplateDeleted;
     }
 
     @Override
-    public void publishPromotionCreated(ProductPromotion promotion) {
+    public void publishPromotionCreated(Promotion promotion) {
         PromotionCreatedEvent event = mapper.toEvent(promotion);
-        kafkaTemplate.send(topic, event);
+        kafkaTemplateCreated.send(createdTopic, event);
+    }
+
+    @Override
+    public void publishPromotionDeleted(Promotion promotion) {
+        PromotionDeletedEvent event = new PromotionDeletedEvent(promotion.getId());
+        kafkaTemplateDeleted.send(deletedTopic, event);
     }
 }
