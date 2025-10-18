@@ -13,5 +13,6 @@ public class ProductSearchResponseDto {
 
     private String reference;
     private String name;
-    private float price;   
+    private float price; 
+    private Float previousPrice;  
 }

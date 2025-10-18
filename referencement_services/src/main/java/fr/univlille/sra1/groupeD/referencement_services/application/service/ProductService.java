@@ -129,7 +129,12 @@ public class ProductService {
 
 		if (newPrice < 0f) newPrice = 0f;
 
-		entity.setPrice(newPrice);
+		// If price changed, store the old price as previousPrice before updating
+		if (Float.compare(newPrice, basePrice) != 0) {
+			entity.setPreviousPrice(basePrice);
+			entity.setPrice(newPrice);
+		}
+
 		entity.setPromotionId(promotionId);
 		pr.save(entity);
 	}

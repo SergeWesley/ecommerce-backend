@@ -15,6 +15,7 @@ public class Product {
     private String reference;
     private String name;
 	private float price;
+    private Float previousPrice;
     // private Integer id;
     // private String name;
     // private float price;
