@@ -25,7 +25,7 @@ public interface ProductMapper {
 		Product product = toDomain(productEntity);
 		if (productEntity.getStock() != null) {
 			List<Stock> stockList = productEntity.getStock().stream()
-					.map(se -> stockMapper.toDomain(se, product)) // inject product
+					.map(se -> stockMapper.toDomain(se, product)) 
 					.collect(Collectors.toList());
 			product.setStock(stockList);
 		}
