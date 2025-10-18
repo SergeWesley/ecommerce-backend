@@ -27,8 +27,8 @@ public class BulkPromotionRepositoryAdapter implements BulkPromotionRepository {
 
     @Override
     public Optional<BulkPromotion> findById(Long id) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'findById'");
+        return bulkPromotionJpaRepository.findById(id)
+            .map(mapper::toDomain);
     }
 
     @Override
@@ -47,8 +47,7 @@ public class BulkPromotionRepositoryAdapter implements BulkPromotionRepository {
 
     @Override
     public void deleteById(Long id) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'deleteById'");
+        bulkPromotionJpaRepository.deleteById(id);
     }
 
     @Override

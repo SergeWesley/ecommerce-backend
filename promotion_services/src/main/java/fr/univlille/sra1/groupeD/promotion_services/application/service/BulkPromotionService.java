@@ -8,21 +8,26 @@ import org.springframework.stereotype.Service;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.BulkPromotion;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.Product;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.BulkPromotionRepository;
+import fr.univlille.sra1.groupeD.promotion_services.domain.port.PromotionEventPublisherPort;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.external.ProductServicePort;
+import fr.univlille.sra1.groupeD.promotion_services.exception.ResourceNotFoundException;
 
 @Service
 public class BulkPromotionService {
 
     private final BulkPromotionRepository bulkPromtotionRepository;
+    private final PromotionEventPublisherPort promotionEventPublisher;
 
     private final ProductServicePort productService;
 
     public BulkPromotionService(
         BulkPromotionRepository bulkPromtotionRepository,
+        PromotionEventPublisherPort promotionEventPublisher,
         ProductServicePort productServiceClient
     ) 
     {
         this.bulkPromtotionRepository = bulkPromtotionRepository;
+        this.promotionEventPublisher = promotionEventPublisher;
         this.productService = productServiceClient;
     }
 
@@ -44,7 +49,15 @@ public class BulkPromotionService {
         promotion.setProductRefs(productRefs);
 
         BulkPromotion savedBulkPromotion = bulkPromtotionRepository.save(promotion); 
-
+        promotionEventPublisher.publishPromotionCreated(savedBulkPromotion);
         return savedBulkPromotion;
+    }
+
+    public BulkPromotion getPromotionWithProducts(Long id) {
+        BulkPromotion promotion = bulkPromtotionRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Promotion non trouvée : " + id));
+        List<Product> products = productService.getProductsByPromotionId(id);
+        promotion.setProducts(products);
+        return promotion;
     }
 }

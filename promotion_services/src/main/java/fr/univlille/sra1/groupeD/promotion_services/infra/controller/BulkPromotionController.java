@@ -18,16 +18,21 @@ public class BulkPromotionController {
     private BulkPromotionService bulkPromotionService;
 
     @Autowired
-    private BulkPromotionDtoMapper mappper;
+    private BulkPromotionDtoMapper mapper;
 
     @GetMapping
     public List<BulkPromotion> getAllActiveBulkPromotions() {
         return bulkPromotionService.getAllActiveBulkPromotions();
     }
 
+    @GetMapping("/{id}")
+    public BulkPromotion getBulkPromotionById(@PathVariable Long id) {
+        return bulkPromotionService.getPromotionWithProducts(id);
+    }
+
     @PostMapping
     public BulkPromotion addBulkPromotion(@RequestBody BulkPromotionRequestDto dto) {
-        BulkPromotion promotion = mappper.toDomain(dto);
+        BulkPromotion promotion = mapper.toDomain(dto);
         return bulkPromotionService.createBulkPromotion(promotion);
     }
 }

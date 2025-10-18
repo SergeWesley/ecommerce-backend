@@ -12,7 +12,7 @@ import fr.univlille.sra1.groupeD.promotion_services.domain.port.external.Product
 import fr.univlille.sra1.groupeD.promotion_services.exception.ResourceNotFoundException;
 
 @Service
-public class ProductPromotionService {
+public class ProductPromotionService extends PromotionService {
 
     private final ProductPromotionRepository productPromtotionRepository;
 
@@ -24,8 +24,8 @@ public class ProductPromotionService {
         ProductPromotionRepository productPromtotionRepository,
         ProductServicePort productServiceClient,
         PromotionEventPublisherPort promotionEventPublisher
-    ) 
-    {
+    ) {
+        super(productServiceClient);
         this.productPromtotionRepository = productPromtotionRepository;
         this.productService = productServiceClient;
         this.promotionEventPublisher = promotionEventPublisher;
@@ -56,9 +56,5 @@ public class ProductPromotionService {
         List<Product> products = getProductsForPromotion(id);
         promotion.setProducts(products);
         return promotion;
-    }
-    
-    public List<Product> getProductsForPromotion(Long promotionId) {
-        return productService.getProductsByPromotionId(promotionId);
     }
 }
