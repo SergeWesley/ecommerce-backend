@@ -35,4 +35,9 @@ public class BulkPromotionController {
         BulkPromotion promotion = mapper.toDomain(dto);
         return bulkPromotionService.createBulkPromotion(promotion);
     }
+
+    @DeleteMapping("/{id}")
+    public void deleteBulkPromotion(@PathVariable Long id) {
+        bulkPromotionService.deleteBulkPromotion(id); 
+    }
 }

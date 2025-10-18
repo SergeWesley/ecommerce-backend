@@ -60,4 +60,11 @@ public class BulkPromotionService {
         promotion.setProducts(products);
         return promotion;
     }
+
+    public void deleteBulkPromotion(Long id) {
+        BulkPromotion promotion = bulkPromtotionRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Promotion non trouvée : " + id));
+        bulkPromtotionRepository.deleteById(promotion.getId());
+        promotionEventPublisher.publishPromotionDeleted(promotion);
+    }
 }
