@@ -106,7 +106,7 @@ public class ProductServiceClient implements ProductServicePort {
         try {
             RestResponsePage<ProductSearchResponseDto> page = webClient.get()
                     .uri(uriBuilder -> uriBuilder
-                            .path("/api/product/search")
+                            .path("/api/product/searchRefOnly")
                             .queryParam("references", refs)
                             .build()
                     )
