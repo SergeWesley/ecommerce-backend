@@ -56,6 +56,9 @@ public class ProductEntity {
     @Column(name = "previous_price")
     private Float previousPrice;
 
+    @Column(name = "base_price")
+    private Float basePrice;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private ProductType type;
@@ -159,8 +162,6 @@ public class ProductEntity {
         this.stock = stock;
     }
 
-    
-
     /**
      * @return Long return the promotionId
      */
@@ -187,6 +188,20 @@ public class ProductEntity {
      */
     public void setBrands(List<String> brands) {
         this.brands = brands;
+    }
+
+    /**
+     * @return Float return the basePrice
+     */
+    public Float getBasePrice() {
+        return basePrice;
+    }
+
+    /**
+     * @param basePrice the basePrice to set
+     */
+    public void setBasePrice(Float basePrice) {
+        this.basePrice = basePrice;
     }
 
 }
