@@ -21,20 +21,22 @@ INSERT INTO referencement.categories (name) VALUES
 ON CONFLICT DO NOTHING;
 
 -- Products (requires: referencement.products with UNIQUE(reference))
-INSERT INTO referencement.products (reference, name, price, previous_price, type) VALUES
-  ('PROD-001','Yaourt nature',0.99,0.99,'PERISHABLE'),
-  ('PROD-002','Lait demi-écrémé',1.20,1.20,'PERISHABLE'),
-  ('PROD-003','Pâtes penne',1.50,1.50,'Classic'),
-  ('PROD-004','Pommes Golden',2.99,2.99,'PERISHABLE'),
-  ('PROD-005','Eau minérale 1L',0.80,0.80,'Classic'),
-  ('PROD-006','Filet de poulet',5.50,5.50,'PERISHABLE'),
-  ('PROD-007','Sauce tomate basilic',1.10,1.10,'Classic'),
-  ('PROD-008','Jus d''orange',2.00,2.00,'PERISHABLE'),
-  ('PROD-009','Pain de mie complet',1.75,1.75,'PERISHABLE'),
-  ('PROD-010','Huile d''olive vierge',6.00,6.00,'Classic')
+-- Products
+INSERT INTO referencement.products (reference, name, price, previous_price, base_price, type) VALUES
+  ('PROD-001', 'Yaourt nature',        0.99, 0.99, 0.99, 'PERISHABLE'),
+  ('PROD-002', 'Lait demi-écrémé',     1.29, 1.29, 1.29, 'PERISHABLE'),
+  ('PROD-003', 'Pâtes penne',          2.49, 2.49, 2.49, 'Classic'),
+  ('PROD-004', 'Pommes de terre',      3.99, 3.99, 3.99, 'PERISHABLE'),
+  ('PROD-005', 'Eau minérale 1.5L',    0.89, 0.89, 0.89, 'Classic'),
+  ('PROD-006', 'Blanc de poulet',      5.49, 5.49, 5.49, 'PERISHABLE'),
+  ('PROD-007', 'Sauce tomate',         1.79, 1.79, 1.79, 'Classic'),
+  ('PROD-008', 'Jus d''orange 1L',     2.19, 2.19, 2.19, 'PERISHABLE'),
+  ('PROD-009', 'Pain de mie',          1.99, 1.99, 1.99, 'PERISHABLE'),
+  ('PROD-010', 'Huile d''olive',       6.99, 6.99, 6.99, 'Classic')
 ON CONFLICT DO NOTHING;
 
 -- Product brands (requires: referencement.product_brands)
+-- (Assumes brands is TEXT. If it's TEXT[], see the array version below.)
 INSERT INTO referencement.product_brands (product_id, brands)
 SELECT p.id, 'Danone' FROM referencement.products p WHERE p.reference='PROD-001'
 ON CONFLICT DO NOTHING;
@@ -66,6 +68,11 @@ INSERT INTO referencement.product_brands (product_id, brands)
 SELECT p.id, 'Puget' FROM referencement.products p WHERE p.reference='PROD-010'
 ON CONFLICT DO NOTHING;
 
+-- If brands is TEXT[] instead, use these instead of the 10 inserts above:
+-- INSERT INTO referencement.product_brands (product_id, brands)
+-- SELECT p.id, ARRAY['Danone']::text[] FROM referencement.products p WHERE p.reference='PROD-001' ON CONFLICT DO NOTHING;
+-- ...and so on for each product.
+
 -- Product ↔ Category (requires: referencement.product_categories PK(product_id,category_id))
 INSERT INTO referencement.product_categories (product_id, category_id)
 SELECT p.id, c.id FROM referencement.products p
@@ -81,7 +88,6 @@ WHERE (p.reference='PROD-001' AND c.name='Produits laitiers')
    OR (p.reference='PROD-009' AND c.name='Épicerie')
    OR (p.reference='PROD-010' AND c.name='Épicerie')
 ON CONFLICT DO NOTHING;
-
 
 -- Stock entries (requires: referencement.stock_entries with NOT NULL UNIQUE(lot))
 -- Perishables
