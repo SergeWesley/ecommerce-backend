@@ -12,12 +12,10 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class XPlusOneFreePromotion {
+public class XPlusOneFreePromotion extends AdvancedPromotion{
 
     private Long id;
-    private List<String> productRefs; //sera toujours peuplé d'un seul element
     private Integer x;
-    private LocalDate startDate;
-    private LocalDate endDate;
+
 
 }

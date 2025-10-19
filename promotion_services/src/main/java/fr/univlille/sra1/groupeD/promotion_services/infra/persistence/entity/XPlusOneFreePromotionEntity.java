@@ -14,6 +14,6 @@ import lombok.Setter;
 @Entity
 @Table(name = "x_plus_one_free_promotions", schema = "promotions")
 public class XPlusOneFreePromotionEntity extends AdvancedPromotionEntity {
-    
+    //la ref correspond a un début de ref par exemple on veut une promo sur un yaourt on aura PROD-YN
     private Integer x;
 }

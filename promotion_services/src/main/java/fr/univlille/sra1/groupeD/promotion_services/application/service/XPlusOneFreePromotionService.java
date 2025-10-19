@@ -6,6 +6,8 @@ import fr.univlille.sra1.groupeD.promotion_services.domain.port.XPlusOneFreeProm
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class XPlusOneFreePromotionService {
 
@@ -20,6 +22,9 @@ public class XPlusOneFreePromotionService {
         return xPlusOneFreePromotionRepository.findByProductRef(productRef).get();
     }
 
+    public List<XPlusOneFreePromotion> findAll() {
+        return xPlusOneFreePromotionRepository.findAll();
+    }
 
 
 }
