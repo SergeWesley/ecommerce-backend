@@ -5,23 +5,23 @@ import java.util.List;
 
 public class Order {
 	
-	private int numero;
+	private Long numero;
 	private Date orderDate;
-	private Customer client;
-	private List<OrderLine> articles;
+	private List<OrderLine> orderLines;
+	private boolean validated;
 	
-	public Order(int numero, Date orderDate, Customer client, List<OrderLine> articles) {
+	public Order(Long numero, Date orderDate, List<OrderLine> orderLines, boolean validated) {
 		this.numero = numero;
 		this.orderDate = orderDate;
-		this.client = client;
-		this.articles = articles;
+		this.orderLines = orderLines;
+		this.validated = validated;
 	}
 
-	public int getNumero() {
+	public Long getNumero() {
 		return numero;
 	}
 
-	public void setNumero(int numero) {
+	public void setNumero(Long numero) {
 		this.numero = numero;
 	}
 
@@ -33,23 +33,21 @@ public class Order {
 		this.orderDate = orderDate;
 	}
 
-	public Customer getClient() {
-		return client;
+	public List<OrderLine> getOrderLines() {
+		return orderLines;
 	}
 
-	public void setClient(Customer client) {
-		this.client = client;
+	public void setOrderLines(List<OrderLine> orderLines) {
+		this.orderLines = orderLines;
 	}
 
-	public List<OrderLine> getArticles() {
-		return articles;
+	public boolean isValidated() {
+		return validated;
 	}
 
-	public void setArticles(List<OrderLine> articles) {
-		this.articles = articles;
+	public void setValidated(boolean validated) {
+		this.validated = validated;
 	}
-	
-	
 	
 
 }
