@@ -21,7 +21,7 @@ INSERT INTO referencement.categories (name) VALUES
 ON CONFLICT DO NOTHING;
 
 -- Products (requires: referencement.products with UNIQUE(reference))
-INSERT INTO referencement.products (reference, name, price, base_price, type) VALUES
+INSERT INTO referencement.products (reference, name, price, previous_price, type) VALUES
   ('PROD-001','Yaourt nature',0.99,0.99,'PERISHABLE'),
   ('PROD-002','Lait demi-écrémé',1.20,1.20,'PERISHABLE'),
   ('PROD-003','Pâtes penne',1.50,1.50,'Classic'),
