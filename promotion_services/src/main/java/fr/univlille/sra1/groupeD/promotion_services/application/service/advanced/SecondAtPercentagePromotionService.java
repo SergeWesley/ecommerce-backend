@@ -41,7 +41,7 @@ public class SecondAtPercentagePromotionService {
         }
 
         SecondAtPercentagePromotion savedPromotion = secondAtPercentagePromotionRepository.save(promotion);
-        promotionEventPublisher.publishPromotionCreated(savedPromotion);
+        // promotionEventPublisher.publishPromotionCreated(savedPromotion);
         return savedPromotion;
     }
 }
