@@ -22,17 +22,16 @@ ON CONFLICT DO NOTHING;
 
 -- Products (requires: referencement.products with UNIQUE(reference))
 INSERT INTO referencement.products (reference, name, price, previous_price, base_price, type) VALUES
-  ('PROD-001', 'Yaourt nature', 0.99, NULL, 0.99, 'Perishable'),
-  ('PROD-002', 'Lait demi-écrémé', 1.20, NULL, 1.20, 'Perishable'),
-  ('PROD-003', 'Pâtes spaghetti', 1.50, NULL, 1.50, 'Classic'),
-  ('PROD-004', 'Pommes de terre', 2.00, NULL, 2.00, 'Perishable'),
-  ('PROD-005', 'Eau minérale 1.5L', 0.80, NULL, 0.80, 'Classic'),
-  ('PROD-006', 'Filet de poulet', 5.00, NULL, 5.00, 'Perishable'),
-  ('PROD-007', 'Riz basmati', 2.50, NULL, 2.50, 'Classic'),
-  ('PROD-008', 'Jus dorange 1L', 1.80, NULL, 1.80, 'Perishable'),
-  ('PROD-009', 'Pain de mie', 1.30, NULL, 1.30, 'Perishable'),
-  ('PROD-010', 'Huile dolive 500ml', 4.00, NULL, 4.00, 'Classic')
-
+  ('PROD-001', 'Yaourt nature', 0.99, 0,99, 0.99, 'Perishable'),
+  ('PROD-002', 'Lait demi-écrémé', 1.29, 1.39, 1.29, 'Perishable'),
+  ('PROD-003', 'Pâtes spaghetti', 1.49, 1.59, 1.49, 'Classic'),
+  ('PROD-004', 'Pommes de terre', 2.99, 3.19, 2.99, 'Perishable'),
+  ('PROD-005', 'Eau minérale 1.5L', 0.79, 0.89, 0.79, 'Classic'),
+  ('PROD-006', 'Filet de poulet', 5.49, 5.99, 5.49, 'Perishable'),
+  ('PROD-007', 'Sauce tomate', 1.19, 1.29, 1.19, 'Classic'),
+  ('PROD-008', 'Jus d\'orange 1L', 1.99, 2.09, 1.99, 'Perishable'),
+  ('PROD-009', 'Pain de mie', 1.59, 1.69, 1.59, 'Perishable'),
+  ('PROD-010', 'Huile d\'olive', 4.99, 5.29, 4.99, 'Classic')
 -- Product brands (requires: referencement.product_brands)
 INSERT INTO referencement.product_brands (product_id, brands)
 SELECT p.id, 'Danone' FROM referencement.products p WHERE p.reference='PROD-001'
