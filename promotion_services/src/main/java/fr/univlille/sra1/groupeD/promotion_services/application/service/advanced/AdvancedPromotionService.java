@@ -5,12 +5,9 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.AdvancedPromotion;
-import fr.univlille.sra1.groupeD.promotion_services.domain.model.SecondAtPercentagePromotion;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.AdvancedPromotionRepository;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.SecondAtPercentagePromotionRepository;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.external.ProductServicePort;
-import fr.univlille.sra1.groupeD.promotion_services.exception.ResourceNotFoundException;;
-
 @Service
 public class AdvancedPromotionService {
 

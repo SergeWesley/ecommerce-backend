@@ -23,16 +23,16 @@ ON CONFLICT DO NOTHING;
 -- Products (requires: referencement.products with UNIQUE(reference))
 -- Products
 INSERT INTO referencement.products (reference, name, price, previous_price, base_price, type) VALUES
-  ('PROD-001', 'Yaourt nature',        0.99, 0.99, 0.99, 'PERISHABLE'),
-  ('PROD-002', 'Lait demi-écrémé',     1.29, 1.29, 1.29, 'PERISHABLE'),
-  ('PROD-003', 'Pâtes penne',          2.49, 2.49, 2.49, 'Classic'),
-  ('PROD-004', 'Pommes de terre',      3.99, 3.99, 3.99, 'PERISHABLE'),
-  ('PROD-005', 'Eau minérale 1.5L',    0.89, 0.89, 0.89, 'Classic'),
-  ('PROD-006', 'Blanc de poulet',      5.49, 5.49, 5.49, 'PERISHABLE'),
-  ('PROD-007', 'Sauce tomate',         1.79, 1.79, 1.79, 'Classic'),
-  ('PROD-008', 'Jus d''orange 1L',     2.19, 2.19, 2.19, 'PERISHABLE'),
-  ('PROD-009', 'Pain de mie',          1.99, 1.99, 1.99, 'PERISHABLE'),
-  ('PROD-010', 'Huile d''olive',       6.99, 6.99, 6.99, 'Classic')
+  ('PROD-YN-001', 'Yaourt nature',        0.99, 0.99, 0.99, 'PERISHABLE'),
+  ('PROD-LDE-002', 'Lait demi-écrémé',     1.29, 1.29, 1.29, 'PERISHABLE'),
+  ('PROD-PP-003', 'Pâtes penne',          2.49, 2.49, 2.49, 'Classic'),
+  ('PROD-PDT-004', 'Pommes de terre',      3.99, 3.99, 3.99, 'PERISHABLE'),
+  ('PROD-EM-005', 'Eau minérale 1.5L',    0.89, 0.89, 0.89, 'Classic'),
+  ('PROD-BDP-006', 'Blanc de poulet',      5.49, 5.49, 5.49, 'PERISHABLE'),
+  ('PROD-ST-007', 'Sauce tomate',         1.79, 1.79, 1.79, 'Classic'),
+  ('PROD-JDO-008', 'Jus d''orange 1L',     2.19, 2.19, 2.19, 'PERISHABLE'),
+  ('PROD-PDM-009', 'Pain de mie',          1.99, 1.99, 1.99, 'PERISHABLE'),
+  ('PROD-HDO-010', 'Huile d''olive',       6.99, 6.99, 6.99, 'Classic')
 ON CONFLICT DO NOTHING;
 
 -- Product brands (requires: referencement.product_brands)

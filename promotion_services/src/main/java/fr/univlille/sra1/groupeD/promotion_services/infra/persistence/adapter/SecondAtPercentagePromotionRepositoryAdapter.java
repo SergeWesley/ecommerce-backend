@@ -4,14 +4,16 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
 
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.SecondAtPercentagePromotion;
-import fr.univlille.sra1.groupeD.promotion_services.domain.port.SecondAtPercentagePromtionRepository;
+import fr.univlille.sra1.groupeD.promotion_services.domain.port.SecondAtPercentagePromotionRepository;
 import fr.univlille.sra1.groupeD.promotion_services.infra.persistence.entity.SecondAtPercentagePromotionEntity;
 import fr.univlille.sra1.groupeD.promotion_services.infra.persistence.jpa.SecondAtPercentagePromotionJpaRepository;
 import fr.univlille.sra1.groupeD.promotion_services.infra.persistence.mapper.SecondAtPercentagePromotionMapper;
 
-public class SecondAtPercentagePromotionRepositoryAdapter implements SecondAtPercentagePromtionRepository {
+@Repository
+public class SecondAtPercentagePromotionRepositoryAdapter implements SecondAtPercentagePromotionRepository {
 
     @Autowired
     private SecondAtPercentagePromotionMapper mapper;

@@ -7,12 +7,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import fr.univlille.sra1.groupeD.promotion_services.application.mapper.AdvancedPromotionDtoMapper;
+import fr.univlille.sra1.groupeD.promotion_services.application.mapper.SecondAtPercentagePromotionDtoMapper;
 import fr.univlille.sra1.groupeD.promotion_services.application.service.advanced.AdvancedPromotionService;
 import fr.univlille.sra1.groupeD.promotion_services.application.service.advanced.SecondAtPercentagePromotionService;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.AdvancedPromotion;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.SecondAtPercentagePromotion;
-import fr.univlille.sra1.groupeD.promotion_services.infra.dto.request.AdvancedPromotionRequestDto;
+import fr.univlille.sra1.groupeD.promotion_services.infra.dto.request.SecondAtPercentagePromotionRequestDto;
 
 @RestController
 @RequestMapping("/promotion/advanced")
@@ -22,7 +22,7 @@ public class AdvancedPromotionController {
     private SecondAtPercentagePromotionService secondAtPercentagePromotionService;
 
     @Autowired
-    private AdvancedPromotionDtoMapper mapper;
+    private SecondAtPercentagePromotionDtoMapper mapper;
 
     @GetMapping
     public void getAllAdvancedPromotions() {
@@ -55,7 +55,7 @@ public class AdvancedPromotionController {
     }
 
     @PostMapping("/secondatpercentage")
-    public void addSecondAtPercentagePromotion(AdvancedPromotionRequestDto dto) {
+    public void addSecondAtPercentagePromotion(SecondAtPercentagePromotionRequestDto dto) {
         SecondAtPercentagePromotion promotion = mapper.toDomain(dto);
         this.secondAtPercentagePromotionService.addSecondAtPercentagePromotion(promotion);
 
