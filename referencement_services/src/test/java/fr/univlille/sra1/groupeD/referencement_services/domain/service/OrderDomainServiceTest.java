@@ -30,7 +30,7 @@ public class OrderDomainServiceTest {
     }
 
     @Test
-    void sortStocksByExpiration_shouldSortWithNullsLast() {
+    void testSortStocksByExpirationShouldSortWithNullsLast() {
         Stock stock1 = new Stock(null, 5, this.getDate(2025, Calendar.JANUARY, 1), null); 
         Stock stock2 = new Stock(null, 5, null, null); 
         Stock stock3 = new Stock(null, 5, this.getDate(2025, Calendar.MARCH, 1), null); 
@@ -42,7 +42,7 @@ public class OrderDomainServiceTest {
     }
 
     @Test
-    void consumeQuantityFromStocks_shouldConsumeCorrectly() {
+    void testConsumeQuantityFromStocksShouldConsumeCorrectly() {
         Stock stock1 = new Stock(null, 3, null, null);
         Stock stock2 = new Stock(null, 4, null, null);
         List<Stock> stocks = Arrays.asList(stock1, stock2);
@@ -53,7 +53,7 @@ public class OrderDomainServiceTest {
     }
 
     @Test
-    void consumeQuantityFromStocks_shouldReturnRemainingIfInsufficient() {
+    void testConsumeQuantityFromStocksShouldReturnRemainingIfInsufficient() {
         Stock stock1 = new Stock(null, 2, null, null);
         Stock stock2 = new Stock(null, 1, null, null);
         List<Stock> stocks = Arrays.asList(stock1, stock2);
