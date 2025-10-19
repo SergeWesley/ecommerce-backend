@@ -54,7 +54,7 @@ public class CartController {
 
     // Obtenir le prix total du panier
     @GetMapping("/{idCart}/price")
-    public Float getPrice(@PathVariable Integer idCart) {
+    public Float getPrice(@PathVariable Long idCart) {
         return cartService.getPrice(idCart);
     }
 
