@@ -42,12 +42,28 @@ public class ProductDomainService {
      * @param discountRate
      * @return the discounted price
      */
-    public float calculateDiscountedPrice(float price, BigDecimal discountRate) {
+    public float calculateDiscountedPriceByRate(float price, BigDecimal discountRate) {
 
         if (discountRate == null) {
             return price;
         }
         BigDecimal discountAmount = BigDecimal.valueOf(price).multiply(discountRate).divide(BigDecimal.valueOf(100));
+        return price - discountAmount.floatValue();
+    }
+
+    /**
+     * Calculate the discounted price based on the original price and discount
+     * amount.
+     *
+     * @param price
+     * @param discountAmount
+     * @return the discounted price
+     */
+    public float calculateDiscountedPriceByAmount(float price, BigDecimal discountAmount) {
+
+        if (discountAmount == null) {
+            return price;
+        }
         return price - discountAmount.floatValue();
     }
 
