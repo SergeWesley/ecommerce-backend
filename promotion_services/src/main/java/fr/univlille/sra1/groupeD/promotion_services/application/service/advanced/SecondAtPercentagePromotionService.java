@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import fr.univlille.sra1.groupeD.promotion_services.domain.model.Product;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.SecondAtPercentagePromotion;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.PromotionEventPublisherPort;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.SecondAtPercentagePromotionRepository;
@@ -29,19 +30,26 @@ public class SecondAtPercentagePromotionService {
 
     public SecondAtPercentagePromotion addSecondAtPercentagePromotion(SecondAtPercentagePromotion promotion) {
         List<String> productRefs = promotion.getProductRefs();
-
-        if (productRefs == null || productRefs.size() > 2) {
-            throw new IllegalArgumentException("La liste des références de produits ne peut pas être vide ou contenir plus de 2 éléments");
+        
+        if (productRefs == null || productRefs.isEmpty() || productRefs.size() > 1) {
+            throw new IllegalArgumentException("La liste des références de produits ne peut pas être vide ou contenir plusieurs éléments");
         }
+        
+        String productRef = productRefs.get(0);
 
-        for (String productRef : productRefs) {
-            if (!productService.existsByReference(productRef)) {
-                throw new ResourceNotFoundException("Le produit de référence " + productRef + " n'existe pas");
-            }
-        }
+        List<Product> products = productService.getProductsByCriteria(null, null, productRef, false);
+        promotion.setProductRefs(
+            products.stream()
+                .map(Product::getReference)
+                .toList()
+        );
 
         SecondAtPercentagePromotion savedPromotion = secondAtPercentagePromotionRepository.save(promotion);
         // promotionEventPublisher.publishPromotionCreated(savedPromotion);
         return savedPromotion;
+    }
+
+    public List<SecondAtPercentagePromotion> getAllActiveSecondAtPercentagePromotions() {
+        return secondAtPercentagePromotionRepository.findAllActive();
     }
 }

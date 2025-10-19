@@ -1,5 +1,6 @@
 package fr.univlille.sra1.groupeD.promotion_services.infra.persistence.adapter;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -51,8 +52,9 @@ public class SecondAtPercentagePromotionRepositoryAdapter implements SecondAtPer
 
     @Override
     public List<SecondAtPercentagePromotion> findAllActive() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'findAllActive'");
+        return jpaRepository.findActivePromotions(LocalDate.now()).stream()
+            .map(mapper::toDomain)
+            .toList();
     }
     
 }

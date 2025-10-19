@@ -40,6 +40,7 @@ public class BulkPromotionService {
         List<Product> products = productService.getProductsByCriteria(
             promotion.getCategories(), 
             promotion.getBrands(), 
+            null,
             promotion.isNearExpiration()
         );
         
