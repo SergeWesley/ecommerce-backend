@@ -29,9 +29,9 @@ INSERT INTO referencement.products (reference, name, price, previous_price, base
   ('PROD-005', 'Eau minérale 1.5L', 0.80, NULL, 0.80, 'Classic'),
   ('PROD-006', 'Filet de poulet', 5.00, NULL, 5.00, 'Perishable'),
   ('PROD-007', 'Riz basmati', 2.50, NULL, 2.50, 'Classic'),
-  ('PROD-008', 'Jus d\'orange 1L', 1.80, NULL, 1.80, 'Perishable'),
+  ('PROD-008', 'Jus dorange 1L', 1.80, NULL, 1.80, 'Perishable'),
   ('PROD-009', 'Pain de mie', 1.30, NULL, 1.30, 'Perishable'),
-  ('PROD-010', 'Huile d\'olive 500ml', 4.00, NULL, 4.00, 'Classic')
+  ('PROD-010', 'Huile dolive 500ml', 4.00, NULL, 4.00, 'Classic')
 
 -- Product brands (requires: referencement.product_brands)
 INSERT INTO referencement.product_brands (product_id, brands)
