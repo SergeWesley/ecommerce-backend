@@ -32,12 +32,6 @@ public class StockEntity {
     @JsonIgnore
     private ProductEntity product;
 
-//    @Column(name = "product_reference", nullable = false, length = 64)
-//    private String productReference;
-//
-//    @Column(name = "product_name", nullable = false, length = 255)
-//    private String productName;
-
     @Column(nullable=false)
     private int qty;
 

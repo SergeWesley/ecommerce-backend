@@ -38,29 +38,6 @@ public class ProductService {
         this.cr = cr;
         this.productDomainService = productDomainService;
     }
-	
-	
-	public ProductResponse getProduct(Long id) {
-		return this.pm.toResponse(this.pr.findById(id));
-	}
-	
-	/**
-	 * Convert categoriesRequest DTO in Category model list to find a product by its categories, brands, name, id.
-	 * The methode paginate products.
-	 * @param categoriesRequest
-	 * @param name
-	 * @param id
-	 * @param page
-	 * @return a products page with their reference, name and price. 
-	 */
-	public Page<ProductSearchResponse> searchProduct(List<String> categories, List<String> brands, String name, String reference, Long promotionId, int page) {
-		Page<ProductEntity> pageEntity = this.pr.searchProduct(categories, brands, name, reference, promotionId, page);
-		List<ProductSearchResponse> productResponseList = pageEntity.getContent()
-				.stream()
-				.map(this.pm::toSearchResponse)
-				.collect(Collectors.toList());
-		return new PageImpl<>(productResponseList, pageEntity.getPageable(), pageEntity.getTotalElements());
-	}
 
     public ProductResponse getProduct(Long id) {
         return this.pm.toResponse(this.pr.findById(id));
@@ -76,8 +53,8 @@ public class ProductService {
      * @param page
      * @return a products page with their reference, name and price.
      */
-    public Page<ProductSearchResponse> searchProduct(List<String> categories, List<String> brands, String name, String reference, int page) {
-        Page<ProductEntity> pageEntity = this.pr.searchProduct(categories, brands, name, reference, page);
+    public Page<ProductSearchResponse> searchProduct(List<String> categories, List<String> brands, String name, String reference, Long promotionId, int page) {
+        Page<ProductEntity> pageEntity = this.pr.searchProduct(categories, brands, name, reference, promotionId, page);
         List<ProductSearchResponse> productResponseList = pageEntity.getContent()
                 .stream()
                 .map(this.pm::toSearchResponse)
@@ -104,7 +81,8 @@ public class ProductService {
         Set<CategoryEntity> newCategories = productRequest.categories.stream()
                 .map(catReq -> this.cr.findByName(catReq.name)).collect(Collectors.toSet());
 
-	public void applyPromotionByReference(String productReference, Long promotionId, BigDecimal percent, BigDecimal value, LocalDate from, LocalDate to) {
+        return this.pr.mergeDetachedProductWithNewCategories(id, newProductEntity, newCategories);
+    }
 
     /**
      * Map the productRequest to entity then find category managed by the
@@ -115,6 +93,7 @@ public class ProductService {
      */
     public ProductEntity addProduct(ProductRequest productRequest) {
         ProductEntity product = this.pm.toEntity(productRequest);
+        product.setPreviousPrice(product.getPrice());
         product.setBasePrice(product.getPrice());
         Set<CategoryEntity> managedCategory = productRequest.categories.stream()
                 .map(catReq -> this.cr.findByName(catReq.name)).collect(Collectors.toSet());
@@ -130,30 +109,49 @@ public class ProductService {
         return this.pr.findByReference(reference);
     }
 
-    public void applyPromotionByReference(String productReference, BigDecimal percent, BigDecimal value, LocalDate from, LocalDate to) {
+    public void applyPromotionByReference(String productReference, Long promotionId, BigDecimal percent, BigDecimal value, LocalDate from, LocalDate to) {
 
         ProductEntity entity = pr.findByReference(productReference);
         if (entity == null) {
             return;
         }
 
-		// If price changed, store the old price as previousPrice before updating
-		if (Float.compare(newPrice, basePrice) != 0) {
-			entity.setPreviousPrice(basePrice);
-			entity.setPrice(newPrice);
-		}
+        LocalDate today = LocalDate.now();
+        if (from != null && to != null && (today.isBefore(from) || today.isAfter(to))) {
+            return;
+        }
 
-		entity.setPromotionId(promotionId);
-		pr.save(entity);
-	}
+        float basePrice = entity.getPrice();
+        float newPrice = basePrice;
+
+        if (percent != null) {
+            newPrice = this.productDomainService.calculateDiscountedPriceByRate(basePrice, percent);
+
+        } else if (value != null) {
+            newPrice = this.productDomainService.calculateDiscountedPriceByAmount(basePrice, value);
+        }
+
+        if (newPrice < 0f) {
+            newPrice = 0f;
+        }
+
+        // If price changed, store the old price as previousPrice before updating
+        if (Float.compare(newPrice, basePrice) != 0) {
+            entity.setPreviousPrice(basePrice);
+            entity.setPrice(newPrice);
+        }
+
+        entity.setPromotionId(promotionId);
+        pr.save(entity);
+    }
 
     public void removePromotionByPromotionId(Long promotionId) {
-		List<ProductEntity> products = pr.searchProduct(null, null, null, null, promotionId, 1000).getContent();
-		for (ProductEntity product : products) {
-			product.setPromotionId(null);
+        List<ProductEntity> products = pr.searchProduct(null, null, null, null, promotionId, 1000).getContent();
+        for (ProductEntity product : products) {
+            product.setPromotionId(null);
             product.setPrice(product.getPreviousPrice() != null ? product.getPreviousPrice() : product.getPrice());
-			product.setPreviousPrice(null);
-			pr.save(product);
-		}
-	}
+            product.setPreviousPrice(null);
+            pr.save(product);
+        }
+    }
 }
