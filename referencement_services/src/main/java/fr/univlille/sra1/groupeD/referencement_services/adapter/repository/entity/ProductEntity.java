@@ -176,20 +176,6 @@ public class ProductEntity {
     }
 
     /**
-     * @return float return the basePrice
-     */
-    public float getBasePrice() {
-        return basePrice;
-    }
-
-    /**
-     * @param basePrice the basePrice to set
-     */
-    public void setBasePrice(float basePrice) {
-        this.basePrice = basePrice;
-    }
-
-    /**
      * @return List<String> return the brands
      */
     public List<String> getBrands() {

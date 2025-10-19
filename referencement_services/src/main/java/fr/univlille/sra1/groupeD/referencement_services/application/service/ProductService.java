@@ -18,7 +18,6 @@ import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entit
 import fr.univlille.sra1.groupeD.referencement_services.application.mapper.ProductMapper;
 import fr.univlille.sra1.groupeD.referencement_services.application.port.CategoryRepository;
 import fr.univlille.sra1.groupeD.referencement_services.application.port.ProductRepository;
-import fr.univlille.sra1.groupeD.referencement_services.domain.model.Product;
 import fr.univlille.sra1.groupeD.referencement_services.domain.service.ProductDomainService;
 
 @Service
@@ -38,11 +37,6 @@ public class ProductService {
         this.cr = cr;
         this.productDomainService = productDomainService;
     }
-	
-	
-	public ProductResponse getProduct(Long id) {
-		return this.pm.toResponse(this.pr.findById(id));
-	}
 	
 	/**
 	 * Convert categoriesRequest DTO in Category model list to find a product by its categories, brands, name, id.
