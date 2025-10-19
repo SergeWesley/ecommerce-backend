@@ -29,7 +29,6 @@ public class ProductCommandConsumer {
   }
 )
 public void onProductAdd(ProductRequest req) {
-    log.info("Received product.add event: {}", req);
     productService.addProduct(req);
 }
 
