@@ -1,0 +1,17 @@
+package fr.univlille.sra1.groupeD.promotion_services.infra.persistence.jpa;
+
+import java.time.LocalDate;
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import fr.univlille.sra1.groupeD.promotion_services.infra.persistence.entity.SecondAtPercentagePromotionEntity;
+
+public interface SecondAtPercentagePromotionJpaRepository extends JpaRepository<SecondAtPercentagePromotionEntity, Long> {
+
+    @Query("SELECT p FROM SecondAtPercentagePromotionEntity p WHERE :today BETWEEN p.startDate AND p.endDate")
+    List<SecondAtPercentagePromotionEntity> findActivePromotions(@Param("today") LocalDate today);
+
+}

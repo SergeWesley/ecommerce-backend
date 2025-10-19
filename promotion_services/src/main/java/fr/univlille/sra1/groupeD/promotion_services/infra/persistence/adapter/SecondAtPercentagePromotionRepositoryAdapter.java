@@ -1,0 +1,56 @@
+package fr.univlille.sra1.groupeD.promotion_services.infra.persistence.adapter;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+
+import fr.univlille.sra1.groupeD.promotion_services.domain.model.SecondAtPercentagePromotion;
+import fr.univlille.sra1.groupeD.promotion_services.domain.port.SecondAtPercentagePromtionRepository;
+import fr.univlille.sra1.groupeD.promotion_services.infra.persistence.entity.SecondAtPercentagePromotionEntity;
+import fr.univlille.sra1.groupeD.promotion_services.infra.persistence.jpa.SecondAtPercentagePromotionJpaRepository;
+import fr.univlille.sra1.groupeD.promotion_services.infra.persistence.mapper.SecondAtPercentagePromotionMapper;
+
+public class SecondAtPercentagePromotionRepositoryAdapter implements SecondAtPercentagePromtionRepository {
+
+    @Autowired
+    private SecondAtPercentagePromotionMapper mapper;
+
+    private SecondAtPercentagePromotionJpaRepository jpaRepository;
+
+    public SecondAtPercentagePromotionRepositoryAdapter(SecondAtPercentagePromotionJpaRepository jpaRepository) {
+        this.jpaRepository = jpaRepository;
+    }
+
+    @Override
+    public Optional<SecondAtPercentagePromotion> findById(Long id) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'findById'");
+    }
+
+    @Override
+    public List<SecondAtPercentagePromotion> findAll() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'findAll'");
+    }
+
+    @Override
+    public SecondAtPercentagePromotion save(SecondAtPercentagePromotion secondAtPercentagePromotion) {
+        SecondAtPercentagePromotionEntity entity = mapper.toEntity(secondAtPercentagePromotion);
+        SecondAtPercentagePromotionEntity savedEntity = jpaRepository.save(entity);
+        return mapper.toDomain(savedEntity);
+    }
+
+    @Override
+    public void deleteById(Long id) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'deleteById'");
+    }
+
+    @Override
+    public List<SecondAtPercentagePromotion> findAllActive() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'findAllActive'");
+    }
+    
+}

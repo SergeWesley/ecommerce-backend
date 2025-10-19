@@ -63,44 +63,21 @@ public class ProductService {
 		return new PageImpl<>(productResponseList, pageEntity.getPageable(), pageEntity.getTotalElements());
 	}
 
-	/**
-	 * Find the productEntity with his id.
-	 * Transfet simple fields value from the product request to the productEntity map in product.
-	 * Map the transformed product in ProductEntity by providing the correct id.
-	 * Change categories manually then save with the ProductRepository.
-	 * @param id
-	 * @param productRequest
-	 * @return
-	 */
-	public boolean modifyProduct(Long id, ProductRequest productRequest) {
-		ProductEntity productEntity = this.pr.findById(id);
-		Product product = this.pm.toDomain(productEntity);
-		this.productDomainService.transfertFieldsValuesFromSourceToTarget(product, this.pm.toDomain(productRequest));
-		ProductEntity newProductEntity = this.pm.toEntity(product);
-		
-		Set<CategoryEntity> newCategories = productRequest.categories.stream()
-				.map(catReq -> this.cr.findByName(catReq.name)).collect(Collectors.toSet());
-		
-		return this.pr.mergeDetachedProductWithNewCategories(id, newProductEntity, newCategories);
-	}
-
-	/**
-	 * Map the productRequest to entity then find category managed by the database to set 
-	 * it in the mapped productEntity to save.
-	 * @param productRequest
-	 * @return
-	 */
-	public ProductEntity addProduct(ProductRequest productRequest) {
-		ProductEntity product = this.pm.toEntity(productRequest);
-		Set<CategoryEntity> managedCategory = productRequest.categories.stream()
-				.map(catReq -> this.cr.findByName(catReq.name)).collect(Collectors.toSet());
-		product.setCategories(managedCategory);
-		return this.pr.save(product);
-	}
-
-	public void deleteProduct(Long id) {
-		this.pr.delete(id);
-	}
+    /**
+     * Find the productEntity with his id. Transfet simple fields value from the
+     * product request to the productEntity map in product. Map the transformed
+     * product in ProductEntity by providing the correct id. Change categories
+     * manually then save with the ProductRepository.
+     *
+     * @param id
+     * @param productRequest
+     * @return
+     */
+    public boolean modifyProduct(Long id, ProductRequest productRequest) {
+        ProductEntity productEntity = this.pr.findById(id);
+        Product product = this.pm.toDomain(productEntity);
+        this.productDomainService.transfertFieldsValuesFromSourceToTarget(product, this.pm.toDomain(productRequest));
+        ProductEntity newProductEntity = this.pm.toEntity(product);
 
 	public ProductEntity findByReference(String reference) {
 		return this.pr.findByReference(reference);
@@ -129,13 +106,17 @@ public class ProductService {
 
 		if (newPrice < 0f) newPrice = 0f;
 
+        this.productDomainService.calculateDiscountedPrice(entity.getBasePrice(), percent);
+        float newPrice = this.productDomainService.calculateDiscountedPrice(entity.getBasePrice(), percent);
+        float basePrice = entity.getBasePrice();
+
 		// If price changed, store the old price as previousPrice before updating
 		if (Float.compare(newPrice, basePrice) != 0) {
 			entity.setPreviousPrice(basePrice);
 			entity.setPrice(newPrice);
 		}
 
-		entity.setPromotionId(promotionId);
+		entity.setPromotionId(entity.getId());
 		pr.save(entity);
 	}
 
