@@ -92,6 +92,8 @@ public class ProductService {
 	 */
 	public ProductEntity addProduct(ProductRequest productRequest) {
 		ProductEntity product = this.pm.toEntity(productRequest);
+        product.setPreviousPrice(product.getPrice());
+        product.setBasePrice(product.getPrice());
 		Set<CategoryEntity> managedCategory = productRequest.categories.stream()
 				.map(catReq -> this.cr.findByName(catReq.name)).collect(Collectors.toSet());
 		product.setCategories(managedCategory);

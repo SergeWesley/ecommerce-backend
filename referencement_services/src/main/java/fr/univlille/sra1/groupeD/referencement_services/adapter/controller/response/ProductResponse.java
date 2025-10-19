@@ -10,6 +10,7 @@ public class ProductResponse {
     public String name;
     public float price;
     public float basePrice;
+    public Float previousPrice;
     public List<CategoryResponse> categories;
     public List<StockResponse> stock;
     public TypeRequest type;
