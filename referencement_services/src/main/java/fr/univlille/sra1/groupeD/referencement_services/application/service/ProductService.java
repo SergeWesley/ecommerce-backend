@@ -18,25 +18,32 @@ import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entit
 import fr.univlille.sra1.groupeD.referencement_services.application.mapper.ProductMapper;
 import fr.univlille.sra1.groupeD.referencement_services.application.port.CategoryRepository;
 import fr.univlille.sra1.groupeD.referencement_services.application.port.ProductRepository;
+import fr.univlille.sra1.groupeD.referencement_services.domain.model.Product;
 import fr.univlille.sra1.groupeD.referencement_services.domain.service.ProductDomainService;
 
 @Service
 public class ProductService {
 
-    private ProductMapper pm;
-    private ProductRepository pr;
-    private CategoryRepository cr;
-    private ProductDomainService productDomainService;
-
-    public ProductService(ProductMapper pm,
-            ProductRepository pr,
-            CategoryRepository cr,
-            ProductDomainService productDomainService) {
+	
+	private ProductMapper pm;
+	private ProductRepository pr;
+	private CategoryRepository cr;
+	private ProductDomainService productDomainService;
+	
+	public ProductService(ProductMapper pm, 
+			ProductRepository pr,
+			CategoryRepository cr,
+			ProductDomainService productDomainService) {
         this.pm = pm;
         this.pr = pr;
         this.cr = cr;
         this.productDomainService = productDomainService;
     }
+	
+	
+	public ProductResponse getProduct(Long id) {
+		return this.pm.toResponse(this.pr.findById(id));
+	}
 	
 	/**
 	 * Convert categoriesRequest DTO in Category model list to find a product by its categories, brands, name, id.
@@ -56,80 +63,71 @@ public class ProductService {
 		return new PageImpl<>(productResponseList, pageEntity.getPageable(), pageEntity.getTotalElements());
 	}
 
-    public ProductResponse getProduct(Long id) {
-        return this.pm.toResponse(this.pr.findById(id));
-    }
+	/**
+	 * Find the productEntity with his id.
+	 * Transfet simple fields value from the product request to the productEntity map in product.
+	 * Map the transformed product in ProductEntity by providing the correct id.
+	 * Change categories manually then save with the ProductRepository.
+	 * @param id
+	 * @param productRequest
+	 * @return
+	 */
+	public boolean modifyProduct(Long id, ProductRequest productRequest) {
+		ProductEntity productEntity = this.pr.findById(id);
+		Product product = this.pm.toDomain(productEntity);
+		this.productDomainService.transfertFieldsValuesFromSourceToTarget(product, this.pm.toDomain(productRequest));
+		ProductEntity newProductEntity = this.pm.toEntity(product);
+		
+		Set<CategoryEntity> newCategories = productRequest.categories.stream()
+				.map(catReq -> this.cr.findByName(catReq.name)).collect(Collectors.toSet());
+		
+		return this.pr.mergeDetachedProductWithNewCategories(id, newProductEntity, newCategories);
+	}
 
-    /**
-     * Convert categoriesRequest DTO in Category model list to find a product by
-     * its categories, brands, name, id. The methode paginate products.
-     *
-     * @param categoriesRequest
-     * @param name
-     * @param id
-     * @param page
-     * @return a products page with their reference, name and price.
-     */
-    public Page<ProductSearchResponse> searchProduct(List<String> categories, List<String> brands, String name, String reference, int page) {
-        Page<ProductEntity> pageEntity = this.pr.searchProduct(categories, brands, name, reference, page);
-        List<ProductSearchResponse> productResponseList = pageEntity.getContent()
-                .stream()
-                .map(this.pm::toSearchResponse)
-                .collect(Collectors.toList());
-        return new PageImpl<>(productResponseList, pageEntity.getPageable(), pageEntity.getTotalElements());
-    }
+	/**
+	 * Map the productRequest to entity then find category managed by the database to set 
+	 * it in the mapped productEntity to save.
+	 * @param productRequest
+	 * @return
+	 */
+	public ProductEntity addProduct(ProductRequest productRequest) {
+		ProductEntity product = this.pm.toEntity(productRequest);
+		Set<CategoryEntity> managedCategory = productRequest.categories.stream()
+				.map(catReq -> this.cr.findByName(catReq.name)).collect(Collectors.toSet());
+		product.setCategories(managedCategory);
+		return this.pr.save(product);
+	}
 
-    /**
-     * Find the productEntity with his id. Transfet simple fields value from the
-     * product request to the productEntity map in product. Map the transformed
-     * product in ProductEntity by providing the correct id. Change categories
-     * manually then save with the ProductRepository.
-     *
-     * @param id
-     * @param productRequest
-     * @return
-     */
-    public boolean modifyProduct(Long id, ProductRequest productRequest) {
-        ProductEntity productEntity = this.pr.findById(id);
-        Product product = this.pm.toDomain(productEntity);
-        this.productDomainService.transfertFieldsValuesFromSourceToTarget(product, this.pm.toDomain(productRequest));
-        ProductEntity newProductEntity = this.pm.toEntity(product);
+	public void deleteProduct(Long id) {
+		this.pr.delete(id);
+	}
 
-        Set<CategoryEntity> newCategories = productRequest.categories.stream()
-                .map(catReq -> this.cr.findByName(catReq.name)).collect(Collectors.toSet());
+	public ProductEntity findByReference(String reference) {
+		return this.pr.findByReference(reference);
+	}
 
 	public void applyPromotionByReference(String productReference, Long promotionId, BigDecimal percent, BigDecimal value, LocalDate from, LocalDate to) {
 
-    /**
-     * Map the productRequest to entity then find category managed by the
-     * database to set it in the mapped productEntity to save.
-     *
-     * @param productRequest
-     * @return
-     */
-    public ProductEntity addProduct(ProductRequest productRequest) {
-        ProductEntity product = this.pm.toEntity(productRequest);
-        product.setBasePrice(product.getPrice());
-        Set<CategoryEntity> managedCategory = productRequest.categories.stream()
-                .map(catReq -> this.cr.findByName(catReq.name)).collect(Collectors.toSet());
-        product.setCategories(managedCategory);
-        return this.pr.save(product);
-    }
+		ProductEntity entity = pr.findByReference(productReference);
+		if (entity == null) {
+			return;
+		}
 
-    public void deleteProduct(Long id) {
-        this.pr.delete(id);
-    }
+		LocalDate today = LocalDate.now();
+		if (from != null && to != null && (today.isBefore(from) || today.isAfter(to))) {
+			return;
+		}
 
-    public ProductEntity findByReference(String reference) {
-        return this.pr.findByReference(reference);
-    }
+		float basePrice = entity.getPrice();
+		float newPrice = basePrice;
 
-    public void applyPromotionByReference(String productReference, BigDecimal percent, BigDecimal value, LocalDate from, LocalDate to) {
+		if (percent != null) {
+			newPrice = basePrice * (1f - percent.floatValue() / 100f);
+		} else if (value != null) {
+			newPrice = basePrice - value.floatValue();
+		}
 
-        ProductEntity entity = pr.findByReference(productReference);
-        if (entity == null) {
-            return;
-        }
+		if (newPrice < 0f) newPrice = 0f;
 
 		// If price changed, store the old price as previousPrice before updating
 		if (Float.compare(newPrice, basePrice) != 0) {
