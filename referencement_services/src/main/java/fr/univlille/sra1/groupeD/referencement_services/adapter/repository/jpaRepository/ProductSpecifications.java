@@ -37,6 +37,13 @@ public class ProductSpecifications {
             return brandJoin.in(brands);
         };
     }
+    
+	public static Specification<ProductEntity> hasReferences(List<String> references) {
+	    return (root, query, cb) -> {
+	        if (references == null || references.isEmpty()) return null;
+	        return root.get("reference").in(references);
+	    };
+	}
 	
 	public static Specification<ProductEntity> nameContains(String name) {
         return (root, query, cb) -> {

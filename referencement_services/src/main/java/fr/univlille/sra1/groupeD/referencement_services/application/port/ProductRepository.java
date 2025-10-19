@@ -25,6 +25,8 @@ public interface ProductRepository {
         Long promotionId,
         int page
     );
+	
+	public Page<ProductEntity> searchProductByRefOnly(List<String> references, int page);
 
 	public ProductEntity save(ProductEntity entity);
 
@@ -33,5 +35,6 @@ public interface ProductRepository {
 	void delete(Long id);
 	
 	public boolean mergeDetachedProductWithNewCategories(Long id, ProductEntity detachedProduct, Set<CategoryEntity> newCategories);
+
 
 }
