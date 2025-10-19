@@ -9,6 +9,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import fr.univlille.sra1.groupeD.promotion_services.application.service.XPlusOneFreePromotionService;
+import fr.univlille.sra1.groupeD.promotion_services.domain.model.XPlusOneFreePromotion;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
 
 import fr.univlille.sra1.groupeD.promotion_services.application.mapper.SecondAtPercentagePromotionDtoMapper;
 import fr.univlille.sra1.groupeD.promotion_services.application.service.advanced.SecondAtPercentagePromotionService;
@@ -25,6 +29,9 @@ public class AdvancedPromotionController {
     @Autowired
     private SecondAtPercentagePromotionDtoMapper mapper;
 
+    @Autowired
+    private XPlusOneFreePromotionService  xPlusOneFreePromotionService;
+
     @GetMapping
     public void getAllAdvancedPromotions() {
 
@@ -32,7 +39,7 @@ public class AdvancedPromotionController {
 
     @GetMapping("/xplusonefree")
     public void getAllActiveXPlusOneFreePromotions() {
-
+        this.xPlusOneFreePromotionService.findAll();
     }
 
     @GetMapping("/xplusonefree/{id}")
@@ -41,7 +48,8 @@ public class AdvancedPromotionController {
     }
 
     @PostMapping("/xplusonefree")
-    public void addXPlusOneFreePromotion() {
+    public void addXPlusOneFreePromotion(@RequestBody XPlusOneFreePromotion promo) {
+        this.xPlusOneFreePromotionService.createXPlusOneFreePromotion(promo);
 
     }
 

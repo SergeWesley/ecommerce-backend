@@ -14,9 +14,7 @@ import lombok.Setter;
 @Setter
 public class AdvancedPromotion {
 
-    protected Long id;
-    protected List<String> productRefs; 
-    protected LocalDate startDate;
-    protected LocalDate endDate;
-
+    private List<String> productsRef;//sera toujours peuplé d'un seul element
+    private LocalDate startDate;
+    private LocalDate endDate;
 }
