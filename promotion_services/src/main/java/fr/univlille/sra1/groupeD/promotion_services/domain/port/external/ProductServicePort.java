@@ -31,4 +31,6 @@ public interface ProductServicePort {
      * @return liste des produits correspondant aux critères
      */
     List<Product> getProductsByCriteria(List<String> categories, List<String> brands, boolean nearExpiration);
+
+    List<Product> searchProductByRefOnly(List<String> refs);
 }

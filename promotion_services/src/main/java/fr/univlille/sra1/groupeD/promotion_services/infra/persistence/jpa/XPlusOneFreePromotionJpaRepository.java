@@ -1,0 +1,14 @@
+package fr.univlille.sra1.groupeD.promotion_services.infra.persistence.jpa;
+
+import fr.univlille.sra1.groupeD.promotion_services.infra.persistence.entity.XPlusOneFreePromotionEntity;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.List;
+
+public interface XPlusOneFreePromotionJpaRepository extends JpaRepository<XPlusOneFreePromotionEntity, Long> {
+
+    @Query("SELECT a FROM XPlusOneFreePromotionEntity a JOIN a.productRefs p WHERE p = :productRef")
+    List<XPlusOneFreePromotionEntity> findByProductRef(@Param("productRef") String productRef);
+}

@@ -2,11 +2,13 @@ package fr.univlille.sra1.groupeD.promotion_services.application.service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
 
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.Cart;
 
+import fr.univlille.sra1.groupeD.promotion_services.domain.model.Product;
+import fr.univlille.sra1.groupeD.promotion_services.domain.model.XPlusOneFreePromotion;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.marketing.SimplePromotion;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.SimplePromotionRepository;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.external.ProductServicePort;
@@ -29,6 +31,9 @@ public class CartService {
 
     @Autowired
     private ProductServicePort productServicePort;
+
+    @Autowired
+    private XPlusOneFreePromotionService xPlusOneFreePromotionService;
 
 
 
@@ -59,8 +64,47 @@ public class CartService {
 
     }
 
-    public Float getPrice(Integer idCart) {
-        return null; //TODO
+    public float getPrice(Long idCart) {
+        Cart cart = cartRepository.findById(idCart)
+                .orElseThrow(() -> new RuntimeException("Panier introuvable"));
+
+
+        float total = 0f;
+        Map<String, List<String>> groupedItems = cart.getItems().stream()
+                .collect(Collectors.groupingBy(item -> {
+                    int lastDash = item.lastIndexOf('-');
+                    return lastDash > 0 ? item.substring(0, lastDash) : item;
+                }));
+
+        // recupère le prix individuel et applique les eventuels promo
+        for (Map.Entry<String, List<String>> entry : groupedItems.entrySet()) {
+            String key = entry.getKey();               // ex: "PROD-YN"
+            List<String> items = entry.getValue();     // ex: ["PROD-YN-123", "PROD-YN-456"]
+
+            List<Product> products = this.productServicePort.searchProductByRefOnly(items);
+
+            //XPlusOneFreePromotion
+            XPlusOneFreePromotion xPromo = this.xPlusOneFreePromotionService.findByProductRef(key);
+            if (xPromo != null && products.size() > xPromo.getX()) {
+                Product cheapestProduct = Collections.min(products, Comparator.comparing(Product::getPrice));
+                products.remove(cheapestProduct);
+            }
+
+            for (Product p : products) {
+                total += p.getPrice();
+            }
+        }
+
+        // applique le spromo du Cart
+        for (SimplePromotion promoOnCart : cart.getSimplePromotions()){
+            if(promoOnCart.getDiscountValue() != null){
+                total -= promoOnCart.getDiscountValue().floatValue();
+            } else {
+                float discountPercentage = (promoOnCart.getDiscountPercentage().floatValue() - 100) / 100 ;
+                total = total * (1 - discountPercentage / 100);
+            }
+        }
+        return total;
     }
 
     public void soldCart(Integer idCart, Integer price) {
