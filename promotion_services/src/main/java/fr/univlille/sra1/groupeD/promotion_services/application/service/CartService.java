@@ -11,10 +11,12 @@ import fr.univlille.sra1.groupeD.promotion_services.domain.model.XPlusOneFreePro
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.marketing.SimplePromotion;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.SimplePromotionRepository;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.external.ProductServicePort;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.CartRepository;
+import fr.univlille.sra1.groupeD.promotion_services.exception.ResourceNotFoundException;
 
 @Service
 /**
@@ -43,12 +45,8 @@ public class CartService {
      * @return liste des paniers
      */
     public List<Cart> getAllCarts() {
-            /**
-             * Récupère tous les paniers existants.
-             * @return liste des paniers
-             */
-            return cartRepository.findAll();
-        }
+        return cartRepository.findAll();
+    }
 
     /**
      * Récupère un panier par son identifiant.
@@ -75,9 +73,9 @@ public class CartService {
      */
     public void addItem(String reference, Long idCart) {
         Cart cart = cartRepository.findById(idCart)
-                .orElseThrow(() -> new RuntimeException("Panier introuvable"));
+                .orElseThrow(() -> new ResourceNotFoundException("Panier introuvable"));
 
-        if(!(this.productServicePort.existsByReference(reference))) throw new RuntimeException("Produit introuvable");
+        if(!(this.productServicePort.existsByReference(reference))) throw new ResourceNotFoundException("Produit introuvable");
 
         cart.getItems().add(reference);
         this.cartRepository.save(cart);
