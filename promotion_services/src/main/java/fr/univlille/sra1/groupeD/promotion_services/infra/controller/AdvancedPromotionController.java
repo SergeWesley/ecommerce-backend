@@ -2,6 +2,8 @@ package fr.univlille.sra1.groupeD.promotion_services.infra.controller;
 
 import java.util.List;
 
+import fr.univlille.sra1.groupeD.promotion_services.application.service.XforYAmountPromotionService;
+import fr.univlille.sra1.groupeD.promotion_services.domain.model.XforYAmountPromotion;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -32,6 +34,9 @@ public class AdvancedPromotionController {
 
     @Autowired
     private XPlusOneFreePromotionService  xPlusOneFreePromotionService;
+
+    @Autowired
+    private XforYAmountPromotionService xforYAmountPromotionService;
 
     @GetMapping
     public void getAllAdvancedPromotions() {
@@ -73,17 +78,18 @@ public class AdvancedPromotionController {
     
 
     @GetMapping("/bundlefixedprice")
-    public void getAllActiveBundleFixedPricePromotions() {
-
+    public List<XforYAmountPromotion> getAllActiveBundleFixedPricePromotions() {
+        return this.xforYAmountPromotionService.getAll();
     }
 
     @GetMapping("/bundlefixedprice/{id}")
-    public void getBundleFixedPricePromotionById(@PathVariable Long id) {
-
+    public XforYAmountPromotion getBundleFixedPricePromotionById(@PathVariable Long id) {
+        return this.xforYAmountPromotionService.findByProductId(id);
     }
 
     @PostMapping("/bundlefixedprice")
-    public void addBundleFixedPricePromotion() {
+    public XforYAmountPromotion addBundleFixedPricePromotion(@RequestBody XforYAmountPromotion promo) {
+        return this.xforYAmountPromotionService.createXPlusOneFreePromotion(promo);
 
     }
 }
