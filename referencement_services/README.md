@@ -253,5 +253,14 @@ Structures de réponse (exemples JSON)
 }
 ```
 
+UML d'architecture 
+-----------------------------------
+
+![](../docs/uml/referencement/img/architecture.svg)
+
+UML des models
+-----------------------------------
+
+![](../docs/uml/referencement/img/models.svg)
 
 
