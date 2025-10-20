@@ -1,0 +1,251 @@
+@startuml
+hide methods
+skinparam dpi 100
+
+' ========== PACKAGE ENTITY ==========
+package entity {
+
+
+  enum ProductType {
+	Classic
+	PERISHABLE
+  }
+
+  class CategoryEntity {
+    - id: Long
+    - name: String
+  }
+
+  class ProductEntity {
+    - id: Long
+    - promotionId: Long
+    - reference: String
+    - name: String
+    - price: float
+    - previousPrice: Float
+    - basePrice: Float
+    - type: ProductType
+    - categories: Set<CategoryEntity>
+    - stocks: List<StockEntity>
+    - brands: List<String>
+  }
+
+  class StockEntity {
+    - id: Long
+    - product: ProductEntity
+    - qty: int
+    - expirationDate: Date
+    - lot: String
+  }
+
+  class OrderEntity {
+    - id: Long
+    - orderDate: Date
+    - orderLines: List<OrderLineEntity>
+    - validated: boolean
+  }
+
+  class OrderLineEntity {
+    - orderId: OrderLineId
+    - productName: String
+    - productRef: String
+    - qty: int
+    - withdrawalDateLimit: Date
+    - isReturned: Boolean
+  }
+
+  class OrderLineId {
+    - orderId: Long
+    - productRef: String
+  }
+
+  ' Relations internes
+  ProductEntity "1" -- "0..*" StockEntity
+  ProductEntity "0..*" -- "0..*" CategoryEntity
+  OrderEntity "1" -- "0..*" OrderLineEntity
+  OrderLineEntity o-- OrderLineId
+  StockEntity "0..*" -- "1" ProductEntity
+}
+
+' ========== PACKAGE DOMAIN.MODEL ==========
+package domain.model {
+
+  enum Type {
+    Classic
+    PERISHABLE
+  }
+
+  class Category {
+    - name: String
+  }
+
+  class Product {
+    - promotionId: Long
+    - reference: String
+    - name: String
+    - price: float
+    - categories: List<Category>
+    - stocks: List<Stock>
+    - type: Type
+  }
+
+  class Stock {
+    - id: Long
+    - product: Product
+    - qty: int
+    - expirationDate: Date
+    - lot: String
+  }
+
+  class Order {
+    - numero: Long
+    - orderDate: Date
+    - orderLines: List<OrderLine>
+    - validated: boolean
+  }
+
+  class OrderLine {
+    - productName: String
+    - productRef: String
+    - qty: int
+    - withdrawalDateLimit: Date
+    - isReturned: Boolean
+  }
+
+  ' Relations internes
+  Product "1" -- "0..*" Stock
+  Product "1" -- "0..*" Category
+  Order "1" -- "0..*" OrderLine
+  Stock "1" -- "1" Product
+}
+
+' ========== PACKAGE ADAPTER.CONTROLLER.REQUEST ==========
+package adapter.controller.request {
+
+  enum TypeRequest {
+    Classic
+    PERISHABLE
+  }
+
+  class CategoryRequest {
+    - name: String
+  }
+
+  class ProductRequest {
+    - reference: String
+    - name: String
+    - price: float
+    - categories: Set<CategoryRequest>
+    - type: TypeRequest
+  }
+
+  class OrderLineRequest {
+    - productName: String
+    - productRef: String
+    - qty: int
+  }
+
+  class OrderRequest {
+    - orderLines: List<OrderLineRequest>
+  }
+
+  class RefusedProductRequest {
+    - numero: Long
+    - productRef: String
+    - qty: int
+  }
+
+  class StockRequest {
+    - productReference: String
+    - qty: int
+    - expirationDate: Date
+    - lot: String
+    - updateExpirationDate: boolean
+  }
+
+  ' Relations
+  ProductRequest "1" -- "0..*" CategoryRequest
+  OrderRequest "1" -- "0..*" OrderLineRequest
+}
+
+' ========== PACKAGE ADAPTER.CONTROLLER.RESPONSE ==========
+package adapter.controller.response {
+
+  class CategoryResponse {
+    - name: String
+  }
+
+  class ProductResponse {
+    - reference: String
+    - name: String
+    - price: float
+    - basePrice: float
+    - previousPrice: Float
+    - categories: List<CategoryResponse>
+    - stocks: List<StockResponse>
+    - type: TypeRequest
+  }
+
+  class OrderLineResponse {
+    - productRef: String
+    - productName: String
+    - qty: int
+  }
+
+  class OrderResponse {
+    - numero: Long
+    - orderDate: Date
+    - orderLines: List<OrderLineResponse>
+    - validated: boolean
+  }
+
+  class ProductSearchResponse {
+    - reference: String
+    - name: String
+    - price: float
+    - previousPrice: Float
+  }
+
+  class RefusedProductResponse {
+    - productRef: String
+    - qty: int
+  }
+
+  class StockResponse {
+    - lot: String
+    - productReference: String
+    - productName: String
+    - qty: int
+    - expirationDate: Date
+  }
+
+  ' Relations
+  ProductResponse "1" -- "0..*" CategoryResponse
+  ProductResponse "1" -- "0..*" StockResponse
+  OrderResponse "1" -- "0..*" OrderLineResponse
+}
+
+' ========== PACKAGE adapter.controller.messaging.dto ==========
+
+package adapter.controller.messaging.dto {
+
+	class PromotionCreatedEvent {
+	
+		- promotionId: Long,
+		- productRefs: List<String>
+		- startDate: LocalDate
+		- endDate: LocalDate
+		- discountPercentage: BigDecimal
+		- discountValue: BigDecimal
+		
+	}
+	
+	class PromotionDeletedEvent {
+    
+    	-promotionId: Long
+    
+}
+
+}
+
+@enduml
