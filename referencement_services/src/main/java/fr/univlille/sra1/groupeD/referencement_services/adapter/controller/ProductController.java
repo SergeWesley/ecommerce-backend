@@ -53,6 +53,13 @@ public class ProductController {
 			) {
 		return this.ps.searchProduct(categories, brands, name, reference, promotionId, page);
 	}
+    
+    @GetMapping("/searchRefOnly")
+    public Page<ProductSearchResponse> searchProductByRefOnly(
+    		@RequestParam(required = false) List<String> references,
+    		@RequestParam(defaultValue = "10") int page) {
+    	return this.ps.searchProductByRefOnly(references, page);
+    }
 	
 	/**
 	 * HTTP request to modify a product.

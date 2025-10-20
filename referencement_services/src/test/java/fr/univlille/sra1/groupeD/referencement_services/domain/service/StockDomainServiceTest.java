@@ -36,19 +36,19 @@ public class StockDomainServiceTest {
 	}
 	
 	@Test
-	public void ExistingStockFound() {
+	public void testExistingStockFound() {
 		Stock existingStock = this.stockDomainService.getExistingStock(stocks, "REF-MILK");
 		assertEquals(existingStock, this.stocks.get(1));
 	}
 	
 	@Test
-	public void ExistingStockNotFound() {
+	public void testExistingStockNotFound() {
 		Stock existingStock = this.stockDomainService.getExistingStock(stocks, "REF-Null");
 		assertNull(existingStock);
 	}
 	
     @Test
-    void shouldUpdateExistingStockQuantityAndExpirationDate() throws ParseException {
+    void testShouldUpdateExistingStockQuantityAndExpirationDate() throws ParseException {
         Date date = new SimpleDateFormat("dd-MM-yyyy").parse("09-10-2026");
         this.product.setStock(new ArrayList<>(asList(this.stocks.get(0))));
         Stock newStock = new Stock(product, 5, date, "REF-BAN");
@@ -62,7 +62,7 @@ public class StockDomainServiceTest {
     }
 
     @Test
-    void shouldUpdateQuantityButNotExpirationDateIfFlagIsFalse() throws ParseException {
+    void testShouldUpdateQuantityButNotExpirationDateIfFlagIsFalse() throws ParseException {
         Date oldDate = this.stocks.get(0).getExpirationDate();
 
         product.setStock(new ArrayList<>(asList(this.stocks.get(0))));
@@ -76,7 +76,7 @@ public class StockDomainServiceTest {
     }
 
     @Test
-    void shouldAddNewStockIfLotDoesNotExist() throws ParseException {
+    void testShouldAddNewStockIfLotDoesNotExist() throws ParseException {
         product.setStock(new ArrayList<>(asList(this.stocks.get(0))));
         Stock newStock = new Stock(product, 7, new SimpleDateFormat("dd-MM-yyyy").parse("09-10-2026"), "LOT-456");
 
