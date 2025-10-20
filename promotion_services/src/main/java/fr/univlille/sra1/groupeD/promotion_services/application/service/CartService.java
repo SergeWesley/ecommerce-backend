@@ -8,6 +8,7 @@ import fr.univlille.sra1.groupeD.promotion_services.domain.model.Cart;
 
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.Product;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.XPlusOneFreePromotion;
+import fr.univlille.sra1.groupeD.promotion_services.domain.model.XforYAmountPromotion;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.marketing.SimplePromotion;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.SimplePromotionRepository;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.external.ProductServicePort;
@@ -39,6 +40,9 @@ public class CartService {
 
     @Autowired
     private XPlusOneFreePromotionService xPlusOneFreePromotionService;
+
+    @Autowired
+    private XforYAmountPromotionService xforYAmountPromotionService;
 
     /**
      * Récupère tous les paniers existants.
@@ -79,7 +83,6 @@ public class CartService {
 
         cart.getItems().add(reference);
         this.cartRepository.save(cart);
-
     }
 
     /**
@@ -96,6 +99,57 @@ public class CartService {
      * @param idCart identifiant du panier
      * @return prix total
      */
+    private List<Product> appliedPromoOnCart(Cart cart) {
+        List<Product> productsToPay = new ArrayList<>();
+
+        Map<String, List<String>> groupedItems = cart.getItems().stream()
+                .collect(Collectors.groupingBy(item -> {
+                    int lastDash = item.lastIndexOf('-');
+                    return lastDash > 0 ? item.substring(0, lastDash) : item;
+                }));
+
+        // recupère le prix individuel et applique les eventuels promo
+        for (Map.Entry<String, List<String>> entry : groupedItems.entrySet()) {
+            String key = entry.getKey();               // ex: "PROD-YN"
+            List<String> items = entry.getValue();     // ex: ["PROD-YN-123", "PROD-YN-456"]
+
+            List<Product> products = this.productServicePort.searchProductByRefOnly(items);
+
+            //XPlusOneFreePromotion
+            XPlusOneFreePromotion xPromo = this.xPlusOneFreePromotionService.findByProductRef(key);
+            if (xPromo != null && products.size() > xPromo.getX()) {
+                Product cheapestProduct = Collections.min(products, Comparator.comparing(Product::getPrice));
+                cheapestProduct.setPrice(0f);
+                products.remove(cheapestProduct);
+                productsToPay.add(cheapestProduct);
+
+                int toRemove = Math.min(xPromo.getX(), products.size()); // éviter IndexOutOfBounds
+                for (int i = 0; i < toRemove; i++) {
+                    Product removed = products.removeFirst();
+                    productsToPay.add(removed);
+                }
+            }
+
+            //TODO le 2e à X%, le moins cher des deux.
+
+            //XforYAmountPromotion
+            XforYAmountPromotion xyPromo = this.xforYAmountPromotionService.findByProductRef(key);
+            if (xPromo != null && products.size() >= xyPromo.getY()) {
+                int toRemove = Math.min(xPromo.getX(), products.size());
+                Product removed = products.removeFirst();
+                removed.setPrice(xyPromo.getY());
+                productsToPay.add(removed);
+                for (int i = 1; i < toRemove; i++) {
+                    removed = products.removeFirst();
+                    removed.setPrice(0f);
+                    productsToPay.add(removed);
+                }
+            }
+
+        }
+        return productsToPay;
+    }
+
     public float getPrice(Long idCart) {
         Cart cart = cartRepository.findById(idCart)
             .orElseThrow(() -> new ResourceNotFoundException("Panier introuvable"));
@@ -141,7 +195,6 @@ public class CartService {
     }
 
     public void addPromoOnCart(Long idCart, Long promoCode) {
-
         SimplePromotion simplePromotion = this.simplePromotionService.findByCode(promoCode);
         if(simplePromotion.getCodeRemaining() < 0) throw new ResourceNotFoundException("Promo indisponible");
         if (simplePromotion.getStartDate().isAfter(LocalDate.now()) || simplePromotion.getEndDate().isBefore(LocalDate.now())) {
