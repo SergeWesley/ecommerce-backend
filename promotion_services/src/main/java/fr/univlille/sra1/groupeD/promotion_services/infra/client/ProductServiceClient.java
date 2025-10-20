@@ -106,23 +106,22 @@ public class ProductServiceClient implements ProductServicePort {
     public List<Product> searchProductByRefOnly(List<String> refs){
         try {
             RestResponsePage<ProductSearchResponseDto> page = webClient.get()
-                    .uri(uriBuilder -> uriBuilder
-                            .path("/api/product/searchRefOnly")
-                            .queryParam("references", refs)
-                            .build()
-                    )
-                    .retrieve()
-                    .bodyToMono(new ParameterizedTypeReference<RestResponsePage<ProductSearchResponseDto>>() {})
-                    .block();
-
+                .uri(uriBuilder -> uriBuilder
+                    .path("/api/product/searchRefOnly")
+                    .queryParam("references", refs)
+                    .build()
+                )
+                .retrieve()
+                .bodyToMono(new ParameterizedTypeReference<RestResponsePage<ProductSearchResponseDto>>() {})
+                .block();
 
             if (page == null || page.getContent() == null) {
                 return Collections.emptyList();
             }
 
             List<Product> products = page.getContent().stream()
-                    .map(mapper::toDomain)
-                    .collect(Collectors.toList());
+                .map(mapper::toDomain)
+                .collect(Collectors.toList());
 
             return products;
         } catch (Exception e) {

@@ -98,15 +98,14 @@ public class CartService {
      */
     public float getPrice(Long idCart) {
         Cart cart = cartRepository.findById(idCart)
-                .orElseThrow(() -> new RuntimeException("Panier introuvable"));
-
+            .orElseThrow(() -> new ResourceNotFoundException("Panier introuvable"));
 
         float total = 0f;
         Map<String, List<String>> groupedItems = cart.getItems().stream()
-                .collect(Collectors.groupingBy(item -> {
-                    int lastDash = item.lastIndexOf('-');
-                    return lastDash > 0 ? item.substring(0, lastDash) : item;
-                }));
+        .collect(Collectors.groupingBy(item -> {
+            int lastDash = item.lastIndexOf('-');
+            return lastDash > 0 ? item.substring(0, lastDash) : item;
+        }));
 
         // recupère le prix individuel et applique les eventuels promo
         for (Map.Entry<String, List<String>> entry : groupedItems.entrySet()) {
@@ -128,37 +127,35 @@ public class CartService {
         }
 
         // applique le spromo du Cart
-        for (SimplePromotion promoOnCart : cart.getSimplePromotions()){
-            if(promoOnCart.getDiscountValue() != null){
-                total -= promoOnCart.getDiscountValue().floatValue();
-            } else {
-                float discountPercentage = (promoOnCart.getDiscountPercentage().floatValue() - 100) / 100 ;
-                total = total * (1 - discountPercentage / 100);
+        if (cart.getSimplePromotions() != null) {
+            for (SimplePromotion promoOnCart : cart.getSimplePromotions()) {
+                if(promoOnCart.getDiscountValue() != null){
+                    total -= promoOnCart.getDiscountValue().floatValue();
+                } else {
+                    float discountPercentage = (promoOnCart.getDiscountPercentage().floatValue() - 100) / 100 ;
+                    total = total * (1 - discountPercentage / 100);
+                }
             }
         }
         return total;
     }
 
-    public void soldCart(Integer idCart, Integer price) {
-
-    }
-
     public void addPromoOnCart(Long idCart, Long promoCode) {
 
         SimplePromotion simplePromotion = this.simplePromotionService.findByCode(promoCode);
-        if(simplePromotion.getCodeRemaining() < 0) throw new RuntimeException("Promo indisponible");
-        if (simplePromotion.getStartDate().isAfter(LocalDate.now())
-                || simplePromotion.getEndDate().isBefore(LocalDate.now())) {
-            throw new RuntimeException("La promotion n'est pas dans la fenêtre de validité");
+        if(simplePromotion.getCodeRemaining() < 0) throw new ResourceNotFoundException("Promo indisponible");
+        if (simplePromotion.getStartDate().isAfter(LocalDate.now()) || simplePromotion.getEndDate().isBefore(LocalDate.now())) {
+            throw new ResourceNotFoundException("La promotion n'est pas dans la fenêtre de validité");
         }
 
         Cart cart = cartRepository.findById(idCart)
-                .orElseThrow(() -> new RuntimeException("Panier introuvable"));
+            .orElseThrow(() -> new ResourceNotFoundException("Panier introuvable"));
 
         List<Cart> existingCarts = cartRepository.findByUserId(cart.getUser().getId());
 
 
         boolean promoAlreadyUsed = existingCarts.stream()
+                .filter(c -> c.getSimplePromotions() != null)  // filtre les paniers avec promotions non nulles
                 .flatMap(c -> c.getSimplePromotions().stream())  // parcourt toutes les promotions de chaque panier de l'utilisateur
                 .anyMatch(promo -> promo.getCode().equals(promoCode));
 
@@ -166,6 +163,10 @@ public class CartService {
             throw new RuntimeException("Ce code promotionnel a déjà été utilisé par cet utilisateur");
         }
 
+        // Initialise la liste si elle est null
+        if (cart.getSimplePromotions() == null) {
+            cart.setSimplePromotions(new ArrayList<>());
+        }
         cart.getSimplePromotions().add(simplePromotion);
         simplePromotion.setCodeRemaining(simplePromotion.getCodeRemaining() - 1);
 
