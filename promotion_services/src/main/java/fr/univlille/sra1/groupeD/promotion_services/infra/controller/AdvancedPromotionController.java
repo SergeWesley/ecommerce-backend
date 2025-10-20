@@ -10,13 +10,14 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import fr.univlille.sra1.groupeD.promotion_services.application.service.SecondAtPercentagePromotionService;
 import fr.univlille.sra1.groupeD.promotion_services.application.service.XPlusOneFreePromotionService;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.XPlusOneFreePromotion;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import fr.univlille.sra1.groupeD.promotion_services.application.mapper.SecondAtPercentagePromotionDtoMapper;
-import fr.univlille.sra1.groupeD.promotion_services.application.service.advanced.SecondAtPercentagePromotionService;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.SecondAtPercentagePromotion;
 import fr.univlille.sra1.groupeD.promotion_services.infra.dto.request.SecondAtPercentagePromotionRequestDto;
 
@@ -61,8 +62,7 @@ public class AdvancedPromotionController {
 
     @GetMapping("/secondatpercentage/{id}")
     public void getSecondAtPercentagePromotionById(@PathVariable Long id) {
-
-
+        // return secondAtPercentagePromotionService.getSecondAtPercentagePromotionById(id);
     }
 
     @PostMapping("/secondatpercentage")

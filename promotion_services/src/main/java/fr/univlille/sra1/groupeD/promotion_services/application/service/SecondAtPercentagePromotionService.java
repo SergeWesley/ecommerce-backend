@@ -1,4 +1,4 @@
-package fr.univlille.sra1.groupeD.promotion_services.application.service.advanced;
+package fr.univlille.sra1.groupeD.promotion_services.application.service;
 
 import java.util.List;
 
