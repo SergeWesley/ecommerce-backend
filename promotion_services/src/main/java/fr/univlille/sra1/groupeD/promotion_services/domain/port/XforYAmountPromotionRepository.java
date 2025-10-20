@@ -1,7 +1,5 @@
 package fr.univlille.sra1.groupeD.promotion_services.domain.port;
 
-
-import fr.univlille.sra1.groupeD.promotion_services.domain.model.XPlusOneFreePromotion;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.XforYAmountPromotion;
 
 import java.util.List;
@@ -13,5 +11,5 @@ public interface XforYAmountPromotionRepository {
     Optional<XforYAmountPromotion> findByProductRef(String productRef);
 
     List<XforYAmountPromotion> findAll();
-    XforYAmountPromotion save(XforYAmountPromotion xPlusOneFreePromotion);
+    XforYAmountPromotion save(XforYAmountPromotion xForYAmountPromotion);
 }

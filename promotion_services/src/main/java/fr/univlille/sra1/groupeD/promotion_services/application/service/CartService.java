@@ -208,9 +208,9 @@ public class CartService {
 
 
         boolean promoAlreadyUsed = existingCarts.stream()
-                .filter(c -> c.getSimplePromotions() != null)  // filtre les paniers avec promotions non nulles
-                .flatMap(c -> c.getSimplePromotions().stream())  // parcourt toutes les promotions de chaque panier de l'utilisateur
-                .anyMatch(promo -> promo.getCode().equals(promoCode));
+            .filter(c -> c.getSimplePromotions() != null)  // filtre les paniers avec promotions non nulles
+            .flatMap(c -> c.getSimplePromotions().stream())  // parcourt toutes les promotions de chaque panier de l'utilisateur
+            .anyMatch(promo -> promo.getCode().equals(promoCode));
 
         if (promoAlreadyUsed) {
             throw new RuntimeException("Ce code promotionnel a déjà été utilisé par cet utilisateur");

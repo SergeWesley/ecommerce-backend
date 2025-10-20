@@ -1,6 +1,5 @@
 package fr.univlille.sra1.groupeD.promotion_services.infra.persistence.adapter;
 
-import fr.univlille.sra1.groupeD.promotion_services.domain.model.XPlusOneFreePromotion;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.XforYAmountPromotion;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.XforYAmountPromotionRepository;
 import fr.univlille.sra1.groupeD.promotion_services.infra.persistence.entity.XforYAmountPromotionEntity;
@@ -18,7 +17,6 @@ public class XforYAmountPromotionAdapter implements XforYAmountPromotionReposito
 
     private XforYAmountPromotionJpaRepository xforYAmountPromotionJpaRepository;
 
-
     @Autowired
     XforYAmountPromotionMapper mapper;
 
@@ -35,9 +33,9 @@ public class XforYAmountPromotionAdapter implements XforYAmountPromotionReposito
     @Override
     public Optional<XforYAmountPromotion> findByProductRef(String productRef) {
         return xforYAmountPromotionJpaRepository.findByProductRef(productRef) // la liste ne comporte qu'un seul element
-                .stream()
-                .findFirst()
-                .map(mapper::toDomain);
+            .stream()
+            .findFirst()
+            .map(mapper::toDomain);
     }
 
     @Override

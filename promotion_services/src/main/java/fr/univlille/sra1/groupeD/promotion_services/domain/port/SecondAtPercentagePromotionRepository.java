@@ -37,5 +37,7 @@ public interface SecondAtPercentagePromotionRepository {
      * @return liste des promotions actives
      */
     List<SecondAtPercentagePromotion> findAllActive();
+
+    Optional<SecondAtPercentagePromotion> findByProductRef(String productRef);
     
 }
