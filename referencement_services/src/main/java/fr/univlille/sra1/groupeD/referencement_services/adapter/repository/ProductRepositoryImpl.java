@@ -56,6 +56,13 @@ public class ProductRepositoryImpl implements ProductRepository{
         Pageable pageable = PageRequest.of(0, page);
         return jpaRepo.findAll(spec, pageable);
     }
+	
+	@Override
+	public Page<ProductEntity> searchProductByRefOnly(List<String> references, int page) {
+		Specification<ProductEntity> spec = ProductSpecifications.hasReferences(references);
+		Pageable pageable = PageRequest.of(0, page);
+        return jpaRepo.findAll(spec, pageable);
+	}
 
 	@Override
 	public ProductEntity save(ProductEntity entity) {

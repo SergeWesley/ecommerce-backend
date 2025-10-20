@@ -1,0 +1,584 @@
+@startuml promotion_services_architecture
+!theme plain
+skinparam linetype ortho
+skinparam packageStyle rectangle
+skinparam class {
+    BackgroundColor<<domain>> LightYellow
+    BackgroundColor<<port>> LightBlue
+    BackgroundColor<<service>> LightGreen
+    BackgroundColor<<controller>> LightCoral
+    BackgroundColor<<entity>> LightGray
+    BackgroundColor<<client>> LightPink
+}
+
+title Architecture Hexagonale - Promotion Services Module
+
+' ========================================
+' DOMAIN LAYER
+' ========================================
+
+package "domain" {
+
+    package "model" <<domain>> {
+        
+        abstract class Promotion {
+            # id : Long
+            # productRefs : List<String>
+            # startDate : LocalDate
+            # endDate : LocalDate
+            # discountPercentage : BigDecimal
+            # discountValue : BigDecimal
+            # products : List<Product>
+            --
+            # isActive() : boolean
+        }
+
+        class Product {
+            - reference : String
+            - name : String
+            - price : float
+            - previousPrice : Float
+            --
+        }
+
+        class Cart {
+            - id : Long
+            - user : User
+            - amountBeforeDiscount : BigDecimal
+            - amountAfterDiscount : BigDecimal
+            - items : List<String>
+            - simplePromotions : List<SimplePromotion>
+            --
+        }
+
+        class User {
+            - id : Long
+            - username : String
+            - email : String
+            - password : String
+            - role : Role
+            - createdAt : LocalDateTime
+            --
+        }
+
+        class CartItem {
+            - product : Product
+            - quantity : int
+            --
+        }
+
+        class Customer {
+            - id : Long
+            - name : String
+            --
+        }
+
+        package "marketing" {
+            class SimplePromotion extends Promotion {
+                - code : Long
+                - codeRemaining : Integer
+                --
+            }
+        }
+
+        package "bulk" {
+            class BulkPromotion extends Promotion {
+                - categories : List<String>
+                - brands : List<String>
+                - nearExpiration : boolean
+                --
+            }
+        }
+
+        package "product" {
+            class ProductPromotion extends Promotion {
+                --
+            }
+        }
+
+        package "advanced" {
+            abstract class AdvancedPromotion extends Promotion {
+                --
+            }
+
+            class XPlusOneFreePromotion extends AdvancedPromotion {
+                - x : Integer
+                --
+            }
+
+            class SecondAtPercentagePromotion extends AdvancedPromotion {
+                - x : Integer
+                --
+            }
+
+            class BundleFixedPricePromotion extends AdvancedPromotion {
+                - x : Integer
+                - fixePrice : BigDecimal
+                --
+            }
+        }
+    }
+
+    package "port" <<port>> {
+        
+        interface SimplePromotionRepository {
+            + save(promotion : SimplePromotion) : SimplePromotion
+            + findById(id : Long) : Optional<SimplePromotion>
+            + findAll() : List<SimplePromotion>
+            + deleteById(id : Long) : void
+            + findByCode(code : Long) : Optional<SimplePromotion>
+        }
+
+        interface BulkPromotionRepository {
+            + save(promotion : BulkPromotion) : BulkPromotion
+            + findById(id : Long) : Optional<BulkPromotion>
+            + findAll() : List<BulkPromotion>
+            + deleteById(id : Long) : void
+        }
+
+        interface ProductPromotionRepository {
+            + save(promotion : ProductPromotion) : ProductPromotion
+            + findById(id : Long) : Optional<ProductPromotion>
+            + findAll() : List<ProductPromotion>
+            + deleteById(id : Long) : void
+            + findByProductReference(ref : String) : List<ProductPromotion>
+        }
+
+        interface XPlusOneFreePromotionRepository {
+            + save(promotion : XPlusOneFreePromotion) : XPlusOneFreePromotion
+            + findById(id : Long) : Optional<XPlusOneFreePromotion>
+            + findAll() : List<XPlusOneFreePromotion>
+            + deleteById(id : Long) : void
+        }
+
+        interface SecondAtPercentagePromotionRepository {
+            + save(promotion : SecondAtPercentagePromotion) : SecondAtPercentagePromotion
+            + findById(id : Long) : Optional<SecondAtPercentagePromotion>
+            + findAll() : List<SecondAtPercentagePromotion>
+            + deleteById(id : Long) : void
+        }
+
+        interface CartRepository {
+            + save(cart : Cart) : Cart
+            + findById(id : Long) : Optional<Cart>
+            + findAll() : List<Cart>
+            + deleteById(id : Long) : void
+        }
+
+        interface UserRepository {
+            + save(user : User) : User
+            + findById(id : Long) : Optional<User>
+            + findByUsername(username : String) : Optional<User>
+        }
+
+        interface PromotionEventPublisherPort {
+            + publishPromotionCreated(promotion : Promotion) : void
+            + publishPromotionDeleted(promotionId : Long) : void
+        }
+
+        interface ProductServicePort {
+            + searchProducts(criteria) : List<Product>
+            + getProductByReference(ref : String) : Optional<Product>
+        }
+    }
+
+}
+
+' ========================================
+' APPLICATION LAYER
+' ========================================
+
+package "application" <<service>> {
+
+    package "service" {
+        
+        class PromotionService {
+            # productServicePort : ProductServicePort
+            --
+            + validateDateRange(start : LocalDate, end : LocalDate) : boolean
+            + fetchProducts(refs : List<String>) : List<Product>
+        }
+
+        class SimplePromotionService {
+            - repository : SimplePromotionRepository
+            - eventPublisher : PromotionEventPublisherPort
+            --
+            + create(promotion : SimplePromotion) : SimplePromotion
+            + findById(id : Long) : SimplePromotion
+            + findAll() : List<SimplePromotion>
+            + delete(id : Long) : void
+            + applyCode(code : Long) : boolean
+        }
+
+        class BulkPromotionService {
+            - repository : BulkPromotionRepository
+            - eventPublisher : PromotionEventPublisherPort
+            - productServicePort : ProductServicePort
+            --
+            + create(promotion : BulkPromotion) : BulkPromotion
+            + findById(id : Long) : BulkPromotion
+            + findAll() : List<BulkPromotion>
+            + delete(id : Long) : void
+        }
+
+        class ProductPromotionService {
+            - repository : ProductPromotionRepository
+            - eventPublisher : PromotionEventPublisherPort
+            --
+            + create(promotion : ProductPromotion) : ProductPromotion
+            + findById(id : Long) : ProductPromotion
+            + findByProductReference(ref : String) : List<ProductPromotion>
+            + delete(id : Long) : void
+        }
+
+        class XPlusOneFreePromotionService {
+            - repository : XPlusOneFreePromotionRepository
+            - eventPublisher : PromotionEventPublisherPort
+            --
+            + create(promotion : XPlusOneFreePromotion) : XPlusOneFreePromotion
+            + findById(id : Long) : XPlusOneFreePromotion
+            + delete(id : Long) : void
+        }
+
+        class SecondAtPercentagePromotionService {
+            - repository : SecondAtPercentagePromotionRepository
+            - eventPublisher : PromotionEventPublisherPort
+            --
+            + create(promotion : SecondAtPercentagePromotion) : SecondAtPercentagePromotion
+            + findById(id : Long) : SecondAtPercentagePromotion
+            + delete(id : Long) : void
+        }
+
+        class CartService {
+            - cartRepository : CartRepository
+            - simplePromotionRepository : SimplePromotionRepository
+            - bulkPromotionRepository : BulkPromotionRepository
+            - productPromotionRepository : ProductPromotionRepository
+            - productServicePort : ProductServicePort
+            --
+            + createCart(userId : Long) : Cart
+            + getCart(id : Long) : Cart
+            + addItem(cartId : Long, productRef : String) : void
+            + applyPromotions(cartId : Long) : Cart
+            + calculateTotal(cart : Cart) : BigDecimal
+        }
+    }
+
+    package "mapper" {
+        interface PromotionMapper <<MapStruct>> {
+            + toEntity(promotion : Promotion) : PromotionEntity
+            + toDomain(entity : PromotionEntity) : Promotion
+        }
+
+        interface CartMapper <<MapStruct>> {
+            + toEntity(cart : Cart) : CartEntity
+            + toDomain(entity : CartEntity) : Cart
+        }
+
+        interface ProductMapper <<MapStruct>> {
+            + toDomain(dto : ProductDTO) : Product
+        }
+    }
+
+}
+
+' ========================================
+' INFRASTRUCTURE LAYER
+' ========================================
+
+package "infra" {
+
+    package "controller" <<controller>> {
+        
+        class SimplePromotionController {
+            - service : SimplePromotionService
+            --
+            + POST createPromotion(request) : ResponseEntity
+            + GET getPromotion(id) : ResponseEntity
+            + GET getAllPromotions() : ResponseEntity
+            + DELETE deletePromotion(id) : ResponseEntity
+            + POST applyCode(code) : ResponseEntity
+        }
+
+        class BulkPromotionController {
+            - service : BulkPromotionService
+            --
+            + POST createBulkPromotion(request) : ResponseEntity
+            + GET getBulkPromotion(id) : ResponseEntity
+            + GET getAllBulkPromotions() : ResponseEntity
+            + DELETE deleteBulkPromotion(id) : ResponseEntity
+        }
+
+        class AdvancedPromotionController {
+            - xPlusOneService : XPlusOneFreePromotionService
+            - secondAtPercentageService : SecondAtPercentagePromotionService
+            --
+            + POST createAdvancedPromotion(request) : ResponseEntity
+            + GET getAdvancedPromotion(id) : ResponseEntity
+            + DELETE deleteAdvancedPromotion(id) : ResponseEntity
+        }
+
+        class ProductPromotionController {
+            - service : ProductPromotionService
+            --
+            + POST createProductPromotion(request) : ResponseEntity
+            + GET getProductPromotion(id) : ResponseEntity
+            + GET getPromotionsByProduct(ref) : ResponseEntity
+            + DELETE deleteProductPromotion(id) : ResponseEntity
+        }
+
+        class CartController {
+            - service : CartService
+            --
+            + POST createCart(userId) : ResponseEntity
+            + GET getCart(id) : ResponseEntity
+            + POST addItem(cartId, productRef) : ResponseEntity
+            + POST applyPromotions(cartId) : ResponseEntity
+        }
+    }
+
+    package "persistence" <<entity>> {
+        
+        package "entity" {
+            
+            abstract class PromotionEntity {
+                # id : Long
+                # startDate : LocalDate
+                # endDate : LocalDate
+                # discountPercentage : BigDecimal
+                # discountValue : BigDecimal
+            }
+
+            class SimplePromotionEntity extends PromotionEntity {
+                - code : Long
+                - codeRemaining : Integer
+                - carts : Set<CartEntity>
+            }
+
+            class BulkPromotionEntity extends PromotionEntity {
+                - categories : List<String>
+                - brands : List<String>
+                - productRefs : List<String>
+                - nearExpiration : boolean
+            }
+
+            class ProductPromotionEntity extends PromotionEntity {
+                - productRefs : List<String>
+            }
+
+            abstract class AdvancedPromotionEntity extends PromotionEntity {
+                - productRefs : List<String>
+            }
+
+            class XPlusOneFreePromotionEntity extends AdvancedPromotionEntity {
+                - x : Integer
+            }
+
+            class SecondAtPercentagePromotionEntity extends AdvancedPromotionEntity {
+                - x : Integer
+            }
+
+            class BundleFixedPricePromotion extends AdvancedPromotionEntity {
+                - x : Integer
+                - fixePrice : BigDecimal
+            }
+
+            class CartEntity {
+                - id : Long
+                - user : UserEntity
+                - simplePromotion : Set<SimplePromotionEntity>
+                - items : Set<String>
+            }
+
+            class UserEntity {
+                - id : Long
+                - username : String
+                - password : String
+                - email : String
+                - role : Role
+                - createdAt : LocalDateTime
+            }
+        }
+
+        package "jpa" {
+            interface SimplePromotionJpaRepository
+            interface BulkPromotionJpaRepository
+            interface ProductPromotionJpaRepository
+            interface XPlusOneFreePromotionJpaRepository
+            interface SecondAtPercentagePromotionJpaRepository
+            interface CartJpaRepository
+            interface UserJpaRepository
+        }
+
+        package "adapter" {
+            class SimplePromotionRepositoryAdapter implements SimplePromotionRepository {
+                - jpaRepository : SimplePromotionJpaRepository
+                - mapper : PromotionMapper
+            }
+
+            class BulkPromotionRepositoryAdapter implements BulkPromotionRepository {
+                - jpaRepository : BulkPromotionJpaRepository
+                - mapper : PromotionMapper
+            }
+
+            class ProductPromotionRepositoryAdapter implements ProductPromotionRepository {
+                - jpaRepository : ProductPromotionJpaRepository
+                - mapper : PromotionMapper
+            }
+
+            class XPlusOneFreePromotionRepositoryAdapter implements XPlusOneFreePromotionRepository {
+                - jpaRepository : XPlusOneFreePromotionJpaRepository
+                - mapper : PromotionMapper
+            }
+
+            class SecondAtPercentagePromotionRepositoryAdapter implements SecondAtPercentagePromotionRepository {
+                - jpaRepository : SecondAtPercentagePromotionJpaRepository
+                - mapper : PromotionMapper
+            }
+
+            class CartRepositoryAdapter implements CartRepository {
+                - jpaRepository : CartJpaRepository
+                - mapper : CartMapper
+            }
+
+            class UserRepositoryAdapter implements UserRepository {
+                - jpaRepository : UserJpaRepository
+            }
+        }
+    }
+
+    package "client" <<client>> {
+        class ProductServiceClient implements ProductServicePort {
+            - webClient : WebClient
+            - searchDtoMapper : SearchDtoMapper
+            --
+            + searchProducts(criteria) : List<Product>
+            + getProductByReference(ref : String) : Optional<Product>
+        }
+
+        package "dto" {
+            class ProductSearchResponseDto {
+                - reference : String
+                - name : String
+                - price : float
+            }
+
+            class RestResponsePage {
+                - content : List
+                - pageable : Pageable
+                - totalElements : long
+            }
+        }
+    }
+
+    package "messaging" {
+        class KafkaPromotionEventPublisher implements PromotionEventPublisherPort {
+            - kafkaTemplate : KafkaTemplate
+            --
+            + publishPromotionCreated(promotion : Promotion) : void
+            + publishPromotionDeleted(promotionId : Long) : void
+        }
+
+        package "event" {
+            class PromotionCreatedEvent {
+                - promotionId : Long
+                - type : String
+                - timestamp : Instant
+            }
+
+            class PromotionDeletedEvent {
+                - promotionId : Long
+                - timestamp : Instant
+            }
+        }
+    }
+
+}
+
+' ========================================
+' RELATIONS
+' ========================================
+
+' Controllers -> Services
+SimplePromotionController --> SimplePromotionService
+BulkPromotionController --> BulkPromotionService
+ProductPromotionController --> ProductPromotionService
+AdvancedPromotionController --> XPlusOneFreePromotionService
+AdvancedPromotionController --> SecondAtPercentagePromotionService
+CartController --> CartService
+
+' Services -> Repositories (Ports)
+SimplePromotionService --> SimplePromotionRepository
+BulkPromotionService --> BulkPromotionRepository
+ProductPromotionService --> ProductPromotionRepository
+XPlusOneFreePromotionService --> XPlusOneFreePromotionRepository
+SecondAtPercentagePromotionService --> SecondAtPercentagePromotionRepository
+CartService --> CartRepository
+CartService --> SimplePromotionRepository
+CartService --> BulkPromotionRepository
+CartService --> ProductPromotionRepository
+
+' Services -> Event Publisher
+SimplePromotionService --> PromotionEventPublisherPort
+BulkPromotionService --> PromotionEventPublisherPort
+ProductPromotionService --> PromotionEventPublisherPort
+XPlusOneFreePromotionService --> PromotionEventPublisherPort
+SecondAtPercentagePromotionService --> PromotionEventPublisherPort
+
+' Services -> Product Service Port
+BulkPromotionService --> ProductServicePort
+CartService --> ProductServicePort
+ProductPromotionService ..> PromotionService
+
+' Repository Adapters -> JPA Repositories
+SimplePromotionRepositoryAdapter --> SimplePromotionJpaRepository
+BulkPromotionRepositoryAdapter --> BulkPromotionJpaRepository
+ProductPromotionRepositoryAdapter --> ProductPromotionJpaRepository
+XPlusOneFreePromotionRepositoryAdapter --> XPlusOneFreePromotionJpaRepository
+SecondAtPercentagePromotionRepositoryAdapter --> SecondAtPercentagePromotionJpaRepository
+CartRepositoryAdapter --> CartJpaRepository
+UserRepositoryAdapter --> UserJpaRepository
+
+' Repository Adapters -> Mappers
+SimplePromotionRepositoryAdapter --> PromotionMapper
+BulkPromotionRepositoryAdapter --> PromotionMapper
+ProductPromotionRepositoryAdapter --> PromotionMapper
+XPlusOneFreePromotionRepositoryAdapter --> PromotionMapper
+SecondAtPercentagePromotionRepositoryAdapter --> PromotionMapper
+CartRepositoryAdapter --> CartMapper
+
+' Client
+ProductServiceClient --> ProductSearchResponseDto
+ProductServiceClient --> ProductMapper
+
+' Messaging
+KafkaPromotionEventPublisher --> PromotionCreatedEvent
+KafkaPromotionEventPublisher --> PromotionDeletedEvent
+
+' Domain Relations
+Cart --> User
+Cart --> SimplePromotion
+Cart --> CartItem
+CartItem --> Product
+Promotion --> Product
+
+legend right
+    <b>Architecture Hexagonale</b>
+    
+    <b>Couches:</b>
+    - Domain: Modèles métier + Ports (interfaces)
+    - Application: Services applicatifs + Mappers
+    - Infrastructure: Adapters (Controllers, Persistence, Client, Messaging)
+    
+    <b>Types de Promotions:</b>
+    1. SimplePromotion (code promo)
+    2. BulkPromotion (promo en masse)
+    3. ProductPromotion (promo sur produits)
+    4. AdvancedPromotion (X+1, 2ème à X%, Bundle)
+    
+    <b>Communication:</b>
+    - REST: ProductServiceClient -> referencement_services
+    - Kafka: Events (création/suppression promotions)
+endlegend
+
+@enduml

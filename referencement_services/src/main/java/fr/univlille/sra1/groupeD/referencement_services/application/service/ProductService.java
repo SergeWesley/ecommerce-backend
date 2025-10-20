@@ -45,8 +45,8 @@ public class ProductService {
     }
 
     /**
-     * Convert categoriesRequest DTO in Category model list to find a product by
-     * its categories, brands, name, id. The methode paginate products.
+     * Find a product by its categories, brands, name, id. 
+     * The methode paginate products.
      *
      * @param categoriesRequest
      * @param name
@@ -56,12 +56,32 @@ public class ProductService {
      */
     public Page<ProductSearchResponse> searchProduct(List<String> categories, List<String> brands, String name, String reference, Long promotionId, int page) {
         Page<ProductEntity> pageEntity = this.pr.searchProduct(categories, brands, name, reference, promotionId, page);
-        List<ProductSearchResponse> productResponseList = pageEntity.getContent()
+        List<ProductSearchResponse> productResponseList = this.convertPageEntityToProductSearchResponse(pageEntity);
+        return new PageImpl<>(productResponseList, pageEntity.getPageable(), pageEntity.getTotalElements());
+    }
+    
+    /**
+     * 
+     * @param references
+     * @return
+     */
+	public Page<ProductSearchResponse> searchProductByRefOnly(List<String> references, int page) {
+		Page<ProductEntity> pageEntity = this.pr.searchProductByRefOnly(references, page);
+		List<ProductSearchResponse> productResponseList = this.convertPageEntityToProductSearchResponse(pageEntity);
+		return new PageImpl<>(productResponseList, pageEntity.getPageable(), pageEntity.getTotalElements());
+	}
+	
+	/**
+	 * Convert a Page of a ProductEntity to a ProductSearchResponse list
+	 * @param pageEntity
+	 * @return
+	 */
+	public List<ProductSearchResponse> convertPageEntityToProductSearchResponse(Page<ProductEntity> pageEntity) {
+		return pageEntity.getContent()
                 .stream()
                 .map(this.pm::toSearchResponse)
                 .collect(Collectors.toList());
-        return new PageImpl<>(productResponseList, pageEntity.getPageable(), pageEntity.getTotalElements());
-    }
+	}
 
     /**
      * Find the productEntity with his id. Transfet simple fields value from the

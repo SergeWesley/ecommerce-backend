@@ -42,6 +42,7 @@ public class ProductServiceClient implements ProductServicePort {
         return Boolean.TRUE.equals(exists);
     }
 
+
     @Override
     public List<Product> getProductsByPromotionId(Long promotionId) {
         try {
@@ -71,13 +72,14 @@ public class ProductServiceClient implements ProductServicePort {
     }
 
     @Override
-    public List<Product> getProductsByCriteria(List<String> categories, List<String> brands, boolean nearExpiration) {
+    public List<Product> getProductsByCriteria(List<String> categories, List<String> brands, String reference, boolean nearExpiration) {
         try {
             RestResponsePage<ProductSearchResponseDto> page = webClient.get()
                 .uri(uriBuilder -> uriBuilder
                     .path("/api/product/search")
                     .queryParamIfPresent("categories", Optional.ofNullable(categories))
                     .queryParamIfPresent("brands", Optional.ofNullable(brands))
+                    .queryParamIfPresent("reference", Optional.ofNullable(reference))
                     .queryParam("nearExpiration", nearExpiration)
                     .queryParam("page", 100)
                     .build()
@@ -94,6 +96,34 @@ public class ProductServiceClient implements ProductServicePort {
                 .map(mapper::toDomain)
                 .collect(Collectors.toList());
             
+            return products;
+        } catch (Exception e) {
+            return Collections.emptyList();
+        }
+    }
+
+    @Override
+    public List<Product> searchProductByRefOnly(List<String> refs){
+        try {
+            RestResponsePage<ProductSearchResponseDto> page = webClient.get()
+                    .uri(uriBuilder -> uriBuilder
+                            .path("/api/product/searchRefOnly")
+                            .queryParam("references", refs)
+                            .build()
+                    )
+                    .retrieve()
+                    .bodyToMono(new ParameterizedTypeReference<RestResponsePage<ProductSearchResponseDto>>() {})
+                    .block();
+
+
+            if (page == null || page.getContent() == null) {
+                return Collections.emptyList();
+            }
+
+            List<Product> products = page.getContent().stream()
+                    .map(mapper::toDomain)
+                    .collect(Collectors.toList());
+
             return products;
         } catch (Exception e) {
             return Collections.emptyList();

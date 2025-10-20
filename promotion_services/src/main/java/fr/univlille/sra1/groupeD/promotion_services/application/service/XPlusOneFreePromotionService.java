@@ -1,0 +1,50 @@
+package fr.univlille.sra1.groupeD.promotion_services.application.service;
+
+import fr.univlille.sra1.groupeD.promotion_services.domain.model.XPlusOneFreePromotion;
+import fr.univlille.sra1.groupeD.promotion_services.domain.port.XPlusOneFreePromotionRepository;
+import fr.univlille.sra1.groupeD.promotion_services.domain.port.external.ProductServicePort;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+/**
+ * Service pour la gestion des promotions "X+1 gratuit".
+ * Permet de créer, retrouver et lister ces promotions.
+ */
+public class XPlusOneFreePromotionService {
+
+    @Autowired
+    private XPlusOneFreePromotionRepository xPlusOneFreePromotionRepository;
+
+    @Autowired
+    private ProductServicePort productService;
+
+    /**
+     * Crée une promotion "X+1 gratuit".
+     * @param promo promotion à créer
+     * @return promotion créée
+     */
+    public XPlusOneFreePromotion createXPlusOneFreePromotion(XPlusOneFreePromotion promo) {
+        return this.xPlusOneFreePromotionRepository.save(promo);
+    }
+
+    /**
+     * Recherche une promotion "X+1 gratuit" par référence produit.
+     * @param productRef référence du produit
+     * @return promotion trouvée
+     */
+    public XPlusOneFreePromotion findByProductRef(String productRef) {
+        return xPlusOneFreePromotionRepository.findByProductRef(productRef).get();
+    }
+
+    /**
+     * Récupère toutes les promotions "X+1 gratuit" existantes.
+     * @return liste des promotions
+     */
+    public List<XPlusOneFreePromotion> findAll() {
+        return xPlusOneFreePromotionRepository.findAll();
+    }
+}

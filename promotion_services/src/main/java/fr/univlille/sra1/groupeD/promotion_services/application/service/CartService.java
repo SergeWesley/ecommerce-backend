@@ -1,12 +1,13 @@
 package fr.univlille.sra1.groupeD.promotion_services.application.service;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
 
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.Cart;
 
+import fr.univlille.sra1.groupeD.promotion_services.domain.model.Product;
+import fr.univlille.sra1.groupeD.promotion_services.domain.model.XPlusOneFreePromotion;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.marketing.SimplePromotion;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.SimplePromotionRepository;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.external.ProductServicePort;
@@ -16,6 +17,10 @@ import org.springframework.stereotype.Service;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.CartRepository;
 
 @Service
+/**
+ * Service pour la gestion des paniers (Cart).
+ * Permet de créer, récupérer et manipuler les paniers et leurs articles.
+ */
 public class CartService {
 
     @Autowired
@@ -30,20 +35,44 @@ public class CartService {
     @Autowired
     private ProductServicePort productServicePort;
 
+    @Autowired
+    private XPlusOneFreePromotionService xPlusOneFreePromotionService;
 
-
+    /**
+     * Récupère tous les paniers existants.
+     * @return liste des paniers
+     */
     public List<Cart> getAllCarts() {
-        return cartRepository.findAll();
-    }
+            /**
+             * Récupère tous les paniers existants.
+             * @return liste des paniers
+             */
+            return cartRepository.findAll();
+        }
 
+    /**
+     * Récupère un panier par son identifiant.
+     * @param id identifiant du panier
+     * @return panier correspondant ou vide si non trouvé
+     */
     public Optional<Cart> getCartById(Long id) {
         return cartRepository.findById(id);
     }
 
+    /**
+     * Crée un nouveau panier.
+     * @param cart panier à créer
+     * @return panier créé
+     */
     public Cart createCart(Cart cart) {
         return cartRepository.save(cart);
     }
 
+    /**
+     * Ajoute un article au panier.
+     * @param reference référence du produit
+     * @param idCart identifiant du panier
+     */
     public void addItem(String reference, Long idCart) {
         Cart cart = cartRepository.findById(idCart)
                 .orElseThrow(() -> new RuntimeException("Panier introuvable"));
@@ -55,12 +84,61 @@ public class CartService {
 
     }
 
+    /**
+     * Retire un article du panier.
+     * @param idProduct identifiant du produit
+     * @param idCart identifiant du panier
+     */
     public void removeItem(Long idProduct, Long idCart) {
 
     }
 
-    public Float getPrice(Integer idCart) {
-        return null; //TODO
+    /**
+     * Calcule le prix total du panier en tenant compte des promotions.
+     * @param idCart identifiant du panier
+     * @return prix total
+     */
+    public float getPrice(Long idCart) {
+        Cart cart = cartRepository.findById(idCart)
+                .orElseThrow(() -> new RuntimeException("Panier introuvable"));
+
+
+        float total = 0f;
+        Map<String, List<String>> groupedItems = cart.getItems().stream()
+                .collect(Collectors.groupingBy(item -> {
+                    int lastDash = item.lastIndexOf('-');
+                    return lastDash > 0 ? item.substring(0, lastDash) : item;
+                }));
+
+        // recupère le prix individuel et applique les eventuels promo
+        for (Map.Entry<String, List<String>> entry : groupedItems.entrySet()) {
+            String key = entry.getKey();               // ex: "PROD-YN"
+            List<String> items = entry.getValue();     // ex: ["PROD-YN-123", "PROD-YN-456"]
+
+            List<Product> products = this.productServicePort.searchProductByRefOnly(items);
+
+            //XPlusOneFreePromotion
+            XPlusOneFreePromotion xPromo = this.xPlusOneFreePromotionService.findByProductRef(key);
+            if (xPromo != null && products.size() > xPromo.getX()) {
+                Product cheapestProduct = Collections.min(products, Comparator.comparing(Product::getPrice));
+                products.remove(cheapestProduct);
+            }
+
+            for (Product p : products) {
+                total += p.getPrice();
+            }
+        }
+
+        // applique le spromo du Cart
+        for (SimplePromotion promoOnCart : cart.getSimplePromotions()){
+            if(promoOnCart.getDiscountValue() != null){
+                total -= promoOnCart.getDiscountValue().floatValue();
+            } else {
+                float discountPercentage = (promoOnCart.getDiscountPercentage().floatValue() - 100) / 100 ;
+                total = total * (1 - discountPercentage / 100);
+            }
+        }
+        return total;
     }
 
     public void soldCart(Integer idCart, Integer price) {

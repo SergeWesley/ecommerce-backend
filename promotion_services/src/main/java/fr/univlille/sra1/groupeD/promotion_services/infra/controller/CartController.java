@@ -15,46 +15,77 @@ import fr.univlille.sra1.groupeD.promotion_services.infra.dto.request.CartReques
 
 @RestController
 @RequestMapping("cart")
+/**
+ * Contrôleur REST pour la gestion des paniers et des opérations associées.
+ */
 public class CartController {
 
     @Autowired
     private CartService cartService;
 
-
     @Autowired
     private CartDtoMapper cartMapper;
 
     @GetMapping
+    /**
+     * Récupère tous les paniers.
+     * @return liste des paniers
+     */
     public List<Cart> getAllCarts() {
         return cartService.getAllCarts();
-    }
+        }
 
     @GetMapping("/{idCart}")
+    /**
+     * Récupère un panier par son identifiant.
+     * @param idCart identifiant du panier
+     * @return le panier correspondant
+     */
     public Cart getCartById(@PathVariable Long idCart) {
         return cartService.getCartById(idCart)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Cart not found with id " + idCart));
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Cart not found with id " + idCart));
     }
 
     @PostMapping
+    /**
+     * Crée un nouveau panier.
+     * @param cartRequest DTO du panier à créer
+     * @return le panier créé
+     */
     public Cart createCart(@RequestBody CartRequestDto cartRequest) {
         Cart cart = cartMapper.toDomain(cartRequest);
         return cartService.createCart(cart);
     }
 
     @PostMapping("/{idCart}/product/{reference}")
+    /**
+     * Ajoute un produit au panier.
+     * @param idCart identifiant du panier
+     * @param reference référence du produit à ajouter
+     */
     public void addItem(@PathVariable Long idCart, @PathVariable String  reference) {
         cartService.addItem(reference, idCart);
     }
 
     // Retirer un produit du panier
     @DeleteMapping("/{idCart}/product/{idProduct}")
+    /**
+     * Retire un produit du panier.
+     * @param idCart identifiant du panier
+     * @param idProduct identifiant du produit à retirer
+     */
     public void removeItem(@PathVariable Long idCart, @PathVariable Long idProduct) {
         cartService.removeItem(idProduct, idCart);
     }
 
     // Obtenir le prix total du panier
     @GetMapping("/{idCart}/price")
-    public Float getPrice(@PathVariable Integer idCart) {
+    /**
+     * Récupère le prix total du panier.
+     * @param idCart identifiant du panier
+     * @return prix total
+     */
+    public Float getPrice(@PathVariable Long idCart) {
         return cartService.getPrice(idCart);
     }
 

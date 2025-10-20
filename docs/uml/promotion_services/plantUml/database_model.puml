@@ -1,0 +1,177 @@
+@startuml promotion_services_database_model
+!define Table(name,desc) class name as "desc" << (T,#FFAAAA) >>
+!define primary_key(x) <b><color:red>PK: x</color></b>
+!define foreign_key(x) <color:blue>FK: x</color>
+!define unique(x) <color:green>UK: x</color>
+
+title Modèle de Données - Promotion Services Database Schema
+
+' ========================================
+' SCHEMA: promotions
+' ========================================
+
+package "Schema: promotions" {
+
+    entity "promotions" as promotions {
+        primary_key(id) : BIGINT <<generated>>
+        --
+        start_date : DATE
+        end_date : DATE
+        discount_percentage : DECIMAL
+        discount_value : DECIMAL
+    }
+
+    entity "promotions_cart" as promotions_cart {
+        primary_key(id) : BIGINT <<generated>>
+        --
+        foreign_key(panier_id) : BIGINT
+        foreign_key(simple_promotion_id) : BIGINT
+        spc_code : BIGINT
+        spc_code_remaining : INTEGER
+    }
+
+    entity "bulk_promotions" as bulk_promotions {
+        primary_key(id) : BIGINT <<FK to promotions>>
+        --
+        near_expiration : BOOLEAN
+    }
+
+    entity "bulk_promotions_categories" as bulk_promotions_categories {
+        foreign_key(bulk_promotion_entity_id) : BIGINT
+        --
+        categories : VARCHAR
+    }
+
+    entity "bulk_promotions_brands" as bulk_promotions_brands {
+        foreign_key(bulk_promotion_entity_id) : BIGINT
+        --
+        brands : VARCHAR
+    }
+
+    entity "bulk_promotions_product_refs" as bulk_promotions_product_refs {
+        foreign_key(bulk_promotion_entity_id) : BIGINT
+        --
+        product_refs : VARCHAR
+    }
+
+    entity "product_promotions" as product_promotions {
+        primary_key(id) : BIGINT <<FK to promotions>>
+    }
+
+    entity "product_promotions_product_refs" as product_promotions_product_refs {
+        foreign_key(product_promotion_entity_id) : BIGINT
+        --
+        product_refs : VARCHAR
+    }
+
+    entity "advanced_promotions" as advanced_promotions {
+        primary_key(id) : BIGINT <<FK to promotions>>
+    }
+
+    entity "advanced_promotions_product_refs" as advanced_promotions_product_refs {
+        foreign_key(advanced_promotion_entity_id) : BIGINT
+        --
+        product_refs : VARCHAR
+    }
+
+    entity "x_plus_one_free_promotions" as x_plus_one_free {
+        primary_key(id) : BIGINT <<FK to advanced_promotions>>
+        --
+        x : INTEGER
+    }
+
+    entity "second_at_percentage_promotions" as second_at_percentage {
+        primary_key(id) : BIGINT <<FK to advanced_promotions>>
+        --
+        x : INTEGER
+    }
+
+    entity "bundle_fixed_pirce_promotions" as bundle_fixed_price {
+        primary_key(id) : BIGINT <<FK to advanced_promotions>>
+        --
+        x : INTEGER
+        fixe_price : DECIMAL
+    }
+
+    entity "panier" as panier {
+        primary_key(id) : BIGINT <<generated>>
+        --
+        foreign_key(utilisateur_id) : BIGINT
+        items : SET<VARCHAR>
+    }
+
+}
+
+' ========================================
+' SCHEMA: auth
+' ========================================
+
+package "Schema: auth" {
+
+    entity "users" as users {
+        primary_key(id) : BIGINT <<generated>>
+        --
+        unique(username) : VARCHAR(50) <<NOT NULL>>
+        unique(email) : VARCHAR(100) <<NOT NULL>>
+        password : VARCHAR <<NOT NULL>>
+        role : VARCHAR(10) <<NOT NULL>>
+        created_at : TIMESTAMP <<NOT NULL>>
+    }
+
+    note right of users
+        Role ENUM: 
+        - ADMIN
+        - EMPLOYE
+        - CLIENT
+    end note
+
+}
+
+' ========================================
+' RELATIONS
+' ========================================
+
+' Inheritance: JOINED strategy
+promotions <|-- promotions_cart : extends
+promotions <|-- bulk_promotions : extends
+promotions <|-- product_promotions : extends
+promotions <|-- advanced_promotions : extends
+
+advanced_promotions <|-- x_plus_one_free : extends
+advanced_promotions <|-- second_at_percentage : extends
+advanced_promotions <|-- bundle_fixed_price : extends
+
+' Element Collections
+bulk_promotions ||--o{ bulk_promotions_categories
+bulk_promotions ||--o{ bulk_promotions_brands
+bulk_promotions ||--o{ bulk_promotions_product_refs
+
+product_promotions ||--o{ product_promotions_product_refs
+
+advanced_promotions ||--o{ advanced_promotions_product_refs
+
+' Many-to-Many: Panier <-> SimplePromotion
+panier "0..*" -- "0..*" promotions_cart
+promotions_cart "*" -- "1" promotions
+
+' Many-to-One: Panier -> User
+users ||--o{ panier
+
+legend right
+    <b>Stratégie d'Héritage:</b> JOINED
+    
+    <b>Schémas:</b>
+    - promotions: Tables des promotions
+    - auth: Tables d'authentification
+    
+    <b>Types de Promotions:</b>
+    1. SimplePromotion (code promo panier)
+    2. BulkPromotion (promo en masse)
+    3. ProductPromotion (promo sur produits)
+    4. AdvancedPromotion (promo avancées):
+       - XPlusOneFree (X+1 gratuit)
+       - SecondAtPercentage (2ème à X%)
+       - BundleFixedPrice (lot à prix fixe)
+endlegend
+
+@enduml
