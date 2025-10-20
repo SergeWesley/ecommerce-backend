@@ -34,11 +34,6 @@ public class AdvancedPromotionController {
     @Autowired
     private XPlusOneFreePromotionService  xPlusOneFreePromotionService;
 
-    @GetMapping
-    public void getAllAdvancedPromotions() {
-
-    }
-
     @GetMapping("/xplusonefree")
     public void getAllActiveXPlusOneFreePromotions() {
         this.xPlusOneFreePromotionService.findAll();

@@ -11,10 +11,8 @@ import lombok.experimental.SuperBuilder;
 @NoArgsConstructor
 @AllArgsConstructor
 @SuperBuilder
-public class XPlusOneFreePromotion extends AdvancedPromotion{
-
-    private Long id;
+public class XPlusOneFreePromotion extends Promotion { 
+    
     private Integer x;
-
 
 }
