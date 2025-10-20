@@ -12,6 +12,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/simplePromotion/")
+/**
+ * Contrôleur REST pour la gestion des promotions simples sur le panier.
+ */
 public class SimplePromotionController {
 
     @Autowired
@@ -21,6 +24,11 @@ public class SimplePromotionController {
     private SimplePromotionService simplePromotionService;
 
     @PostMapping("/onCart")
+    /**
+     * Ajoute une promotion simple sur le panier.
+     * @param simplePromotion DTO de la promotion à ajouter
+     * @return la promotion créée
+     */
     public SimplePromotion addSimplePromotion(@RequestBody SimplePromotionDto simplePromotion){
         SimplePromotion simplePromotionOnCart = simplePromotionMapper.toDomain(simplePromotion);
         return this.simplePromotionService.createSimplePromotion(simplePromotionOnCart);
