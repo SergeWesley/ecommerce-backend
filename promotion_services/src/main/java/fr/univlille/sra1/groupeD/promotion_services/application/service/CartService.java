@@ -1,6 +1,5 @@
 package fr.univlille.sra1.groupeD.promotion_services.application.service;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -18,6 +17,10 @@ import org.springframework.stereotype.Service;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.CartRepository;
 
 @Service
+/**
+ * Service pour la gestion des paniers (Cart).
+ * Permet de créer, récupérer et manipuler les paniers et leurs articles.
+ */
 public class CartService {
 
     @Autowired
@@ -35,20 +38,41 @@ public class CartService {
     @Autowired
     private XPlusOneFreePromotionService xPlusOneFreePromotionService;
 
-
-
+    /**
+     * Récupère tous les paniers existants.
+     * @return liste des paniers
+     */
     public List<Cart> getAllCarts() {
-        return cartRepository.findAll();
-    }
+            /**
+             * Récupère tous les paniers existants.
+             * @return liste des paniers
+             */
+            return cartRepository.findAll();
+        }
 
+    /**
+     * Récupère un panier par son identifiant.
+     * @param id identifiant du panier
+     * @return panier correspondant ou vide si non trouvé
+     */
     public Optional<Cart> getCartById(Long id) {
         return cartRepository.findById(id);
     }
 
+    /**
+     * Crée un nouveau panier.
+     * @param cart panier à créer
+     * @return panier créé
+     */
     public Cart createCart(Cart cart) {
         return cartRepository.save(cart);
     }
 
+    /**
+     * Ajoute un article au panier.
+     * @param reference référence du produit
+     * @param idCart identifiant du panier
+     */
     public void addItem(String reference, Long idCart) {
         Cart cart = cartRepository.findById(idCart)
                 .orElseThrow(() -> new RuntimeException("Panier introuvable"));
@@ -60,10 +84,20 @@ public class CartService {
 
     }
 
+    /**
+     * Retire un article du panier.
+     * @param idProduct identifiant du produit
+     * @param idCart identifiant du panier
+     */
     public void removeItem(Long idProduct, Long idCart) {
 
     }
 
+    /**
+     * Calcule le prix total du panier en tenant compte des promotions.
+     * @param idCart identifiant du panier
+     * @return prix total
+     */
     public float getPrice(Long idCart) {
         Cart cart = cartRepository.findById(idCart)
                 .orElseThrow(() -> new RuntimeException("Panier introuvable"));

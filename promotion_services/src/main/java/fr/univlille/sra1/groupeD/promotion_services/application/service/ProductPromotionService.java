@@ -13,6 +13,10 @@ import fr.univlille.sra1.groupeD.promotion_services.domain.port.external.Product
 import fr.univlille.sra1.groupeD.promotion_services.exception.ResourceNotFoundException;
 
 @Service
+/**
+ * Service pour la gestion des promotions produit (ProductPromotion).
+ * Permet de créer, récupérer et manipuler les promotions produit.
+ */
 public class ProductPromotionService extends PromotionService {
 
     private final ProductPromotionRepository productPromtotionRepository;
@@ -32,10 +36,19 @@ public class ProductPromotionService extends PromotionService {
         this.promotionEventPublisher = promotionEventPublisher;
     }
 
+    /**
+     * Récupère toutes les promotions produit actives.
+     * @return liste des promotions produit actives
+     */
     public List<ProductPromotion> getAllActiveProductPromotions() {
         return productPromtotionRepository.findAllActive();
     }
 
+    /**
+     * Crée une promotion produit et vérifie l'existence des références produits.
+     * @param productPromotion promotion à créer
+     * @return promotion créée
+     */
     public ProductPromotion createProductPromotion(ProductPromotion productPromotion) {
         List<String> productRefs = productPromotion.getProductRefs();
 
@@ -51,6 +64,11 @@ public class ProductPromotionService extends PromotionService {
         return saveProductPromotion;
     }
 
+    /**
+     * Récupère une promotion produit avec les produits associés.
+     * @param id identifiant de la promotion
+     * @return promotion avec produits
+     */
     public ProductPromotion getPromotionWithProducts(Long id) {
         ProductPromotion promotion = productPromtotionRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Promotion non trouvée : " + id));

@@ -11,6 +11,10 @@ import fr.univlille.sra1.groupeD.promotion_services.domain.port.SecondAtPercenta
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.external.ProductServicePort;
 
 @Service
+/**
+ * Service pour la gestion des promotions "2ème à pourcentage".
+ * Permet de créer et de retrouver ce type de promotion.
+ */
 public class SecondAtPercentagePromotionService {
 
     private final ProductServicePort productService;
@@ -27,6 +31,11 @@ public class SecondAtPercentagePromotionService {
         this.promotionEventPublisher = promotionEventPublisher;
     }
 
+    /**
+     * Crée une promotion "2ème à pourcentage" et associe les produits concernés.
+     * @param promotion promotion à créer
+     * @return promotion créée
+     */
     public SecondAtPercentagePromotion createSecondAtPercentagePromotion(SecondAtPercentagePromotion promotion) {
         List<String> productRefs = promotion.getProductRefs();
 

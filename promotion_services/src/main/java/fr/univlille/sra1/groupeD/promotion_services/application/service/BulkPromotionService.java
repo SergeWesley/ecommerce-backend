@@ -14,6 +14,10 @@ import fr.univlille.sra1.groupeD.promotion_services.domain.port.external.Product
 import fr.univlille.sra1.groupeD.promotion_services.exception.ResourceNotFoundException;
 
 @Service
+/**
+ * Service pour la gestion des promotions en lot (BulkPromotion).
+ * Permet de créer, récupérer et manipuler les promotions en lot.
+ */
 public class BulkPromotionService {
 
     private final BulkPromotionRepository bulkPromtotionRepository;
@@ -32,10 +36,19 @@ public class BulkPromotionService {
         this.productService = productServiceClient;
     }
 
+    /**
+     * Récupère toutes les promotions en lot actives.
+     * @return liste des promotions en lot actives
+     */
     public List<BulkPromotion> getAllActiveBulkPromotions() {
         return bulkPromtotionRepository.findAllActive();
     }
 
+    /**
+     * Crée une promotion en lot et associe les produits concernés.
+     * @param promotion promotion à créer
+     * @return promotion créée
+     */
     public BulkPromotion createBulkPromotion(BulkPromotion promotion) {
         List<Product> products = productService.getProductsByCriteria(
             promotion.getCategories(), 
@@ -55,6 +68,11 @@ public class BulkPromotionService {
         return savedBulkPromotion;
     }
 
+    /**
+     * Récupère une promotion en lot avec les produits associés.
+     * @param id identifiant de la promotion
+     * @return promotion avec produits
+     */
     public BulkPromotion getPromotionWithProducts(Long id) {
         BulkPromotion promotion = bulkPromtotionRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Promotion non trouvée : " + id));
