@@ -8,7 +8,7 @@ import java.util.Optional;
 public interface XforYAmountPromotionRepository {
     Optional<XforYAmountPromotion> findById(Long id);
 
-    Optional<XforYAmountPromotion> findByProductRef(String productRef);
+    Optional<XforYAmountPromotion> findByProductRefActive(String productRef);
 
     List<XforYAmountPromotion> findAll();
     XforYAmountPromotion save(XforYAmountPromotion xForYAmountPromotion);

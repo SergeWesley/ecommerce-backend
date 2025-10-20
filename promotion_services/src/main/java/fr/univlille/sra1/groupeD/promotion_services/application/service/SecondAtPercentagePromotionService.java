@@ -52,8 +52,8 @@ public class SecondAtPercentagePromotionService {
         return savedPromotion;
     }
 
-    public SecondAtPercentagePromotion findByProductRef(String productRef) {
-        return secondAtPercentagePromotionRepository.findByProductRef(productRef).orElse(null);
+    public SecondAtPercentagePromotion findByProductRefActive(String productRef) {
+        return secondAtPercentagePromotionRepository.findByProductRefActive(productRef).orElse(null);
     }
 
     public List<SecondAtPercentagePromotion> getAllActiveSecondAtPercentagePromotions() {

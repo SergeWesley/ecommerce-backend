@@ -4,11 +4,8 @@ import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import fr.univlille.sra1.groupeD.promotion_services.domain.model.Cart;
+import fr.univlille.sra1.groupeD.promotion_services.domain.model.*;
 
-import fr.univlille.sra1.groupeD.promotion_services.domain.model.Product;
-import fr.univlille.sra1.groupeD.promotion_services.domain.model.XPlusOneFreePromotion;
-import fr.univlille.sra1.groupeD.promotion_services.domain.model.XforYAmountPromotion;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.marketing.SimplePromotion;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.SimplePromotionRepository;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.external.ProductServicePort;
@@ -43,6 +40,9 @@ public class CartService {
 
     @Autowired
     private XforYAmountPromotionService xforYAmountPromotionService;
+
+    @Autowired
+    private SecondAtPercentagePromotionService secondAtPercentagePromotionService;
 
     /**
      * Récupère tous les paniers existants.
@@ -99,7 +99,7 @@ public class CartService {
      * @param idCart identifiant du panier
      * @return prix total
      */
-    private List<Product> appliedPromoOnCart(Cart cart) {
+    private Float getPriceOfProductsAfterSpecialPromo(Cart cart) {
         List<Product> productsToPay = new ArrayList<>();
 
         Map<String, List<String>> groupedItems = cart.getItems().stream()
@@ -116,7 +116,7 @@ public class CartService {
             List<Product> products = this.productServicePort.searchProductByRefOnly(items);
 
             //XPlusOneFreePromotion
-            XPlusOneFreePromotion xPromo = this.xPlusOneFreePromotionService.findByProductRef(key);
+            XPlusOneFreePromotion xPromo = this.xPlusOneFreePromotionService.findByProductRefActive(key);
             if (xPromo != null && products.size() > xPromo.getX()) {
                 Product cheapestProduct = Collections.min(products, Comparator.comparing(Product::getPrice));
                 cheapestProduct.setPrice(0f);
@@ -125,15 +125,22 @@ public class CartService {
 
                 int toRemove = Math.min(xPromo.getX(), products.size()); // éviter IndexOutOfBounds
                 for (int i = 0; i < toRemove; i++) {
-                    Product removed = products.removeFirst();
-                    productsToPay.add(removed);
+                    productsToPay.add(products.removeFirst());
                 }
             }
 
-            //TODO le 2e à X%, le moins cher des deux.
-
+            //SecondAtPercentagePromotion
+            SecondAtPercentagePromotion secondeAtPromo = this.secondAtPercentagePromotionService.findByProductRefActive(key);
+            if(secondeAtPromo != null && products.size() >= 2){
+                Product cheapestProduct = Collections.min(products, Comparator.comparing(Product::getPrice));
+                cheapestProduct.setPrice(cheapestProduct.getPrice() * (1 - (float) secondeAtPromo.getX() / 100));
+                productsToPay.add(cheapestProduct);
+                products.remove(cheapestProduct);
+                // Le suivant (le plus cher) reste à plein prix
+                productsToPay.add(products.removeFirst());
+            }
             //XforYAmountPromotion
-            XforYAmountPromotion xyPromo = this.xforYAmountPromotionService.findByProductRef(key);
+            XforYAmountPromotion xyPromo = this.xforYAmountPromotionService.findByProductRefActive(key);
             if (xPromo != null && products.size() >= xyPromo.getY()) {
                 int toRemove = Math.min(xPromo.getX(), products.size());
                 Product removed = products.removeFirst();
@@ -145,9 +152,13 @@ public class CartService {
                     productsToPay.add(removed);
                 }
             }
+            //on ajoute les derniers produits du groupe qui ont eu aucune promo
+            productsToPay.addAll(products);
 
         }
-        return productsToPay;
+        return (float) productsToPay.stream()
+                .mapToDouble(Product::getPrice)
+                .sum();
     }
 
     public float getPrice(Long idCart) {
@@ -162,32 +173,17 @@ public class CartService {
         }));
 
         // recupère le prix individuel et applique les eventuels promo
-        for (Map.Entry<String, List<String>> entry : groupedItems.entrySet()) {
-            String key = entry.getKey();               // ex: "PROD-YN"
-            List<String> items = entry.getValue();     // ex: ["PROD-YN-123", "PROD-YN-456"]
+        total = this.getPriceOfProductsAfterSpecialPromo(cart);
 
-            List<Product> products = this.productServicePort.searchProductByRefOnly(items);
 
-            //XPlusOneFreePromotion
-            XPlusOneFreePromotion xPromo = this.xPlusOneFreePromotionService.findByProductRef(key);
-            if (xPromo != null && products.size() > xPromo.getX()) {
-                Product cheapestProduct = Collections.min(products, Comparator.comparing(Product::getPrice));
-                products.remove(cheapestProduct);
-            }
-
-            for (Product p : products) {
-                total += p.getPrice();
-            }
-        }
-
-        // applique le spromo du Cart
+        // applique les promo du Cart
         if (cart.getSimplePromotions() != null) {
             for (SimplePromotion promoOnCart : cart.getSimplePromotions()) {
                 if(promoOnCart.getDiscountValue() != null){
                     total -= promoOnCart.getDiscountValue().floatValue();
                 } else {
-                    float discountPercentage = (promoOnCart.getDiscountPercentage().floatValue() - 100) / 100 ;
-                    total = total * (1 - discountPercentage / 100);
+                    int discountPercentage = promoOnCart.getDiscountPercentage().intValue() ;
+                    total = total * (1 - (float) discountPercentage / 100);
                 }
             }
         }

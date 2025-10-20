@@ -38,6 +38,6 @@ public interface SecondAtPercentagePromotionRepository {
      */
     List<SecondAtPercentagePromotion> findAllActive();
 
-    Optional<SecondAtPercentagePromotion> findByProductRef(String productRef);
+    Optional<SecondAtPercentagePromotion> findByProductRefActive(String productRef);
     
 }

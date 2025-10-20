@@ -31,8 +31,8 @@ public class XforYAmountPromotionAdapter implements XforYAmountPromotionReposito
     }
 
     @Override
-    public Optional<XforYAmountPromotion> findByProductRef(String productRef) {
-        return xforYAmountPromotionJpaRepository.findByProductRef(productRef) // la liste ne comporte qu'un seul element
+    public Optional<XforYAmountPromotion> findByProductRefActive(String productRef) {
+        return xforYAmountPromotionJpaRepository.findByProductRefActive(productRef) // la liste ne comporte qu'un seul element
             .stream()
             .findFirst()
             .map(mapper::toDomain);

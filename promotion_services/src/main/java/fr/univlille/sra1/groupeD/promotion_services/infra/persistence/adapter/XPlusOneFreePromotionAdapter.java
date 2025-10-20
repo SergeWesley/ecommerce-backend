@@ -31,8 +31,8 @@ public class XPlusOneFreePromotionAdapter implements XPlusOneFreePromotionReposi
     }
 
     @Override
-    public Optional<XPlusOneFreePromotion> findByProductRef(String productRef) {
-        return xPlusOneFreePromotionJpaRepository.findByProductRef(productRef) // la liste ne comporte qu'un seul element
+    public Optional<XPlusOneFreePromotion> findByProductRefActive(String productRef) {
+        return xPlusOneFreePromotionJpaRepository.findByProductRefActive(productRef) // la liste ne comporte qu'un seul element
             .stream()
             .findFirst()
             .map(mapper::toDomain);

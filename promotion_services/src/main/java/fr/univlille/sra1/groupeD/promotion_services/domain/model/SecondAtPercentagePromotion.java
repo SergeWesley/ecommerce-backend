@@ -9,5 +9,7 @@ import lombok.experimental.SuperBuilder;
 @Setter
 @NoArgsConstructor
 @SuperBuilder
-public class SecondAtPercentagePromotion extends Promotion {}
+public class SecondAtPercentagePromotion extends Promotion {
+    Integer x;
+}
     

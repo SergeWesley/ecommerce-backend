@@ -58,8 +58,8 @@ public class SecondAtPercentagePromotionRepositoryAdapter implements SecondAtPer
     }
 
     @Override
-    public Optional<SecondAtPercentagePromotion> findByProductRef(String productRef) {
-        return jpaRepository.findByProductRef(productRef)
+    public Optional<SecondAtPercentagePromotion> findByProductRefActive(String productRef) {
+        return jpaRepository.findByProductRefActive(productRef)
             .stream()
             .findFirst()
             .map(mapper::toDomain);
