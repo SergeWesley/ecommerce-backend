@@ -1,7 +1,5 @@
 package fr.univlille.sra1.groupeD.referencement_services.adapter.messaging.consumer;
 
-import static java.lang.Math.log;
-
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
