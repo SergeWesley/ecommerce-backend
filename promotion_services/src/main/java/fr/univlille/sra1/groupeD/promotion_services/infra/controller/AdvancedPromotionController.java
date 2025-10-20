@@ -2,6 +2,7 @@ package fr.univlille.sra1.groupeD.promotion_services.infra.controller;
 
 import java.util.List;
 
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -27,7 +28,7 @@ public class AdvancedPromotionController {
     private SecondAtPercentagePromotionService secondAtPercentagePromotionService;
 
     @Autowired
-    private SecondAtPercentagePromotionDtoMapper mapper;
+    private SecondAtPercentagePromotionDtoMapper secondAtPercentagePromotionDtoMapper;
 
     @Autowired
     private XPlusOneFreePromotionService  xPlusOneFreePromotionService;
@@ -65,10 +66,11 @@ public class AdvancedPromotionController {
     }
 
     @PostMapping("/secondatpercentage")
-    public SecondAtPercentagePromotion addSecondAtPercentagePromotion(@RequestBody SecondAtPercentagePromotionRequestDto dto) {
-        SecondAtPercentagePromotion promotion = mapper.toDomain(dto);
+    public SecondAtPercentagePromotion addSecondAtPercentagePromotion(@Valid @RequestBody SecondAtPercentagePromotionRequestDto dto) {
+        SecondAtPercentagePromotion promotion = secondAtPercentagePromotionDtoMapper.toDomain(dto);
         return this.secondAtPercentagePromotionService.addSecondAtPercentagePromotion(promotion);
     }
+    
 
     @GetMapping("/bundlefixedprice")
     public void getAllActiveBundleFixedPricePromotions() {

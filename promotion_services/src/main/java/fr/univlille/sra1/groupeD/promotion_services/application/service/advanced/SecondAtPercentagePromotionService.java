@@ -9,7 +9,6 @@ import fr.univlille.sra1.groupeD.promotion_services.domain.model.SecondAtPercent
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.PromotionEventPublisherPort;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.SecondAtPercentagePromotionRepository;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.external.ProductServicePort;
-import fr.univlille.sra1.groupeD.promotion_services.exception.ResourceNotFoundException;
 
 @Service
 public class SecondAtPercentagePromotionService {
@@ -30,18 +29,12 @@ public class SecondAtPercentagePromotionService {
 
     public SecondAtPercentagePromotion addSecondAtPercentagePromotion(SecondAtPercentagePromotion promotion) {
         List<String> productRefs = promotion.getProductRefs();
-        
-        if (productRefs == null || productRefs.isEmpty() || productRefs.size() > 1) {
-            throw new IllegalArgumentException("La liste des références de produits ne peut pas être vide ou contenir plusieurs éléments");
-        }
-        
-        String productRef = productRefs.get(0);
 
-        List<Product> products = productService.getProductsByCriteria(null, null, productRef, false);
+        List<Product> products = productService.getProductsByCriteria(null, null, productRefs.get(0), false);
         promotion.setProductRefs(
             products.stream()
-                .map(Product::getReference)
-                .toList()
+            .map(Product::getReference)
+            .toList()
         );
 
         SecondAtPercentagePromotion savedPromotion = secondAtPercentagePromotionRepository.save(promotion);
