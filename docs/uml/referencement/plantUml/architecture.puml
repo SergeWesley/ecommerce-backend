@@ -1,0 +1,373 @@
+@startuml
+skinparam dpi 50
+
+	' ========== PACKAGE adapter.controller ==========
+	
+package controler as "adapter.controller" {
+	
+	class ProductController {
+	
+		- productService: ProductService
+		
+		+ getProduct(Long id): ProductResponse
+		+ searchProduct(categories : List<String>, brands: List<String>, name: String, reference: String, promotionId: Long, page: int): Page<ProductSearchResponse>
+		+ searchProductByRefOnly(references: List<String>, page: int): Page<ProductSearchResponse>
+		+ modifyProduct(id: Long, productRequest: ProductRequest): boolean
+		+ addProduct(productRequest: ProductRequest): ProductEntity
+		+ existsByReference(reference: String) : boolean
+		+ existsById(productId: Long): boolean
+	
+	}
+	
+	class StockController {
+	
+		- stockService: StockService
+		
+		+ getExpiredStock(): List<StockResponse> 
+		+ updateStock(stockRequest: StockRequest): StockResposne
+		+ removeStock(id: Long)
+		+ removeStockByLot(lot: String)
+
+	}
+	
+	class OrderController {
+	
+		- orderService: OrderService
+		
+		+ getOrder(id: Long) : OrderResponse
+		+ add(orderRequest: OrderRequest) : boolean
+		+ validOrder(id: Long) : boolean
+		+ refuse(refusedProductRequests: List<RefusedProductRequest>) : List<RefusedProductResponse>
+	
+	}
+	
+	' ========== PACKAGE adapter.controller.messaging.consumer ==========
+	
+	package "messaging.consumer" {
+	
+		class PromotionEventConsumer {
+		
+			- productService: ProductService
+			
+			+ onPromotionCreated(event: PromotionCreatedEvent)
+			+ onPromotionDeleted(event: PromotionDeletedEvent) 
+			
+		}
+	
+	}
+	
+}
+
+
+' ========== PACKAGE domain ==========
+
+package domain {
+
+	package domain.service {
+	
+		hide fields
+	
+		class OrderDomainService {
+		
+			+ sortStocksByExpiration(stockList: List<Stock>): List<Stock>
+			+ consumeQuantityFromStocks(stocks: List<Stock>, qtytoConsume: int): int
+			+ hasTheWithdrawalDateLimitBeenPassed(withrawalDateLimit: Date): boolean
+		
+		}
+		
+		class ProductDomainService {
+		
+			+ transfertFieldsValuesFromSourceToTarget(target: Product, source: Product)
+			+ calculateDiscountedPriceByRate(price: float, discountRate: BigDecimal)
+			+ calculateDiscountedPriceByAmount(price: float, discountAmount: BigDecimal)
+		
+		}
+		
+		class StockDomainService {
+		
+			+ getExistingStock(stocks: List<Stock>, lot: String): Stock
+			+ getFilteredExpiredStocks(stocks: List<Stock>) : List<Stock>
+			+ addOrUpdateStock(product: Product, newStock: Stock, boolean updateExpirationDate)
+		
+		}
+	
+	}
+
+}
+
+
+' ========== PACKAGE application ==========
+
+package application {
+
+
+	' ========== PACKAGE application.mapper ==========
+
+	package mapper {
+	
+		hide fields
+		hide method
+		
+		interface CategoryMapper 
+		interface TypeMapper
+		interface StockMapper
+		interface ProductMapper
+		interface OrderMapper
+		interface OrderLineMapper
+	
+	}
+	
+	' ========== PACKAGE application.port ==========
+
+	package port {
+	
+		hide fields
+	
+		interface CategoryRepository {
+		
+			+ findById(id: Long): CategoryEntity
+			+ findByName(name: String): CategoryEntity
+		
+		}
+		
+		interface OrderLineRepository {
+		
+			+ findById(id: OrderLineId): OrderLineEntity
+		
+		}
+		
+		interface OrderRepository { 
+		
+			+ save(orderEntity: OrderEntity)
+			+ findById(id: Long): OrderEntity
+			+ configureOrderEntity(orderEntity: OrderEntity)
+		
+		}
+		
+		interface ProductRepository {
+		
+			+ findById(id: Long): ProductEntity
+			+ findByReference(reference: String): ProductEntity
+			+ hasEnoughStockForRequestedQty(productRef: String, requestQty: int)
+			+ searchProduct(categories: List<String>, brands: List<String>, name: String, reference: String, promotionId: Long, page: int): Page<ProductEntity>
+			+ searchProductByRefOnly(references: List<String>, page: int): Page<ProductEntity>
+			+ save(entity: ProductEntity): ProductEntity
+			+ modify(id: Long, request: ProductRequest): boolean
+			+ delete(id: Long)
+			+ mergeDetachedProductWithNewCategories(id: Long, detachedProduct: ProductEntity, newCategories: Set<CategoryEntity>): boolean
+		
+		}
+		
+		interface StockRepository {
+		
+			+ findAll(): List<StockEntity>
+			+ findById(id: Long): StockEntity
+			+ save(stock: StockEntity): StockEntity
+			+ deleteById(id: Long)
+			+ deleteByLot(lot: String)
+		
+		}		
+		
+	
+	}
+	
+	' ========== PACKAGE application.service ==========
+	
+	package service {
+	
+		class OrderService {
+		
+			- productRepository: ProductRepository
+			- orderLineRepository: OrderLineRepository
+			- orderRepository: OrderRepository
+			- orderMapper: OrderMapper
+			- stockMapper: StockMapper
+			- orderDomainService: OrderDomainService
+			
+			+ get(id: Long) : OrderResponse
+			+ add(orderRequest: OrderRequest): boolean
+			+ validOrder(id: Long): boolean
+			+ verifyStock(orderLineEntities: List<OrderLineEntity>) : boolean
+			+ processReturns(refusedProductRequests: List<RefusedProductRequest>): List<RefusedProductRequest>
+			+ restock(product: ProductEntity, qty: int)
+			+ consumeFromStock(product: ProductEntity, qty: int)
+		
+		}
+		
+		class ProductService {
+		
+			- productMapper: ProductMapper
+			- productRepository: ProductRepository
+			- categoryRepository: CategoryRepository
+			- productDomainService: ProductDomainService
+			
+			+ getProduct(id: Long): ProductResponse
+			+ searchProduct(categories: List<String>, brands: List<String>, name: String, reference: String, promotionId: Long, page: int): Page<ProductSearchResponse>
+			+ searchProductByRefOnly(references : List<String>, page: int): Page<ProductSearchResponse>
+			+ modifyProduct(id: Long, productRequest: ProductRequest): boolean
+			+ addProduct(productRequest: ProductRequest): ProductEntity
+			+ deleteProduct(id: Long)
+			+ findByReference(reference: String)
+			+ applyPromotionByReference(productReference: String, promotionId: Long, percent: BigDecimal, value: BigDecimal, from: LocalDate, to: LocalDate)
+			+ removePromotionByPromotionId(promotionId)
+					
+		}
+		
+		class StockService {
+		
+			- stockMapper: StockMapper
+			- productMapper: ProductMapper
+			- stockRepository: StockRepository
+			- productRepository: ProductRepository
+			- stockDomainService: StockDomainService
+			
+			+ getStock(Long: id): StockResponse
+			+ updateStock(request: StockRequest): StockResponse
+			+ removeStock(id: Long)
+			+ getExpiredStock(): List<StockResponse>
+			+ removeStockByLot(lot: String)
+		
+		}
+	
+	}
+	
+	
+
+}
+
+' ========== PACKAGE adapter ==========
+
+package adapter {
+	
+	' ========== PACKAGE adapter.repository ==========
+	
+	package repository {
+	
+		hide method
+		class CategoryRepositoryImpl implements application.port.CategoryRepository {
+			
+			- jpaRepo: CategoryJPARepository
+			
+		}
+			
+		class OrderLineRepositoryImpl implements application.port.OrderLineRepository {
+		
+			- jpaRepo: OrderLineJPARepository
+		
+		}
+		
+		class OrderRepositoryImpl implements application.port.OrderRepository {
+		
+			- jpaRepo: OrderJPARepository
+		
+		}
+		
+		class ProductRepositoryImpl implements application.port.ProductRepository {
+		
+			- jpaRepo: ProductJPARepository
+		
+		}
+		
+		class StockRepositoryImpl implements application.port.StockRepository {
+		
+			- jpaRepo: StockJPARepository
+		
+		}
+		
+		' ========== PACKAGE adapter.repository.jpaRepository ==========
+	
+		package jpaRepository {
+		
+			hide fields
+			
+			class ProductSpecifications  {
+			
+				+ {static} hasCategories(categories: List<String>): Specification<ProductEntity>
+				+ {static} hasBrands(brands: List<String>): Specification<ProductEntity>
+				+ {static} hasReferences(references: List<String>): Specification<ProductEntity>
+				+ {static} nameContains(name: String): Specification<ProductEntity>
+				+ {static} referenceStartsWith(reference: String): Specification<ProductEntity>
+				+ {static} hasAvailableForPurchase(): Specification<ProductEntity>
+				+ {static} hasPromotionId(promotionId: Long): Specification<ProductEntity>
+			
+			}
+			
+			interface CategoryJPARepository  {
+			
+				+ findByName(name: String): Optional<CategoryEntity>
+			
+			}
+			
+			interface OrderJPARepository  {
+			
+			}
+			
+			interface OrderLineJPARepository  {
+			
+			}
+			
+			interface ProductJPARepository  {
+			
+				+ findByReference(reference: String): Optional<ProductEntity>
+				+ hasEnoughStockForRequestedQty(productRef: String, requestedQty: int) : boolean
+			
+			}
+			
+			interface StockJPARepository {
+			
+				+ findByLot(lot: String): Optional<StockEntity>
+				
+			}
+			
+		}
+	
+	}
+
+}
+
+OrderController *-- OrderService
+ProductController *-- ProductService
+StockController *-- StockService
+
+OrderService *-- OrderDomainService
+ProductService *-- ProductDomainService
+StockService *-- StockDomainService
+
+StockService *-- StockMapper
+StockService *-- ProductMapper
+
+OrderService *-- application.port.ProductRepository 
+OrderService *-- application.port.OrderLineRepository 
+OrderService *-- application.port.OrderRepository 
+
+ProductService *-- application.port.ProductRepository
+ProductService *-- application.port.CategoryRepository
+
+StockService *-- application.port.StockRepository
+StockService *-- application.port.ProductRepository
+
+CategoryRepositoryImpl *-- CategoryJPARepository
+OrderRepositoryImpl *-- OrderJPARepository
+OrderLineRepositoryImpl *-- OrderLineJPARepository
+ProductRepositoryImpl *-- ProductJPARepository
+StockRepositoryImpl *-- StockJPARepository
+
+
+CategoryJPARepository <|-- org.springframework.data.jpa.repository.JpaRepository
+OrderJPARepository <|-- org.springframework.data.jpa.repository.JpaRepository
+OrderLineJPARepository <|-- org.springframework.data.jpa.repository.JpaRepository
+ProductJPARepository <|-- org.springframework.data.jpa.repository.JpaRepository
+StockJPARepository <|-- org.springframework.data.jpa.repository.JpaRepository
+
+OrderMapper -> OrderLineMapper
+ProductMapper -> StockMapper
+ProductMapper --> CategoryMapper
+ProductMapper --> TypeMapper
+
+
+
+
+
+
+
+@enduml 

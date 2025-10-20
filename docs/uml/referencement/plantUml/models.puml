@@ -1,5 +1,6 @@
 @startuml
 hide methods
+skinparam dpi 100
 
 ' ========== PACKAGE ENTITY ==========
 package entity {
@@ -222,6 +223,29 @@ package adapter.controller.response {
   ProductResponse "1" -- "0..*" CategoryResponse
   ProductResponse "1" -- "0..*" StockResponse
   OrderResponse "1" -- "0..*" OrderLineResponse
+}
+
+' ========== PACKAGE adapter.controller.messaging.dto ==========
+
+package adapter.controller.messaging.dto {
+
+	class PromotionCreatedEvent {
+	
+		- promotionId: Long,
+		- productRefs: List<String>
+		- startDate: LocalDate
+		- endDate: LocalDate
+		- discountPercentage: BigDecimal
+		- discountValue: BigDecimal
+		
+	}
+	
+	class PromotionDeletedEvent {
+    
+    	-promotionId: Long
+    
+}
+
 }
 
 @enduml
