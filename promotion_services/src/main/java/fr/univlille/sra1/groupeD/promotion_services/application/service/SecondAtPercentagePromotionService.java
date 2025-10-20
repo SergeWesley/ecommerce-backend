@@ -27,7 +27,7 @@ public class SecondAtPercentagePromotionService {
         this.promotionEventPublisher = promotionEventPublisher;
     }
 
-    public SecondAtPercentagePromotion addSecondAtPercentagePromotion(SecondAtPercentagePromotion promotion) {
+    public SecondAtPercentagePromotion createSecondAtPercentagePromotion(SecondAtPercentagePromotion promotion) {
         List<String> productRefs = promotion.getProductRefs();
 
         List<Product> products = productService.getProductsByCriteria(null, null, productRefs.get(0), false);

@@ -63,7 +63,7 @@ public class AdvancedPromotionController {
     @PostMapping("/secondatpercentage")
     public SecondAtPercentagePromotion addSecondAtPercentagePromotion(@Valid @RequestBody SecondAtPercentagePromotionRequestDto dto) {
         SecondAtPercentagePromotion promotion = secondAtPercentagePromotionDtoMapper.toDomain(dto);
-        return this.secondAtPercentagePromotionService.addSecondAtPercentagePromotion(promotion);
+        return this.secondAtPercentagePromotionService.createSecondAtPercentagePromotion(promotion);
     }
     
 
