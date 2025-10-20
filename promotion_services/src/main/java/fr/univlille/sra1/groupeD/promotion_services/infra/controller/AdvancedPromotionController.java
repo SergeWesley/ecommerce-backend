@@ -1,14 +1,34 @@
 package fr.univlille.sra1.groupeD.promotion_services.infra.controller;
 
+import java.util.List;
+
+import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 import fr.univlille.sra1.groupeD.promotion_services.application.service.XPlusOneFreePromotionService;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.XPlusOneFreePromotion;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import fr.univlille.sra1.groupeD.promotion_services.application.mapper.SecondAtPercentagePromotionDtoMapper;
+import fr.univlille.sra1.groupeD.promotion_services.application.service.advanced.SecondAtPercentagePromotionService;
+import fr.univlille.sra1.groupeD.promotion_services.domain.model.SecondAtPercentagePromotion;
+import fr.univlille.sra1.groupeD.promotion_services.infra.dto.request.SecondAtPercentagePromotionRequestDto;
+
 @RestController
 @RequestMapping("/promotion/advanced")
 public class AdvancedPromotionController {
 
+    @Autowired
+    private SecondAtPercentagePromotionService secondAtPercentagePromotionService;
+
+    @Autowired
+    private SecondAtPercentagePromotionDtoMapper secondAtPercentagePromotionDtoMapper;
 
     @Autowired
     private XPlusOneFreePromotionService  xPlusOneFreePromotionService;
@@ -35,19 +55,22 @@ public class AdvancedPromotionController {
     }
 
     @GetMapping("/secondatpercentage")
-    public void getAllActiveSecondAtPercentagePromotions() {
-
+    public List<SecondAtPercentagePromotion> getAllActiveSecondAtPercentagePromotions() {
+        return secondAtPercentagePromotionService.getAllActiveSecondAtPercentagePromotions();
     }
 
     @GetMapping("/secondatpercentage/{id}")
     public void getSecondAtPercentagePromotionById(@PathVariable Long id) {
 
+
     }
 
     @PostMapping("/secondatpercentage")
-    public void addSecondAtPercentagePromotion() {
-
+    public SecondAtPercentagePromotion addSecondAtPercentagePromotion(@Valid @RequestBody SecondAtPercentagePromotionRequestDto dto) {
+        SecondAtPercentagePromotion promotion = secondAtPercentagePromotionDtoMapper.toDomain(dto);
+        return this.secondAtPercentagePromotionService.addSecondAtPercentagePromotion(promotion);
     }
+    
 
     @GetMapping("/bundlefixedprice")
     public void getAllActiveBundleFixedPricePromotions() {

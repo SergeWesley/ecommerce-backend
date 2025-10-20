@@ -7,14 +7,16 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.experimental.SuperBuilder;
 
-@Getter
-@Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@Getter
+@Setter
+@SuperBuilder
 public class AdvancedPromotion {
 
-    private List<String> productsRef;//sera toujours peuplé d'un seul element
-    private LocalDate startDate;
-    private LocalDate endDate;
+    protected List<String> productRefs;//sera toujours peuplé d'un seul element
+    protected LocalDate startDate;
+    protected LocalDate endDate;
 }

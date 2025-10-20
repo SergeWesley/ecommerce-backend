@@ -38,6 +38,6 @@ public class BulkPromotionController {
 
     @DeleteMapping("/{id}")
     public void deleteBulkPromotion(@PathVariable Long id) {
-        bulkPromotionService.deleteBulkPromotion(id); 
+        bulkPromotionService.deleteBulkPromotion(id);   
     }
 }

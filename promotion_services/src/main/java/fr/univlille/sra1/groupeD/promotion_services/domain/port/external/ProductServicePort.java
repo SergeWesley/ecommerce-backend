@@ -30,7 +30,7 @@ public interface ProductServicePort {
      * @param nearExpiration si vrai, inclut seulement les produits proches de leur date de péremption
      * @return liste des produits correspondant aux critères
      */
-    List<Product> getProductsByCriteria(List<String> categories, List<String> brands, boolean nearExpiration);
+    List<Product> getProductsByCriteria(List<String> categories, List<String> brands, String reference, boolean nearExpiration);
 
     List<Product> searchProductByRefOnly(List<String> refs);
 }

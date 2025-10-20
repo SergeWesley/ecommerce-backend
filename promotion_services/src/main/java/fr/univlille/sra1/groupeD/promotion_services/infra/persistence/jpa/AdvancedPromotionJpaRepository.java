@@ -11,6 +11,6 @@ import fr.univlille.sra1.groupeD.promotion_services.infra.persistence.entity.Adv
 
 public interface AdvancedPromotionJpaRepository extends JpaRepository<AdvancedPromotionEntity, Long> { 
 
-    @Query("SELECT p FROM BulkPromotionEntity p WHERE :today BETWEEN p.startDate AND p.endDate")
+    @Query("SELECT p FROM AdvancedPromotionEntity p WHERE :today BETWEEN p.startDate AND p.endDate")
     List<AdvancedPromotionEntity> findActivePromotions(@Param("today") LocalDate today);  
 }

@@ -7,6 +7,7 @@ import fr.univlille.sra1.groupeD.promotion_services.application.mapper.BulkPromo
 import fr.univlille.sra1.groupeD.promotion_services.application.service.BulkPromotionService;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.BulkPromotion;
 import fr.univlille.sra1.groupeD.promotion_services.infra.dto.request.BulkPromotionRequestDto;
+import fr.univlille.sra1.groupeD.promotion_services.infra.messaging.dto.PromotionDeletedEvent;
 
 @Component
 public class BulkPromotionConsumer {
@@ -26,5 +27,10 @@ public class BulkPromotionConsumer {
     public void consumeCreate(BulkPromotionRequestDto dto) {
         BulkPromotion promotion = mapper.toDomain(dto);
         bulkPromotionService.createBulkPromotion(promotion);
+    }
+
+    @KafkaListener(topics = "promotion.bulk.delete", groupId = "promotion-service", containerFactory = "promotionDeletedKafkaListenerContainerFactory")
+    public void consumeDelete(PromotionDeletedEvent dto) {
+        bulkPromotionService.deleteBulkPromotion(dto.getPromotionId());
     }
 }
