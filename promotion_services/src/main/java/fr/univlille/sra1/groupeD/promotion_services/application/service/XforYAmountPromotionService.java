@@ -29,6 +29,4 @@ public class XforYAmountPromotionService {
     public List<XforYAmountPromotion> getAll() {
         return xforYAmountPromotionRepository.findAll();
     }
-
-
 }

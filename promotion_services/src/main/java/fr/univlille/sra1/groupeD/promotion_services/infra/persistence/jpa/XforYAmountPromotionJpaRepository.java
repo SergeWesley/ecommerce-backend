@@ -9,6 +9,6 @@ import java.util.List;
 
 public interface XforYAmountPromotionJpaRepository extends JpaRepository<XforYAmountPromotionEntity, Long> {
 
-    @Query("SELECT a FROM XforYAmountEntity a JOIN a.productRefs p WHERE p = :productRef")
+    @Query("SELECT a FROM XforYAmountPromotionEntity a JOIN a.productRefs p WHERE p = :productRef")
     List<XforYAmountPromotionEntity> findByProductRef(@Param("productRef") String productRef);
 }
