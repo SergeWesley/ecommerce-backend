@@ -18,7 +18,7 @@ import lombok.Setter;
 public class SecondAtPercentagePromotionRequestDto {
     
     @NotNull(message = "La liste de références produits ne peut pas être null")
-    @Size(min = 1, max = 1, message = "La promotion SecondAtPercentage ne peut contenir qu'une seule référence produit")
+    @Size(min = 1, max = 1, message = "La promotion SecondAtPercentage ne peut contenir qu'une seule famille référence produit")
     private List<String> productRefs; 
 
     private BigDecimal percentageDiscount;

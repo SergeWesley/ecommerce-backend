@@ -74,8 +74,8 @@ public class CartController {
      * @param idCart identifiant du panier
      * @param idProduct identifiant du produit à retirer
      */
-    public void removeItem(@PathVariable Long idCart, @PathVariable Long idProduct) {
-        cartService.removeItem(idProduct, idCart);
+    public void removeItem(@PathVariable Long idCart, @PathVariable String ref) {
+        cartService.removeItem(ref, idCart);
     }
 
     // Obtenir le prix total du panier
@@ -89,11 +89,6 @@ public class CartController {
         return cartService.getPrice(idCart);
     }
 
-    // Finaliser la vente
-    @PostMapping("/{idCart}/sold")
-    public void soldCart(@PathVariable Integer idCart, @RequestParam Integer price) {
-        // cartService.soldCart(idCart, price);
-    }
 
     @PostMapping("/{idCart}/addPromo")
     public void addPromo(@PathVariable Long idCart, @RequestParam Long promoCode) {

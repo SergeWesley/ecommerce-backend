@@ -1,20 +1,29 @@
 package fr.univlille.sra1.groupeD.promotion_services.application.service;
 
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.XforYAmountPromotion;
+import fr.univlille.sra1.groupeD.promotion_services.domain.port.PromotionEventPublisherPort;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.XforYAmountPromotionRepository;
+import fr.univlille.sra1.groupeD.promotion_services.domain.port.external.ProductServicePort;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
-public class XforYAmountPromotionService {
+public class XforYAmountPromotionService extends PromotionService {
 
     @Autowired
     private XforYAmountPromotionRepository xforYAmountPromotionRepository;
 
+    public XforYAmountPromotionService(ProductServicePort productServiceClient, PromotionEventPublisherPort promotionEventPublisherPort) {
+        super(productServiceClient, promotionEventPublisherPort);
+    }
+
     public XforYAmountPromotion createXPlusOneFreePromotion(XforYAmountPromotion promo) {
-        return this.xforYAmountPromotionRepository.save(promo);
+
+        XforYAmountPromotion savedPromotion = this.xforYAmountPromotionRepository.save(promo);
+        this.publishPromotionCreated(savedPromotion);
+        return savedPromotion;
     }
 
     public XforYAmountPromotion findByProductRefActive(String productRef) {

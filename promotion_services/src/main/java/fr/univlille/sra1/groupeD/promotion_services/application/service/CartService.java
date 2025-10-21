@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.CartRepository;
+import fr.univlille.sra1.groupeD.promotion_services.exception.ResourceConflictException;
 import fr.univlille.sra1.groupeD.promotion_services.exception.ResourceNotFoundException;
 
 @Service
@@ -44,6 +45,9 @@ public class CartService {
     @Autowired
     private SecondAtPercentagePromotionService secondAtPercentagePromotionService;
 
+    @Autowired
+    private UserService userService;
+
     /**
      * Récupère tous les paniers existants.
      * @return liste des paniers
@@ -67,7 +71,12 @@ public class CartService {
      * @return panier créé
      */
     public Cart createCart(Cart cart) {
+
+        if(!(this.userService.userExists(cart.getUser().getId()))) throw new ResourceNotFoundException("User with id " + cart.getUser().getId() + " does not exist.");
+
+
         return cartRepository.save(cart);
+
     }
 
     /**
@@ -80,7 +89,7 @@ public class CartService {
                 .orElseThrow(() -> new ResourceNotFoundException("Panier introuvable"));
 
         if(!(this.productServicePort.existsByReference(reference))) throw new ResourceNotFoundException("Produit introuvable");
-
+        if(cart.getItems().contains(reference))  throw new ResourceConflictException("Produit déjà présent dans le panier");
         cart.getItems().add(reference);
         this.cartRepository.save(cart);
     }
@@ -90,8 +99,11 @@ public class CartService {
      * @param idProduct identifiant du produit
      * @param idCart identifiant du panier
      */
-    public void removeItem(Long idProduct, Long idCart) {
-
+    public void removeItem(String reference, Long idCart) {
+        Cart cart = cartRepository.findById(idCart)
+                .orElseThrow(() -> new ResourceNotFoundException("Panier introuvable"));
+        cart.getItems().remove(reference);
+        this.cartRepository.save(cart);
     }
 
     /**
@@ -103,10 +115,10 @@ public class CartService {
         List<Product> productsToPay = new ArrayList<>();
 
         Map<String, List<String>> groupedItems = cart.getItems().stream()
-                .collect(Collectors.groupingBy(item -> {
-                    int lastDash = item.lastIndexOf('-');
-                    return lastDash > 0 ? item.substring(0, lastDash) : item;
-                }));
+            .collect(Collectors.groupingBy(item -> {
+                int lastDash = item.lastIndexOf('-');
+                return lastDash > 0 ? item.substring(0, lastDash) : item;
+            }));
 
         // recupère le prix individuel et applique les eventuels promo
         for (Map.Entry<String, List<String>> entry : groupedItems.entrySet()) {
@@ -139,10 +151,11 @@ public class CartService {
                 // Le suivant (le plus cher) reste à plein prix
                 productsToPay.add(products.removeFirst());
             }
+            
             //XforYAmountPromotion
             XforYAmountPromotion xyPromo = this.xforYAmountPromotionService.findByProductRefActive(key);
-            if (xPromo != null && products.size() >= xyPromo.getY()) {
-                int toRemove = Math.min(xPromo.getX(), products.size());
+            if (xPromo == null && xyPromo != null && products.size() >= xyPromo.getY()) {
+                int toRemove = Math.min(xyPromo.getX(), products.size());
                 Product removed = products.removeFirst();
                 removed.setPrice(xyPromo.getY());
                 productsToPay.add(removed);
@@ -174,7 +187,6 @@ public class CartService {
 
         // recupère le prix individuel et applique les eventuels promo
         total = this.getPriceOfProductsAfterSpecialPromo(cart);
-
 
         // applique les promo du Cart
         if (cart.getSimplePromotions() != null) {
