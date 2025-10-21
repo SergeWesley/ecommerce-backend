@@ -1,0 +1,23 @@
+package fr.univlille.sra1.groupeD.promotion_services.infra.dto.request;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+public class XPlusOneFreeRequestPromotionDto {
+
+    private List<String> productRefs; 
+    private BigDecimal x;
+    private LocalDate startDate;
+    private LocalDate endDate; 
+
+}

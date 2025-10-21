@@ -6,7 +6,6 @@ import org.springframework.stereotype.Service;
 
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.Product;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.SecondAtPercentagePromotion;
-import fr.univlille.sra1.groupeD.promotion_services.domain.model.XPlusOneFreePromotion;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.PromotionEventPublisherPort;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.SecondAtPercentagePromotionRepository;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.external.ProductServicePort;

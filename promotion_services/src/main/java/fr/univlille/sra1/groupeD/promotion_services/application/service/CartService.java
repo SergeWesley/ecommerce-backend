@@ -115,10 +115,10 @@ public class CartService {
         List<Product> productsToPay = new ArrayList<>();
 
         Map<String, List<String>> groupedItems = cart.getItems().stream()
-                .collect(Collectors.groupingBy(item -> {
-                    int lastDash = item.lastIndexOf('-');
-                    return lastDash > 0 ? item.substring(0, lastDash) : item;
-                }));
+            .collect(Collectors.groupingBy(item -> {
+                int lastDash = item.lastIndexOf('-');
+                return lastDash > 0 ? item.substring(0, lastDash) : item;
+            }));
 
         // recupère le prix individuel et applique les eventuels promo
         for (Map.Entry<String, List<String>> entry : groupedItems.entrySet()) {
@@ -151,6 +151,7 @@ public class CartService {
                 // Le suivant (le plus cher) reste à plein prix
                 productsToPay.add(products.removeFirst());
             }
+            
             //XforYAmountPromotion
             XforYAmountPromotion xyPromo = this.xforYAmountPromotionService.findByProductRefActive(key);
             if (xPromo != null && products.size() >= xyPromo.getY()) {
@@ -186,7 +187,6 @@ public class CartService {
 
         // recupère le prix individuel et applique les eventuels promo
         total = this.getPriceOfProductsAfterSpecialPromo(cart);
-
 
         // applique les promo du Cart
         if (cart.getSimplePromotions() != null) {

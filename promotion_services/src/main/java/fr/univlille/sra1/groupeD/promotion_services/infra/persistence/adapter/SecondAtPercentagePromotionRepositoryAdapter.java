@@ -27,14 +27,15 @@ public class SecondAtPercentagePromotionRepositoryAdapter implements SecondAtPer
 
     @Override
     public Optional<SecondAtPercentagePromotion> findById(Long id) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'findById'");
+        return jpaRepository.findById(id)
+            .map(mapper::toDomain);
     }
 
     @Override
     public List<SecondAtPercentagePromotion> findAll() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'findAll'");
+        return jpaRepository.findAll().stream()
+            .map(mapper::toDomain)
+            .toList();
     }
 
     @Override
