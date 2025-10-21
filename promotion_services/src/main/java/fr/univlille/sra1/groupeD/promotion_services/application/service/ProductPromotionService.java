@@ -30,7 +30,7 @@ public class ProductPromotionService extends PromotionService {
         ProductServicePort productServiceClient,
         PromotionEventPublisherPort promotionEventPublisher
     ) {
-        super(productServiceClient);
+        super(productServiceClient, promotionEventPublisher);
         this.productPromtotionRepository = productPromtotionRepository;
         this.productService = productServiceClient;
         this.promotionEventPublisher = promotionEventPublisher;
