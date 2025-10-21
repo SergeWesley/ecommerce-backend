@@ -1,5 +1,7 @@
 package fr.univlille.sra1.groupeD.promotion_services.infra.messaging.adapter.consumer;
 
+import fr.univlille.sra1.groupeD.promotion_services.application.service.UserService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
@@ -10,6 +12,9 @@ import fr.univlille.sra1.groupeD.promotion_services.infra.dto.request.CartReques
 
 @Component
 public class CartConsumer {
+
+    @Autowired
+    private UserService userService;
 
     private final CartService cartService;
     private final CartDtoMapper mapper;
@@ -25,6 +30,8 @@ public class CartConsumer {
     @KafkaListener(topics = "cart.create", groupId = "cart-service", containerFactory = "cartKafkaListenerContainerFactory")
     public void consumeCreate(CartRequestDto cartRequestDto) {
         Cart cart = mapper.toDomain(cartRequestDto);
+        if(!(this.userService.userExists(cart.getUser().getId()))) throw new IllegalArgumentException("User with id " + cart.getUser().getId() + " does not exist.");
+
         cartService.createCart(cart);
     }
 }
