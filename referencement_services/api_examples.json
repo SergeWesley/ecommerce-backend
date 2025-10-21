@@ -1,0 +1,134 @@
+{
+  "baseUrl": "http://localhost:8081",
+  "examples": [
+    {
+      "name": "Get product by id (example)",
+      "method": "GET",
+      "url": "/api/product/1",
+      "headers": {},
+      "description": "Récupère le produit dont l'id est 1 (id d'exemple)."
+    },
+    {
+      "name": "Search products",
+      "method": "GET",
+      "url": "/api/product/search?name=Yaourt&page=0",
+      "headers": {},
+      "description": "Recherche de produits contenant 'Yaourt' dans le nom."
+    },
+    {
+      "name": "Search products by references",
+      "method": "GET",
+      "url": "/api/product/searchRefOnly?references=PROD-YN-001&references=PROD-PP-003&page=0",
+      "headers": {},
+      "description": "Recherche par références (liste)."
+    },
+    {
+      "name": "Add product",
+      "method": "POST",
+      "url": "/api/product/add",
+      "headers": { "Content-Type": "application/json" },
+      "description": "Ajoute un nouveau produit.",
+      "body": {
+        "reference": "PROD-NEW-100",
+        "name": "Nouveau produit",
+        "price": 4.5,
+        "categories": [{ "name": "Épicerie" }],
+        "type": "Classic"
+      }
+    },
+    {
+      "name": "Modify product",
+      "method": "PUT",
+      "url": "/api/product/modify/1",
+      "headers": { "Content-Type": "application/json" },
+      "description": "Modifie le produit d'id 1.",
+      "body": {
+        "reference": "PROD-YN-001",
+        "name": "Yaourt nature - modifié",
+        "price": 1.09,
+        "categories": [{ "name": "Produits laitiers" }],
+        "type": "PERISHABLE"
+      }
+    },
+    {
+      "name": "Delete product",
+      "method": "DELETE",
+      "url": "/api/product/delete/1",
+      "headers": {},
+      "description": "Supprime le produit d'id 1."
+    },
+    {
+      "name": "Check product exists by reference",
+      "method": "GET",
+      "url": "/api/product/exists/reference/PROD-YN-001",
+      "headers": {},
+      "description": "Vérifie si la référence existe."
+    },
+    {
+      "name": "Get order",
+      "method": "GET",
+      "url": "/api/order/1",
+      "headers": {},
+      "description": "Récupère la commande numéro 1 (exemple)."
+    },
+    {
+      "name": "Add order",
+      "method": "POST",
+      "url": "/api/order/add",
+      "headers": { "Content-Type": "application/json" },
+      "description": "Crée une commande.",
+      "body": { "orderLines": [ { "productName": "Yaourt nature", "productRef": "PROD-YN-001", "qty": 2 } ] }
+    },
+    {
+      "name": "Validate order",
+      "method": "PATCH",
+      "url": "/api/order/1/valid",
+      "headers": {},
+      "description": "Valide la commande 1."
+    },
+    {
+      "name": "Refuse products (returns)",
+      "method": "POST",
+      "url": "/api/order/refuse",
+      "headers": { "Content-Type": "application/json" },
+      "description": "Signale des produits refusés/retours.",
+      "body": [ { "numero": 1, "productRef": "PROD-YN-001", "qty": 1 } ]
+    },
+    {
+      "name": "Get stock",
+      "method": "GET",
+      "url": "/api/stock/1",
+      "headers": {},
+      "description": "Récupère l'enregistrement de stock d'id 1 (exemple)."
+    },
+    {
+      "name": "Get expired stocks",
+      "method": "GET",
+      "url": "/api/stock/expired",
+      "headers": {},
+      "description": "Liste des stocks expirés."
+    },
+    {
+      "name": "Update stock",
+      "method": "POST",
+      "url": "/api/stock/update",
+      "headers": { "Content-Type": "application/json" },
+      "description": "Met à jour un stock ou ajoute un nouvel enregistrement.",
+      "body": { "productReference": "PROD-YN-001", "qty": 120, "expirationDate": "2025-12-15T00:00:00.000+0000", "lot": "LOT-PROD-YN-001-001", "updateExpirationDate": true }
+    },
+    {
+      "name": "Delete stock by id",
+      "method": "DELETE",
+      "url": "/api/stock/delete/id/1",
+      "headers": {},
+      "description": "Supprime un stock par id."
+    },
+    {
+      "name": "Delete stock by lot",
+      "method": "DELETE",
+      "url": "/api/stock/delete/lot/LOT-PROD-YN-001-001",
+      "headers": {},
+      "description": "Supprime les stocks du lot spécifié."
+    }
+  ]
+}
