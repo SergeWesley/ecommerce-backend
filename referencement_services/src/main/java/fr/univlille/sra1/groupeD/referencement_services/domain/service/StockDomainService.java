@@ -38,29 +38,53 @@ public class StockDomainService {
 				stock.getExpirationDate() != null && stock.getExpirationDate().before(new Date())))
 				.collect(Collectors.toList());
 	}
-	
-	/**
-	 * Update the qty of the stock. 
-	 * If updateExpirationDate is true, we update the expirationDate.
-	 * @param product
-	 * @param newStock
-	 * @param updateExpirationDate
-	 */
-    public void addOrUpdateStock(Product product, Stock newStock, boolean updateExpirationDate) {
-        Optional<Stock> existingStockOpt = product.getStock().stream()
-                .filter(s -> s.getLot().equals(newStock.getLot()))
-                .findFirst();
+    
+    /**
+     * Update Stock
+     * if reduce = true so reduce quantity of stock otherwise improve quantity
+     * if updateExpirationDate = true, change expiration date
+     * @param product
+     * @param newStock
+     * @param updateExpirationDate
+     * @param isReduce
+     */
+    public void updateStock(Stock stock, Stock newStock, boolean updateExpirationDate, boolean isReduce) {
+        updateStockQty(newStock, stock, isReduce);
 
-        if (existingStockOpt.isPresent()) {
-            Stock existingStock = existingStockOpt.get();
-            existingStock.setQty(existingStock.getQty() + newStock.getQty());
-
-            if (updateExpirationDate && newStock.getExpirationDate() != null) {
-                existingStock.setExpirationDate(newStock.getExpirationDate());
-            }
-        } else {
-            product.getStock().add(newStock);
+        if (updateExpirationDate && newStock.getExpirationDate() != null) {
+        	stock.setExpirationDate(newStock.getExpirationDate());
         }
     }
+
+	/**
+	 * 
+	 * @param newStock
+	 * @param existingStock
+	 */
+	public void updateStockQty(Stock newStock, Stock existingStock, boolean isReduce) {
+		if (isReduce) {
+			existingStock.setQty(existingStock.getQty() - newStock.getQty());
+		}
+		else {
+			existingStock.setQty(existingStock.getQty() + newStock.getQty());
+		}
+	}
+    
+    public void addStock(Product product, Stock newStock) {
+    	Optional<Stock> existingStockOpt = this.getExistingStockOpt(product, newStock);
+    	
+    	if (existingStockOpt.isPresent()) {
+    		throw new IllegalArgumentException("Stock already present");
+    	}
+    	product.getStock().add(newStock);
+    }
+    
+    public Optional<Stock> getExistingStockOpt(Product product, Stock newStock) {
+    	Optional<Stock> existingStock = product.getStock().stream()
+                .filter(s -> s.getLot().equals(newStock.getLot()))
+                .findFirst();
+    	return existingStock;
+    }
+    
 	
 }

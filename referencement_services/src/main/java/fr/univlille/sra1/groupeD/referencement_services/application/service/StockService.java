@@ -1,21 +1,17 @@
 package fr.univlille.sra1.groupeD.referencement_services.application.service;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
 import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.StockRequest;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.UpdateStockRequest;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.response.StockResponse;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.ProductEntity;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.StockEntity;
-import fr.univlille.sra1.groupeD.referencement_services.application.mapper.ProductMapper;
 import fr.univlille.sra1.groupeD.referencement_services.application.mapper.StockMapper;
 import fr.univlille.sra1.groupeD.referencement_services.application.port.ProductRepository;
 import fr.univlille.sra1.groupeD.referencement_services.application.port.StockRepository;
-import fr.univlille.sra1.groupeD.referencement_services.domain.model.Product;
 import fr.univlille.sra1.groupeD.referencement_services.domain.model.Stock;
 import fr.univlille.sra1.groupeD.referencement_services.domain.service.StockDomainService;
 import jakarta.transaction.Transactional;
@@ -23,18 +19,15 @@ import jakarta.transaction.Transactional;
 @Service
 public class StockService {
 	private final StockMapper sm;
-	private final ProductMapper pm;		
 	private final StockRepository sr;
 	private final ProductRepository pr;
 	private final StockDomainService stockDomainService;
 		
 	public StockService(StockMapper sm, 
-			ProductMapper pm,
 			StockRepository sr, 
 			ProductRepository pr,
             StockDomainService stockDomainService) {
 			this.sm = sm;
-			this.pm = pm;
 			this.sr = sr;
 			this.pr = pr;
 			this.stockDomainService = stockDomainService;
@@ -58,38 +51,16 @@ public class StockService {
 	 * @return
 	 */
 	@Transactional
-	public StockResponse updateStock(StockRequest request) {
-        ProductEntity productEntity = this.pr.findByReference(request.productReference);
-        Product product = this.pm.toDomainWithStock(productEntity, this.sm);
-
-        Stock newStock = this.sm.toDomain(request);
-        newStock.setProduct(product);
-
-        stockDomainService.addOrUpdateStock(product, newStock, request.updateExpirationDate);
-
-        Map<String, StockEntity> existingStocksByLot = productEntity.getStock().stream()
-                .collect(Collectors.toMap(StockEntity::getLot, s -> s));
-
-        List<StockEntity> updatedEntities = new ArrayList<>();
-
-        for (Stock stock : product.getStock()) {
-            StockEntity entity;
-
-            if (existingStocksByLot.containsKey(stock.getLot())) {
-                entity = existingStocksByLot.get(stock.getLot());
-                entity.setQty(stock.getQty());
-                entity.setExpirationDate(stock.getExpirationDate());
-            } else {
-                entity = this.sm.toEntity(stock);
-                entity.setProduct(productEntity);
-            }
-
-            updatedEntities.add(entity);
-        }
-
-        productEntity.getStock().clear();
-        productEntity.getStock().addAll(updatedEntities);
-        this.pr.save(productEntity);
+	public StockResponse updateStock(UpdateStockRequest request) {
+		StockEntity stockEntity = this.sr.findByLot(request.lot);
+		Stock stock = this.sm.toDomain(stockEntity);
+		Stock newStock = this.sm.toDomain(request);
+        this.stockDomainService.updateStock(stock, newStock,request.updateExpirationDate, request.isReduce);
+        
+       stockEntity.setExpirationDate(stock.getExpirationDate());
+       stockEntity.setQty(stock.getQty());
+        
+        this.sr.save(stockEntity);
         return this.sm.toResponse(newStock);
 	}
 
@@ -118,6 +89,21 @@ public class StockService {
 
 	public void removeStockByLot(String lot) {
 		this.sr.deleteByLot(lot);
+	}
+
+	/**
+	 * add a stock in the product stocks list 
+	 * @param request
+	 * @return
+	 */
+	public StockResponse add(StockRequest request) {
+		ProductEntity productEntity = this.pr.findByReference(request.productReference);
+		StockEntity stockEntity = this.sm.toEntity(request);
+		stockEntity.setProduct(productEntity);
+		productEntity.getStock().add(stockEntity);
+        this.pr.save(productEntity);
+        
+        return this.sm.toResponse(stockEntity);
 	}
 
 }
