@@ -5,8 +5,6 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.*;
-
-import fr.univlille.sra1.groupeD.promotion_services.domain.model.marketing.SimplePromotion;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.SimplePromotionRepository;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.external.ProductServicePort;
 
@@ -71,12 +69,8 @@ public class CartService {
      * @return panier créé
      */
     public Cart createCart(Cart cart) {
-
         if(!(this.userService.userExists(cart.getUser().getId()))) throw new ResourceNotFoundException("User with id " + cart.getUser().getId() + " does not exist.");
-
-
         return cartRepository.save(cart);
-
     }
 
     /**
@@ -174,6 +168,12 @@ public class CartService {
             .sum();
     }
 
+    /**
+     * Calcule le prix total du panier en tenant compte des promotions du panier et des produits.
+     * @param idCart identifiant du panier
+     * @return prix total du panier
+     * @throws ResourceNotFoundException si le panier n'est pas trouvé
+     */
     public float getPrice(Long idCart) {
         Cart cart = cartRepository.findById(idCart)
             .orElseThrow(() -> new ResourceNotFoundException("Panier introuvable"));
@@ -202,6 +202,12 @@ public class CartService {
         return total;
     }
 
+    /**
+     * Ajoute une promotion simple au panier.
+     * @param idCart identifiant du panier
+     * @param promoCode code de la promotion
+     * @throws ResourceNotFoundException si le panier ou la promotion n'est pas trouvée
+     */
     public void addPromoOnCart(Long idCart, Long promoCode) {
         SimplePromotion simplePromotion = this.simplePromotionService.findByCode(promoCode);
         if(simplePromotion.getCodeRemaining() < 0) throw new ResourceNotFoundException("Promo indisponible");
@@ -235,5 +241,4 @@ public class CartService {
         cartRepository.save(cart);
         promotionRepository.save(simplePromotion);
     }
-  
 }

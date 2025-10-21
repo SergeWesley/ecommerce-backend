@@ -1,6 +1,5 @@
 package fr.univlille.sra1.groupeD.promotion_services.domain.model;
 
-import fr.univlille.sra1.groupeD.promotion_services.domain.model.marketing.SimplePromotion;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

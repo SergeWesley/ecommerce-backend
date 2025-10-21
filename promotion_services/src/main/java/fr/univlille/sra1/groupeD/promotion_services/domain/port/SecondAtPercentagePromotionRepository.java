@@ -27,12 +27,6 @@ public interface SecondAtPercentagePromotionRepository {
     SecondAtPercentagePromotion save(SecondAtPercentagePromotion secondAtPercentagePromotion);
 
     /**
-     * Supprime une promotion "2ème à pourcentage" par son identifiant.
-     * @param id identifiant de la promotion à supprimer
-     */
-    void deleteById(Long id);
-
-    /**
      * Retourne toutes les promotions "2ème à pourcentage" actives.
      * @return liste des promotions actives
      */

@@ -3,7 +3,7 @@ package fr.univlille.sra1.groupeD.promotion_services;
 import fr.univlille.sra1.groupeD.promotion_services.application.service.*;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.Cart;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.Product;
-import fr.univlille.sra1.groupeD.promotion_services.domain.model.marketing.SimplePromotion;
+import fr.univlille.sra1.groupeD.promotion_services.domain.model.SimplePromotion;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.CartRepository;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.SimplePromotionRepository;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.external.ProductServicePort;

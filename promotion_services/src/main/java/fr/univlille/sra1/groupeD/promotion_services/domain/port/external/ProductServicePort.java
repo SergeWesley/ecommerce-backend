@@ -4,6 +4,10 @@ import java.util.List;
 
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.Product;
 
+/**
+ * Port d'accès aux services produits externes.
+ * Définit les opérations disponibles pour interagir avec les produits.
+ */
 public interface ProductServicePort {
 
     /**
@@ -32,5 +36,10 @@ public interface ProductServicePort {
      */
     List<Product> getProductsByCriteria(List<String> categories, List<String> brands, String reference, boolean nearExpiration);
 
+    /**
+     * Recherche les produits uniquement par leurs références.
+     * @param refs liste des références produits
+     * @return liste des produits trouvés
+     */
     List<Product> searchProductByRefOnly(List<String> refs);
 }

@@ -59,6 +59,11 @@ public class XPlusOneFreePromotionService extends PromotionService {
         return xPlusOneFreePromotionRepository.findAll();
     }
 
+    /**
+     * Recherche une promotion "X+1 gratuit" par son identifiant.
+     * @param id identifiant de la promotion
+     * @return promotion trouvée ou null si non trouvée
+     */
     public XPlusOneFreePromotion findById(Long id) {
         return xPlusOneFreePromotionRepository.findById(id).orElse(null);
     }

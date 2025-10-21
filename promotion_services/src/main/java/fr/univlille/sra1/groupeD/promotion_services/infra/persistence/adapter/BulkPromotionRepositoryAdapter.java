@@ -14,6 +14,10 @@ import fr.univlille.sra1.groupeD.promotion_services.infra.persistence.jpa.BulkPr
 import fr.univlille.sra1.groupeD.promotion_services.infra.persistence.mapper.BulkPromotionMapper;
 
 @Repository
+/**
+ * Adaptateur du repository pour la gestion des promotions en lot (BulkPromotion).
+ * Permet de faire le lien entre la couche JPA et le domaine.
+ */
 public class BulkPromotionRepositoryAdapter implements BulkPromotionRepository {
 
     private BulkPromotionJpaRepository bulkPromotionJpaRepository;
@@ -26,12 +30,21 @@ public class BulkPromotionRepositoryAdapter implements BulkPromotionRepository {
     }
 
     @Override
+    /**
+     * Recherche une promotion en lot par son identifiant.
+     * @param id identifiant de la promotion
+     * @return promotion trouvée ou vide si non trouvée
+     */
     public Optional<BulkPromotion> findById(Long id) {
         return bulkPromotionJpaRepository.findById(id)
             .map(mapper::toDomain);
     }
 
     @Override
+    /**
+     * Récupère toutes les promotions en lot.
+     * @return liste des promotions en lot
+     */
     public List<BulkPromotion> findAll() {
         return bulkPromotionJpaRepository.findAll().stream()
             .map(mapper::toDomain)
@@ -39,6 +52,11 @@ public class BulkPromotionRepositoryAdapter implements BulkPromotionRepository {
     }
 
     @Override
+    /**
+     * Sauvegarde une promotion en lot.
+     * @param bulkPromotion promotion à sauvegarder
+     * @return promotion sauvegardée
+     */
     public BulkPromotion save(BulkPromotion bulkPromotion) {
         BulkPromotionEntity entity = mapper.toEntity(bulkPromotion);
         BulkPromotionEntity savedEntity = bulkPromotionJpaRepository.save(entity);
@@ -46,11 +64,19 @@ public class BulkPromotionRepositoryAdapter implements BulkPromotionRepository {
     }
 
     @Override
+    /**
+     * Supprime une promotion en lot par son identifiant.
+     * @param id identifiant de la promotion à supprimer
+     */
     public void deleteById(Long id) {
         bulkPromotionJpaRepository.deleteById(id);
     }
 
     @Override
+    /**
+     * Récupère toutes les promotions en lot actives à la date courante.
+     * @return liste des promotions en lot actives
+     */
     public List<BulkPromotion> findAllActive() {
         return bulkPromotionJpaRepository.findActivePromotions(LocalDate.now()).stream()
             .map(mapper::toDomain)
