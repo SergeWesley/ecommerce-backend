@@ -32,7 +32,7 @@ public class XPlusOneFreePromotionService extends PromotionService{
      * @return promotion créée
      */
     public XPlusOneFreePromotion createXPlusOneFreePromotion(XPlusOneFreePromotion promo) {
-        if(this.productRefExists(promo.getProductRefs().getFirst())) throw new ResourceNotFoundException("Product does not exist");
+        if(!this.productRefExists(promo.getProductRefs().getFirst())) throw new ResourceNotFoundException("Product does not exist");
 
         XPlusOneFreePromotion promotion = this.xPlusOneFreePromotionRepository.save(promo);
         this.publishPromotionCreated(promotion);
