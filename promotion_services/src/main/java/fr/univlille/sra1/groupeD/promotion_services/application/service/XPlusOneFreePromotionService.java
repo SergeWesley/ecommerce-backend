@@ -1,9 +1,12 @@
 package fr.univlille.sra1.groupeD.promotion_services.application.service;
 
+import fr.univlille.sra1.groupeD.promotion_services.domain.model.Promotion;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.XPlusOneFreePromotion;
+import fr.univlille.sra1.groupeD.promotion_services.domain.port.PromotionEventPublisherPort;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.XPlusOneFreePromotionRepository;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.external.ProductServicePort;
 
+import fr.univlille.sra1.groupeD.promotion_services.exception.ResourceNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -14,10 +17,14 @@ import java.util.List;
  * Service pour la gestion des promotions "X+1 gratuit".
  * Permet de créer, retrouver et lister ces promotions.
  */
-public class XPlusOneFreePromotionService {
+public class XPlusOneFreePromotionService extends PromotionService{
 
     @Autowired
     private XPlusOneFreePromotionRepository xPlusOneFreePromotionRepository;
+
+    public XPlusOneFreePromotionService(ProductServicePort productServiceClient, PromotionEventPublisherPort promotionEventPublisher) {
+        super(productServiceClient, promotionEventPublisher);
+    }
 
     /**
      * Crée une promotion "X+1 gratuit".
@@ -25,7 +32,12 @@ public class XPlusOneFreePromotionService {
      * @return promotion créée
      */
     public XPlusOneFreePromotion createXPlusOneFreePromotion(XPlusOneFreePromotion promo) {
-        return this.xPlusOneFreePromotionRepository.save(promo);
+        if(this.productRefExists(promo.getProductRefs().getFirst())) throw new ResourceNotFoundException("Product does not exist");
+
+        XPlusOneFreePromotion promotion = this.xPlusOneFreePromotionRepository.save(promo);
+        this.publishPromotionCreated(promotion);
+        return promotion;
+
     }
 
     /**
