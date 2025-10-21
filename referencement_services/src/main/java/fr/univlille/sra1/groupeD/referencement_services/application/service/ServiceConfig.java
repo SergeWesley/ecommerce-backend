@@ -25,9 +25,8 @@ public class ServiceConfig {
             OrderRepository or,
             OrderMapper om,
             StockMapper sm,
-            ProductMapper pm,
             OrderDomainService ods) {
-        return new OrderService(pr, olr, or, om, sm, pm, ods);
+        return new OrderService(pr, olr, or, om, sm, ods);
     }
 
     @Bean
@@ -40,10 +39,9 @@ public class ServiceConfig {
 
     @Bean
     public StockService stockService(StockMapper sm, 
-            ProductMapper pm,
             StockRepository sr, 
             ProductRepository pr,
             StockDomainService stockDomainService) {
-        return new StockService(sm, pm, sr, pr, stockDomainService);
+        return new StockService(sm, sr, pr, stockDomainService);
     }
 }

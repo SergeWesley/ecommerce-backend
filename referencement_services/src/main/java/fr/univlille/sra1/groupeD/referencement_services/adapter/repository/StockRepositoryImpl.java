@@ -23,6 +23,11 @@ public class StockRepositoryImpl implements StockRepository {
 	public List<StockEntity> findAll() {
 		return this.jpaRepo.findAll();
 	}
+	
+	public StockEntity findByLot(String lot) {
+		return this.jpaRepo.findByLot(lot).orElseThrow(
+				() -> new EntityNotFoundException("Stock not found"));
+	}
 
 	@Override
 	public StockEntity findById(Long id) {

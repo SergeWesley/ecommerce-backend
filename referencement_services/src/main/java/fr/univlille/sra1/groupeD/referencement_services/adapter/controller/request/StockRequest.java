@@ -8,6 +8,5 @@ public class StockRequest {
 	public int qty;
 	public Date expirationDate;
 	public String lot;
-	public boolean updateExpirationDate;
 
 }

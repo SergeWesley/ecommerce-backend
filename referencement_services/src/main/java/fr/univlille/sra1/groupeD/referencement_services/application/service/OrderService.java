@@ -37,7 +37,6 @@ public class OrderService {
     private final OrderRepository orderRepository;
     private final OrderMapper orderMapper;
     private final StockMapper stockMapper;
-    private final ProductMapper productMapper;
     private final OrderDomainService orderDomainService;
 
     public OrderService(ProductRepository productRepository,
@@ -45,7 +44,6 @@ public class OrderService {
             OrderRepository orderRepository,
             OrderMapper orderMapper,
             StockMapper stockMapper,
-            ProductMapper productMapper,
             OrderDomainService orderDomainService
     ) {
         this.productRepository = productRepository;
@@ -53,7 +51,6 @@ public class OrderService {
         this.orderRepository = orderRepository;
         this.orderMapper = orderMapper;
         this.stockMapper = stockMapper;
-        this.productMapper = productMapper;
         this.orderDomainService = orderDomainService;
 
     }
