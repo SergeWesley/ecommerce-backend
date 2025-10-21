@@ -5,7 +5,6 @@ import fr.univlille.sra1.groupeD.promotion_services.domain.port.PromotionEventPu
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.XforYAmountPromotionRepository;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.external.ProductServicePort;
 import fr.univlille.sra1.groupeD.promotion_services.exception.ResourceNotFoundException;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
