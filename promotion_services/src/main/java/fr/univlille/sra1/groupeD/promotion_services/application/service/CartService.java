@@ -90,8 +90,11 @@ public class CartService {
      * @param idProduct identifiant du produit
      * @param idCart identifiant du panier
      */
-    public void removeItem(Long idProduct, Long idCart) {
-
+    public void removeItem(String reference, Long idCart) {
+        Cart cart = cartRepository.findById(idCart)
+                .orElseThrow(() -> new ResourceNotFoundException("Panier introuvable"));
+        cart.getItems().remove(reference);
+        this.cartRepository.save(cart);
     }
 
     /**
