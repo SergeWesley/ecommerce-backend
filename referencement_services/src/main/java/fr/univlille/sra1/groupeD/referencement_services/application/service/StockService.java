@@ -1,9 +1,6 @@
 package fr.univlille.sra1.groupeD.referencement_services.application.service;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
@@ -12,11 +9,9 @@ import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.reque
 import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.response.StockResponse;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.ProductEntity;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.StockEntity;
-import fr.univlille.sra1.groupeD.referencement_services.application.mapper.ProductMapper;
 import fr.univlille.sra1.groupeD.referencement_services.application.mapper.StockMapper;
 import fr.univlille.sra1.groupeD.referencement_services.application.port.ProductRepository;
 import fr.univlille.sra1.groupeD.referencement_services.application.port.StockRepository;
-import fr.univlille.sra1.groupeD.referencement_services.domain.model.Product;
 import fr.univlille.sra1.groupeD.referencement_services.domain.model.Stock;
 import fr.univlille.sra1.groupeD.referencement_services.domain.service.StockDomainService;
 import jakarta.transaction.Transactional;
@@ -24,18 +19,15 @@ import jakarta.transaction.Transactional;
 @Service
 public class StockService {
 	private final StockMapper sm;
-	private final ProductMapper pm;		
 	private final StockRepository sr;
 	private final ProductRepository pr;
 	private final StockDomainService stockDomainService;
 		
 	public StockService(StockMapper sm, 
-			ProductMapper pm,
 			StockRepository sr, 
 			ProductRepository pr,
             StockDomainService stockDomainService) {
 			this.sm = sm;
-			this.pm = pm;
 			this.sr = sr;
 			this.pr = pr;
 			this.stockDomainService = stockDomainService;
@@ -60,47 +52,16 @@ public class StockService {
 	 */
 	@Transactional
 	public StockResponse updateStock(UpdateStockRequest request) {
-		ProductEntity productEntity = this.pr.findByReference(request.productReference);
-        Product product = this.pm.toDomainWithStock(productEntity, this.sm);
-        Stock newStock = this.sm.toDomain(request);
-        newStock.setProduct(product);
-        this.stockDomainService.updateStock(product, newStock, request.updateExpirationDate, request.isReduce);
+		StockEntity stockEntity = this.sr.findByLot(request.lot);
+		Stock stock = this.sm.toDomain(stockEntity);
+		Stock newStock = this.sm.toDomain(request);
+        this.stockDomainService.updateStock(stock, newStock,request.updateExpirationDate, request.isReduce);
         
-        Map<String, StockEntity> existingStocksByLot = productEntity.getStock().stream()
-                .collect(Collectors.toMap(StockEntity::getLot, s -> s));
-
-        List<StockEntity> updatedEntities = new ArrayList<>();
+       stockEntity.setExpirationDate(stock.getExpirationDate());
+       stockEntity.setQty(stock.getQty());
         
-        updateStockEntityFromProduct(productEntity, product, existingStocksByLot, updatedEntities);
-
-        productEntity.getStock().clear();
-        productEntity.getStock().addAll(updatedEntities);
-        this.pr.save(productEntity);
+        this.sr.save(stockEntity);
         return this.sm.toResponse(newStock);
-	}
-
-	/**
-	 * @param productEntity
-	 * @param product
-	 * @param existingStocksByLot
-	 * @param updatedEntities
-	 */
-	public void updateStockEntityFromProduct(ProductEntity productEntity, Product product,
-			Map<String, StockEntity> existingStocksByLot, List<StockEntity> updatedEntities) {
-		for (Stock stock : product.getStock()) {
-            StockEntity entity;
-
-            if (existingStocksByLot.containsKey(stock.getLot())) {
-                entity = existingStocksByLot.get(stock.getLot());
-                entity.setQty(stock.getQty());
-                entity.setExpirationDate(stock.getExpirationDate());
-            } else {
-                entity = this.sm.toEntity(stock);
-                entity.setProduct(productEntity);
-            }
-
-            updatedEntities.add(entity);
-        }
 	}
 
 	/**

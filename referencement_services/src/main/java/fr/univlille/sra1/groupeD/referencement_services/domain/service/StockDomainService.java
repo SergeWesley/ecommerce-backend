@@ -48,16 +48,11 @@ public class StockDomainService {
      * @param updateExpirationDate
      * @param isReduce
      */
-    public void updateStock(Product product, Stock newStock, boolean updateExpirationDate, boolean isReduce) {
-    	Optional<Stock> existingStockOpt = this.getExistingStockOpt(product, newStock);
-    	
-    	if (existingStockOpt.isPresent()) {
-            Stock existingStock = existingStockOpt.get();
-            updateStockQty(newStock, existingStock, isReduce);
+    public void updateStock(Stock stock, Stock newStock, boolean updateExpirationDate, boolean isReduce) {
+        updateStockQty(newStock, stock, isReduce);
 
-            if (updateExpirationDate && newStock.getExpirationDate() != null) {
-                existingStock.setExpirationDate(newStock.getExpirationDate());
-            }
+        if (updateExpirationDate && newStock.getExpirationDate() != null) {
+        	stock.setExpirationDate(newStock.getExpirationDate());
         }
     }
 
@@ -79,7 +74,7 @@ public class StockDomainService {
     	Optional<Stock> existingStockOpt = this.getExistingStockOpt(product, newStock);
     	
     	if (existingStockOpt.isPresent()) {
-    		
+    		throw new IllegalArgumentException("Stock already present");
     	}
     	product.getStock().add(newStock);
     }

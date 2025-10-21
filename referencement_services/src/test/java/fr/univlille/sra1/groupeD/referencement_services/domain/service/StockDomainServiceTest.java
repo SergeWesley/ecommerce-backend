@@ -13,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -53,7 +54,7 @@ public class StockDomainServiceTest {
 	}
 	
     @Test
-    void testGetFilteredExpiredStocks_shouldReturnOnlyExpiredStocks() {
+    void testGetFilteredExpiredStocksShouldReturnOnlyExpiredStocks() {
         Calendar calendar = Calendar.getInstance();
         calendar.add(Calendar.DAY_OF_YEAR, -1);
         Date expiredDate = calendar.getTime();
@@ -70,7 +71,7 @@ public class StockDomainServiceTest {
     }
 
     @Test
-    void testGetFilteredExpiredStocks_shouldReturnEmptyListWhenNoExpiredStocks() {
+    void testGetFilteredExpiredStocksShouldReturnEmptyListWhenNoExpiredStocks() {
         Calendar calendar = Calendar.getInstance();
         calendar.add(Calendar.DAY_OF_YEAR, 5);
         Date futureDate = calendar.getTime();
@@ -85,51 +86,63 @@ public class StockDomainServiceTest {
     }
 
     @Test
-    void testGetFilteredExpiredStocks_shouldReturnEmptyListWhenInputIsEmpty() {
+    void testGetFilteredExpiredStocksShouldReturnEmptyListWhenInputIsEmpty() {
         List<Stock> result = this.stockDomainService.getFilteredExpiredStocks(new ArrayList<>());
         assertNotNull(result);
         assertTrue(result.isEmpty());
     }
     
     @Test
-	public void testGetExistingStockOpt_found() {
+	public void testGetExistingStockOptFound() {
 		Optional<Stock> opt = stockDomainService.getExistingStockOpt(product, new Stock(null, 1, null, "LOT-1"));
 		assertTrue(opt.isPresent());
 		assertEquals(stock1, opt.get());
 	}
 
 	@Test
-	public void testGetExistingStockOpt_notFound() {
+	public void testGetExistingStockOptNotFound() {
 		Optional<Stock> opt = stockDomainService.getExistingStockOpt(product, new Stock(null, 1, null, "UNKNOWN-LOT"));
 		assertFalse(opt.isPresent());
 	}
 
 	@Test
-	public void testUpdateStock_reduceQuantityAndUpdateExpirationDate() throws ParseException {
-		Stock newStock = new Stock(null, 3, new SimpleDateFormat("dd-MM-yyyy").parse("10-10-2026"), "LOT-1");
-		stockDomainService.updateStock(product, newStock, true, true);
+	public void testUpdateStockReduceQuantityAndUpdateExpirationDate() throws ParseException {
+	    Stock existingStock = new Stock(null, 10, new SimpleDateFormat("dd-MM-yyyy").parse("09-10-2026"), "LOT-1");
+	    Stock newStock = new Stock(null, 3, new SimpleDateFormat("dd-MM-yyyy").parse("10-10-2026"), "LOT-1");
 
-		assertEquals(7, stock1.getQty());
-		assertEquals(newStock.getExpirationDate(), stock1.getExpirationDate());
+	    stockDomainService.updateStock(existingStock, newStock, true, true);
+
+	    assertEquals(7, existingStock.getQty());
+	    assertEquals(newStock.getExpirationDate(), existingStock.getExpirationDate());
 	}
 
 	@Test
-	public void testUpdateStock_increaseQuantityNoExpirationDateUpdate() {
-		Stock newStock = new Stock(null, 4, null, "LOT-1");
-		stockDomainService.updateStock(product, newStock, false, false);
+	public void testUpdateStockIncreaseQuantityWithoutUpdatingExpirationDate() throws ParseException {
+	    Date originalDate = new SimpleDateFormat("dd-MM-yyyy").parse("09-10-2026");
+	    Stock existingStock = new Stock(null, 10, originalDate, "LOT-1");
+	    Stock newStock = new Stock(null, 5, null, "LOT-1");
 
-		assertEquals(14, stock1.getQty());
-		assertEquals(stock1.getExpirationDate(), stock1.getExpirationDate());
+	    stockDomainService.updateStock(existingStock, newStock, false, false);
+
+	    assertEquals(15, existingStock.getQty());
+	    assertEquals(originalDate, existingStock.getExpirationDate());
 	}
 
 	@Test
-	public void testUpdateStock_noExistingStock() {
-		Stock newStock = new Stock(null, 4, null, "LOT-UNKNOWN");
-		stockDomainService.updateStock(product, newStock, true, true);
+	public void testUpdateStockUpdateExpirationDateOnlyIfNotNull() throws ParseException {
+	    Date originalDate = new SimpleDateFormat("dd-MM-yyyy").parse("09-10-2026");
+	    Stock existingStock = new Stock(null, 10, originalDate, "LOT-1");
+	    Stock newStock = new Stock(null, 0, null, "LOT-1");
+
+	    stockDomainService.updateStock(existingStock, newStock, true, false);
+
+	    assertEquals(10, existingStock.getQty());
+	    assertEquals(originalDate, existingStock.getExpirationDate());
 	}
 
+
 	@Test
-	public void testUpdateStockQty_reduce() {
+	public void testUpdateStockQtyReduce() {
 		Stock existing = new Stock(null, 10, null, "LOT-X");
 		Stock newS = new Stock(null, 3, null, "LOT-X");
 		stockDomainService.updateStockQty(newS, existing, true);
@@ -137,7 +150,7 @@ public class StockDomainServiceTest {
 	}
 
 	@Test
-	public void testUpdateStockQty_increase() {
+	public void testUpdateStockQtyIncrease() {
 		Stock existing = new Stock(null, 10, null, "LOT-X");
 		Stock newS = new Stock(null, 3, null, "LOT-X");
 		stockDomainService.updateStockQty(newS, existing, false);
@@ -145,16 +158,19 @@ public class StockDomainServiceTest {
 	}
 
 	@Test
-	public void testAddStock_existingStock() {
-		Stock newStock = new Stock(null, 3, null, "LOT-1");
-		stockDomainService.addStock(product, newStock);
+	public void testAddStockExistingStockShouldThrowException() {
+	    Stock duplicateStock = new Stock(null, 5, null, "LOT-1"); // même lot que stock1 déjà dans le produit
 
-		assertTrue(product.getStock().contains(newStock));
-		assertEquals(2, product.getStock().size());
+	    Exception exception = assertThrows(IllegalArgumentException.class, () -> {
+	        stockDomainService.addStock(product, duplicateStock);
+	    });
+
+	    assertEquals("Stock already present", exception.getMessage());
 	}
 
+
 	@Test
-	public void testAddStock_newStock() {
+	public void testAddStockNewStock() {
 		Stock newStock = new Stock(null, 3, null, "LOT-NEW");
 		stockDomainService.addStock(product, newStock);
 
