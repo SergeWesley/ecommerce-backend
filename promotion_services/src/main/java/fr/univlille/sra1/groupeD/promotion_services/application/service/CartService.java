@@ -154,8 +154,8 @@ public class CartService {
             
             //XforYAmountPromotion
             XforYAmountPromotion xyPromo = this.xforYAmountPromotionService.findByProductRefActive(key);
-            if (xPromo != null && products.size() >= xyPromo.getY()) {
-                int toRemove = Math.min(xPromo.getX(), products.size());
+            if (xPromo == null && xyPromo != null && products.size() >= xyPromo.getY()) {
+                int toRemove = Math.min(xyPromo.getX(), products.size());
                 Product removed = products.removeFirst();
                 removed.setPrice(xyPromo.getY());
                 productsToPay.add(removed);
