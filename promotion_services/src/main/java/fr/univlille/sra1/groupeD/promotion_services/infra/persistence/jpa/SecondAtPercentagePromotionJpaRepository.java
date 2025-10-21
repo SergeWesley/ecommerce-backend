@@ -14,4 +14,7 @@ public interface SecondAtPercentagePromotionJpaRepository extends JpaRepository<
     @Query("SELECT p FROM SecondAtPercentagePromotionEntity p WHERE :today BETWEEN p.startDate AND p.endDate")
     List<SecondAtPercentagePromotionEntity> findActivePromotions(@Param("today") LocalDate today);
 
+    @Query("SELECT a FROM SecondAtPercentagePromotionEntity a JOIN a.productRefs p WHERE p = :productRef AND CURRENT_DATE BETWEEN a.startDate AND a.endDate")
+    List<SecondAtPercentagePromotionEntity> findByProductRefActive(@Param("productRef") String productRef);
+
 }

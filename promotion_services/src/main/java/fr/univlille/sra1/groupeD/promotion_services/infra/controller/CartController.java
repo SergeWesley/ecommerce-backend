@@ -33,7 +33,7 @@ public class CartController {
      */
     public List<Cart> getAllCarts() {
         return cartService.getAllCarts();
-        }
+    }
 
     @GetMapping("/{idCart}")
     /**
@@ -92,7 +92,7 @@ public class CartController {
     // Finaliser la vente
     @PostMapping("/{idCart}/sold")
     public void soldCart(@PathVariable Integer idCart, @RequestParam Integer price) {
-        cartService.soldCart(idCart, price);
+        // cartService.soldCart(idCart, price);
     }
 
     @PostMapping("/{idCart}/addPromo")

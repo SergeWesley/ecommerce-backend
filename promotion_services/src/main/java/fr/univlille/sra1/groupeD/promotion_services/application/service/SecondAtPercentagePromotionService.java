@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.Product;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.SecondAtPercentagePromotion;
+import fr.univlille.sra1.groupeD.promotion_services.domain.model.XPlusOneFreePromotion;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.PromotionEventPublisherPort;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.SecondAtPercentagePromotionRepository;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.external.ProductServicePort;
@@ -49,6 +50,10 @@ public class SecondAtPercentagePromotionService {
         SecondAtPercentagePromotion savedPromotion = secondAtPercentagePromotionRepository.save(promotion);
         promotionEventPublisher.publishPromotionCreated(savedPromotion);
         return savedPromotion;
+    }
+
+    public SecondAtPercentagePromotion findByProductRefActive(String productRef) {
+        return secondAtPercentagePromotionRepository.findByProductRefActive(productRef).orElse(null);
     }
 
     public List<SecondAtPercentagePromotion> getAllActiveSecondAtPercentagePromotions() {

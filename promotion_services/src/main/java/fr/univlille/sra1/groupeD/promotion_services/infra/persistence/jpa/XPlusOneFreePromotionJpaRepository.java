@@ -9,6 +9,6 @@ import java.util.List;
 
 public interface XPlusOneFreePromotionJpaRepository extends JpaRepository<XPlusOneFreePromotionEntity, Long> {
 
-    @Query("SELECT a FROM XPlusOneFreePromotionEntity a JOIN a.productRefs p WHERE p = :productRef")
-    List<XPlusOneFreePromotionEntity> findByProductRef(@Param("productRef") String productRef);
+    @Query("SELECT a FROM XPlusOneFreePromotionEntity a JOIN a.productRefs p WHERE p = :productRef AND CURRENT_DATE BETWEEN a.startDate AND a.endDate")
+    List<XPlusOneFreePromotionEntity> findByProductRefActive(@Param("productRef") String productRef);
 }

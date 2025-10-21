@@ -19,7 +19,7 @@ public interface XPlusOneFreePromotionRepository {
      * @param productRef référence du produit
      * @return une Optional contenant la promotion si elle existe
      */
-    Optional<XPlusOneFreePromotion> findByProductRef(String productRef);
+    Optional<XPlusOneFreePromotion> findByProductRefActive(String productRef);
 
     /**
      * Retourne toutes les promotions "X+1 offert".

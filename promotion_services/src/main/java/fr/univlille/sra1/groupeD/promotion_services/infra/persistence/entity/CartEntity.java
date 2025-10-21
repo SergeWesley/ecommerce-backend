@@ -1,9 +1,7 @@
 package fr.univlille.sra1.groupeD.promotion_services.infra.persistence.entity;
 
-import java.math.BigDecimal;
 import java.util.Set;
 
-import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;

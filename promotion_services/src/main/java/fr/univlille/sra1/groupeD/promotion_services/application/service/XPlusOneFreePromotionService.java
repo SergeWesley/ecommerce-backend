@@ -34,10 +34,10 @@ public class XPlusOneFreePromotionService {
     /**
      * Recherche une promotion "X+1 gratuit" par référence produit.
      * @param productRef référence du produit
-     * @return promotion trouvée
+     * @return promotion trouvée ou null si aucune promotion n'existe pour ce produit
      */
-    public XPlusOneFreePromotion findByProductRef(String productRef) {
-        return xPlusOneFreePromotionRepository.findByProductRef(productRef).get();
+    public XPlusOneFreePromotion findByProductRefActive(String productRef) {
+        return xPlusOneFreePromotionRepository.findByProductRefActive(productRef).orElse(null);
     }
 
     /**
