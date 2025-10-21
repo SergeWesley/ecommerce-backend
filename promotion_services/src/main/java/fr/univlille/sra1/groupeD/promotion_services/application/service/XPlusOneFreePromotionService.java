@@ -17,13 +17,15 @@ import java.util.List;
  * Service pour la gestion des promotions "X+1 gratuit".
  * Permet de créer, retrouver et lister ces promotions.
  */
-public class XPlusOneFreePromotionService extends PromotionService{
+public class XPlusOneFreePromotionService extends PromotionService {
 
-    @Autowired
-    private XPlusOneFreePromotionRepository xPlusOneFreePromotionRepository;
+    private final XPlusOneFreePromotionRepository xPlusOneFreePromotionRepository;
 
-    public XPlusOneFreePromotionService(ProductServicePort productServiceClient, PromotionEventPublisherPort promotionEventPublisher) {
+    public XPlusOneFreePromotionService(ProductServicePort productServiceClient,
+                                        PromotionEventPublisherPort promotionEventPublisher,
+                                        XPlusOneFreePromotionRepository xPlusOneFreePromotionRepository) {
         super(productServiceClient, promotionEventPublisher);
+        this.xPlusOneFreePromotionRepository = xPlusOneFreePromotionRepository;
     }
 
     /**
