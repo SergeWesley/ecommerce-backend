@@ -20,6 +20,7 @@ import fr.univlille.sra1.groupeD.referencement_services.application.port.Categor
 import fr.univlille.sra1.groupeD.referencement_services.application.port.ProductRepository;
 import fr.univlille.sra1.groupeD.referencement_services.domain.model.Product;
 import fr.univlille.sra1.groupeD.referencement_services.domain.service.ProductDomainService;
+import jakarta.transaction.Transactional;
 
 @Service
 public class ProductService {
@@ -92,6 +93,7 @@ public class ProductService {
      * @param productRequest
      * @return
      */
+     @Transactional 
     public boolean modifyProduct(Long id, ProductRequest productRequest) {
         ProductEntity productEntity = this.pr.findById(id);
         Product product = this.pm.toDomain(productEntity);
