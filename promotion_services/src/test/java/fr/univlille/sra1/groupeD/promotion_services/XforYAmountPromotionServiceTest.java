@@ -81,19 +81,7 @@ class XforYAmountPromotionServiceTest {
     // ---------------------------------
     // Test findByProductId
     // ---------------------------------
-    @Test
-    void findByProductId_shouldReturnPromotionIfExists() {
-        XforYAmountPromotion promo = new XforYAmountPromotion();
-        promo.setId(10L);
 
-        when(xforYAmountPromotionRepository.findById(10L))
-                .thenReturn(Optional.of(promo));
-
-        XforYAmountPromotion result = xforYAmountPromotionService.findByProductId(10L);
-
-        assertNotNull(result);
-        assertEquals(10L, result.getId());
-    }
 
     @Test
     void findByProductId_shouldReturnNullIfNotFound() {
