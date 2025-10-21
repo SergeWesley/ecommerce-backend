@@ -1,5 +1,6 @@
-package fr.univlille.sra1.groupeD.promotion_services.application.service;
+package fr.univlille.sra1.groupeD.promotion_services;
 
+import fr.univlille.sra1.groupeD.promotion_services.application.service.SecondAtPercentagePromotionService;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.Product;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.SecondAtPercentagePromotion;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.PromotionEventPublisherPort;
