@@ -19,9 +19,6 @@ public class XPlusOneFreePromotionService {
     @Autowired
     private XPlusOneFreePromotionRepository xPlusOneFreePromotionRepository;
 
-    @Autowired
-    private ProductServicePort productService;
-
     /**
      * Crée une promotion "X+1 gratuit".
      * @param promo promotion à créer
