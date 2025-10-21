@@ -84,7 +84,7 @@ public class CartService {
                 .orElseThrow(() -> new ResourceNotFoundException("Panier introuvable"));
 
         if(!(this.productServicePort.existsByReference(reference))) throw new ResourceNotFoundException("Produit introuvable");
-
+        if(cart.getItems().contains(reference))  throw new ResourceNotFoundException("Produit déjà présent dans le panier");
         cart.getItems().add(reference);
         this.cartRepository.save(cart);
     }
