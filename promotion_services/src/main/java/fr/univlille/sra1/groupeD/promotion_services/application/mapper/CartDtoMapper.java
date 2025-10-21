@@ -10,6 +10,5 @@ import fr.univlille.sra1.groupeD.promotion_services.infra.dto.response.CartRespo
 public interface CartDtoMapper {
        
     Cart toDomain(CartRequestDto dto);
-    
-    CartResponseDto toDto(Cart domain);
+
 }

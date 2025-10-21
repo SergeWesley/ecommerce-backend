@@ -47,4 +47,8 @@ public class XPlusOneFreePromotionService {
     public List<XPlusOneFreePromotion> findAll() {
         return xPlusOneFreePromotionRepository.findAll();
     }
+
+    public XPlusOneFreePromotion findById(Long id) {
+        return xPlusOneFreePromotionRepository.findById(id).orElse(null);
+    }
 }

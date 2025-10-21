@@ -66,8 +66,12 @@ public class CartService {
      * @param cart panier à créer
      * @return panier créé
      */
-    public Cart createCart(Cart cart) {
+    public Cart createCart(User user) {
+        Cart cart = new Cart();
+        cart.setUser(user);
+
         return cartRepository.save(cart);
+
     }
 
     /**

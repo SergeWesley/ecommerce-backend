@@ -59,4 +59,8 @@ public class SecondAtPercentagePromotionService {
     public List<SecondAtPercentagePromotion> getAllActiveSecondAtPercentagePromotions() {
         return secondAtPercentagePromotionRepository.findAllActive();
     }
+
+    public SecondAtPercentagePromotion findById(Long id) {
+        return secondAtPercentagePromotionRepository.findById(id).orElse(null);
+    }
 }
