@@ -44,6 +44,9 @@ public class CartService {
     @Autowired
     private SecondAtPercentagePromotionService secondAtPercentagePromotionService;
 
+    @Autowired
+    private UserService userService;
+
     /**
      * Récupère tous les paniers existants.
      * @return liste des paniers
@@ -68,6 +71,7 @@ public class CartService {
      */
     public Cart createCart(Cart cart) {
 
+        if(!(this.userService.userExists(cart.getUser().getId()))) throw new ResourceNotFoundException("User with id " + cart.getUser().getId() + " does not exist.");
 
 
         return cartRepository.save(cart);
