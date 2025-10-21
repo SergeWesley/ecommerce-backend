@@ -16,7 +16,7 @@ import fr.univlille.sra1.groupeD.promotion_services.domain.port.external.Product
  * Service pour la gestion des promotions "2ème à pourcentage".
  * Permet de créer et de retrouver ce type de promotion.
  */
-public class SecondAtPercentagePromotionService extends PromotionService{
+public class SecondAtPercentagePromotionService extends PromotionService {
 
     private final ProductServicePort productService;
     private final SecondAtPercentagePromotionRepository secondAtPercentagePromotionRepository;
@@ -38,10 +38,10 @@ public class SecondAtPercentagePromotionService extends PromotionService{
      * @return promotion créée
      */
     public SecondAtPercentagePromotion createSecondAtPercentagePromotion(SecondAtPercentagePromotion promotion) {
-        if(this.productRefExists(promotion.getProductRefs().getFirst())) throw new ResourceNotFoundException("Product does not exist");
+        if (!this.productRefExists(promotion.getProductRefs().getFirst())) throw new ResourceNotFoundException("Product does not exist");
 
         SecondAtPercentagePromotion savedPromotion = secondAtPercentagePromotionRepository.save(promotion);
-        this.publishPromotionCreated(secondAtPercentagePromotionRepository.save(promotion));
+        this.publishPromotionCreated(savedPromotion);
         return savedPromotion;
     }
 
