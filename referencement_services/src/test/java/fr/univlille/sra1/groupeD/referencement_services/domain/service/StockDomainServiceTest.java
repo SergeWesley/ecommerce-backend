@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -24,7 +25,7 @@ public class StockDomainServiceTest {
 	private StockDomainService stockDomainService;
 	private List<Stock> stocks;
 	private Product product;
-	
+	private Stock stock1;
 	@BeforeEach
 	public void setUp() throws ParseException {
 		this.stockDomainService = new StockDomainService();
@@ -32,7 +33,11 @@ public class StockDomainServiceTest {
 				new Stock(null, 10, new SimpleDateFormat("dd-MM-yyyy").parse("09-10-2026"), "REF-BAN"),
 				new Stock(null, 0, null, "REF-MILK"),
 				new Stock(null, 0, null, "REF-MUG"));
-		this.product = new Product("REF-TEST", null, "Test", 0f, null, null, null);
+		this.product = new Product("REF-TEST", null, "Test", 0f, null, new ArrayList<>(), null);
+		this.stock1 = new Stock(null, 10, new SimpleDateFormat("dd-MM-yyyy").parse("09-10-2026"), "LOT-1");
+		new Stock(null, 5, null, "LOT-2");
+		product.getStock().clear();
+		product.getStock().add(stock1);
 	}
 	
 	@Test
@@ -46,50 +51,6 @@ public class StockDomainServiceTest {
 		Stock existingStock = this.stockDomainService.getExistingStock(stocks, "REF-Null");
 		assertNull(existingStock);
 	}
-	
-    @Test
-    void testShouldUpdateExistingStockQuantityAndExpirationDate() throws ParseException {
-        Date date = new SimpleDateFormat("dd-MM-yyyy").parse("09-10-2026");
-        this.product.setStock(new ArrayList<>(asList(this.stocks.get(0))));
-        Stock newStock = new Stock(product, 5, date, "REF-BAN");
-
-        this.stockDomainService.addOrUpdateStock(product, newStock, true);
-
-        assertEquals(1, this.product.getStock().size());
-        Stock updatedStock = this.product.getStock().get(0);
-        assertEquals(15, updatedStock.getQty());
-        assertEquals(date, updatedStock.getExpirationDate());
-    }
-
-    @Test
-    void testShouldUpdateQuantityButNotExpirationDateIfFlagIsFalse() throws ParseException {
-        Date oldDate = this.stocks.get(0).getExpirationDate();
-
-        product.setStock(new ArrayList<>(asList(this.stocks.get(0))));
-        Stock newStock = new Stock(product, 5, new SimpleDateFormat("dd-MM-yyyy").parse("09-10-2026"), "REF-BAN");
-        stockDomainService.addOrUpdateStock(product, newStock, false);
-
-        assertEquals(1, product.getStock().size());
-        Stock updatedStock = product.getStock().get(0);
-        assertEquals(15, updatedStock.getQty());
-        assertEquals(oldDate, updatedStock.getExpirationDate()); 
-    }
-
-    @Test
-    void testShouldAddNewStockIfLotDoesNotExist() throws ParseException {
-        product.setStock(new ArrayList<>(asList(this.stocks.get(0))));
-        Stock newStock = new Stock(product, 7, new SimpleDateFormat("dd-MM-yyyy").parse("09-10-2026"), "LOT-456");
-
-        stockDomainService.addOrUpdateStock(product, newStock, true);
-
-        assertEquals(2, product.getStock().size());
-
-        Optional<Stock> addedStock = product.getStock().stream()
-                .filter(s -> s.getLot().equals("LOT-456"))
-                .findFirst();
-        assertTrue(addedStock.isPresent());
-        assertEquals(7, addedStock.get().getQty());
-    }
 	
     @Test
     void testGetFilteredExpiredStocks_shouldReturnOnlyExpiredStocks() {
@@ -129,5 +90,76 @@ public class StockDomainServiceTest {
         assertNotNull(result);
         assertTrue(result.isEmpty());
     }
+    
+    @Test
+	public void testGetExistingStockOpt_found() {
+		Optional<Stock> opt = stockDomainService.getExistingStockOpt(product, new Stock(null, 1, null, "LOT-1"));
+		assertTrue(opt.isPresent());
+		assertEquals(stock1, opt.get());
+	}
+
+	@Test
+	public void testGetExistingStockOpt_notFound() {
+		Optional<Stock> opt = stockDomainService.getExistingStockOpt(product, new Stock(null, 1, null, "UNKNOWN-LOT"));
+		assertFalse(opt.isPresent());
+	}
+
+	@Test
+	public void testUpdateStock_reduceQuantityAndUpdateExpirationDate() throws ParseException {
+		Stock newStock = new Stock(null, 3, new SimpleDateFormat("dd-MM-yyyy").parse("10-10-2026"), "LOT-1");
+		stockDomainService.updateStock(product, newStock, true, true);
+
+		assertEquals(7, stock1.getQty());
+		assertEquals(newStock.getExpirationDate(), stock1.getExpirationDate());
+	}
+
+	@Test
+	public void testUpdateStock_increaseQuantityNoExpirationDateUpdate() {
+		Stock newStock = new Stock(null, 4, null, "LOT-1");
+		stockDomainService.updateStock(product, newStock, false, false);
+
+		assertEquals(14, stock1.getQty());
+		assertEquals(stock1.getExpirationDate(), stock1.getExpirationDate());
+	}
+
+	@Test
+	public void testUpdateStock_noExistingStock() {
+		Stock newStock = new Stock(null, 4, null, "LOT-UNKNOWN");
+		stockDomainService.updateStock(product, newStock, true, true);
+	}
+
+	@Test
+	public void testUpdateStockQty_reduce() {
+		Stock existing = new Stock(null, 10, null, "LOT-X");
+		Stock newS = new Stock(null, 3, null, "LOT-X");
+		stockDomainService.updateStockQty(newS, existing, true);
+		assertEquals(7, existing.getQty());
+	}
+
+	@Test
+	public void testUpdateStockQty_increase() {
+		Stock existing = new Stock(null, 10, null, "LOT-X");
+		Stock newS = new Stock(null, 3, null, "LOT-X");
+		stockDomainService.updateStockQty(newS, existing, false);
+		assertEquals(13, existing.getQty());
+	}
+
+	@Test
+	public void testAddStock_existingStock() {
+		Stock newStock = new Stock(null, 3, null, "LOT-1");
+		stockDomainService.addStock(product, newStock);
+
+		assertTrue(product.getStock().contains(newStock));
+		assertEquals(2, product.getStock().size());
+	}
+
+	@Test
+	public void testAddStock_newStock() {
+		Stock newStock = new Stock(null, 3, null, "LOT-NEW");
+		stockDomainService.addStock(product, newStock);
+
+		assertTrue(product.getStock().contains(newStock));
+		assertEquals(2, product.getStock().size());
+	}
 
 }

@@ -8,6 +8,7 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
 import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.StockRequest;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.UpdateStockRequest;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.response.StockResponse;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.ProductEntity;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.StockEntity;
@@ -58,21 +59,35 @@ public class StockService {
 	 * @return
 	 */
 	@Transactional
-	public StockResponse updateStock(StockRequest request) {
-        ProductEntity productEntity = this.pr.findByReference(request.productReference);
+	public StockResponse updateStock(UpdateStockRequest request) {
+		ProductEntity productEntity = this.pr.findByReference(request.productReference);
         Product product = this.pm.toDomainWithStock(productEntity, this.sm);
-
         Stock newStock = this.sm.toDomain(request);
         newStock.setProduct(product);
-
-        stockDomainService.addOrUpdateStock(product, newStock, request.updateExpirationDate);
-
+        this.stockDomainService.updateStock(product, newStock, request.updateExpirationDate, request.isReduce);
+        
         Map<String, StockEntity> existingStocksByLot = productEntity.getStock().stream()
                 .collect(Collectors.toMap(StockEntity::getLot, s -> s));
 
         List<StockEntity> updatedEntities = new ArrayList<>();
+        
+        updateStockEntityFromProduct(productEntity, product, existingStocksByLot, updatedEntities);
 
-        for (Stock stock : product.getStock()) {
+        productEntity.getStock().clear();
+        productEntity.getStock().addAll(updatedEntities);
+        this.pr.save(productEntity);
+        return this.sm.toResponse(newStock);
+	}
+
+	/**
+	 * @param productEntity
+	 * @param product
+	 * @param existingStocksByLot
+	 * @param updatedEntities
+	 */
+	public void updateStockEntityFromProduct(ProductEntity productEntity, Product product,
+			Map<String, StockEntity> existingStocksByLot, List<StockEntity> updatedEntities) {
+		for (Stock stock : product.getStock()) {
             StockEntity entity;
 
             if (existingStocksByLot.containsKey(stock.getLot())) {
@@ -86,11 +101,6 @@ public class StockService {
 
             updatedEntities.add(entity);
         }
-
-        productEntity.getStock().clear();
-        productEntity.getStock().addAll(updatedEntities);
-        this.pr.save(productEntity);
-        return this.sm.toResponse(newStock);
 	}
 
 	/**
@@ -118,6 +128,21 @@ public class StockService {
 
 	public void removeStockByLot(String lot) {
 		this.sr.deleteByLot(lot);
+	}
+
+	/**
+	 * add a stock in the product stocks list 
+	 * @param request
+	 * @return
+	 */
+	public StockResponse add(StockRequest request) {
+		ProductEntity productEntity = this.pr.findByReference(request.productReference);
+		StockEntity stockEntity = this.sm.toEntity(request);
+		stockEntity.setProduct(productEntity);
+		productEntity.getStock().add(stockEntity);
+        this.pr.save(productEntity);
+        
+        return this.sm.toResponse(stockEntity);
 	}
 
 }

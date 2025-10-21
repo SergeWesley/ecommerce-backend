@@ -6,6 +6,7 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
 import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.StockRequest;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.UpdateStockRequest;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.response.StockResponse;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.repository.entity.StockEntity;
 import fr.univlille.sra1.groupeD.referencement_services.domain.model.Product;
@@ -23,14 +24,17 @@ public interface StockMapper {
 		return stock;
 	}
 
-	Stock toDomain(StockRequest stock);
-	
+	Stock toDomain(UpdateStockRequest stock);
+		
 	public List<Stock> toDomainList(List<StockResponse> stocks);
 	
 	public List<Stock> stockEntityToStockDomain(List<StockEntity> stocks);
 
 	@Mapping(target = "product", ignore = true)
-	StockEntity toEntity(StockRequest stockRequest);
+	StockEntity toEntity(UpdateStockRequest updateStockRequest);
+	
+	@Mapping(target = "product", ignore = true)
+	StockEntity toEntity(StockRequest StockRequest);
 
 	@Mapping(target = "product", ignore = true)
 	StockEntity toEntity(Stock stock);
