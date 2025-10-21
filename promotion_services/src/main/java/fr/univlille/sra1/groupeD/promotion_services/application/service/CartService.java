@@ -133,7 +133,7 @@ public class CartService {
             SecondAtPercentagePromotion secondeAtPromo = this.secondAtPercentagePromotionService.findByProductRefActive(key);
             if(secondeAtPromo != null && products.size() >= 2){
                 Product cheapestProduct = Collections.min(products, Comparator.comparing(Product::getPrice));
-                cheapestProduct.setPrice(cheapestProduct.getPrice() * (1 - (float) secondeAtPromo.getX() / 100));
+                cheapestProduct.setPrice(cheapestProduct.getPrice() * (1 - secondeAtPromo.getPercentageDiscount().floatValue() / 100));
                 productsToPay.add(cheapestProduct);
                 products.remove(cheapestProduct);
                 // Le suivant (le plus cher) reste à plein prix
