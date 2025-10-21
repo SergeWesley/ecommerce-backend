@@ -18,11 +18,11 @@ public class XforYAmountPromotionService {
     }
 
     public XforYAmountPromotion findByProductRefActive(String productRef) {
-        return xforYAmountPromotionRepository.findByProductRefActive(productRef).get();
+        return xforYAmountPromotionRepository.findByProductRefActive(productRef).orElse(null);
     }
 
     public XforYAmountPromotion findByProductId(Long id) {
-        return xforYAmountPromotionRepository.findById(id).get();
+        return xforYAmountPromotionRepository.findById(id).orElse(null);
     }
 
     public List<XforYAmountPromotion> getAll() {

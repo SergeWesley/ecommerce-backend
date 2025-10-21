@@ -157,8 +157,8 @@ public class CartService {
 
         }
         return (float) productsToPay.stream()
-                .mapToDouble(Product::getPrice)
-                .sum();
+            .mapToDouble(Product::getPrice)
+            .sum();
     }
 
     public float getPrice(Long idCart) {
