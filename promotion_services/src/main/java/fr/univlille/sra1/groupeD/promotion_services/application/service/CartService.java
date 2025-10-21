@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.CartRepository;
+import fr.univlille.sra1.groupeD.promotion_services.exception.ResourceConflictException;
 import fr.univlille.sra1.groupeD.promotion_services.exception.ResourceNotFoundException;
 
 @Service
@@ -88,7 +89,7 @@ public class CartService {
                 .orElseThrow(() -> new ResourceNotFoundException("Panier introuvable"));
 
         if(!(this.productServicePort.existsByReference(reference))) throw new ResourceNotFoundException("Produit introuvable");
-        if(cart.getItems().contains(reference))  throw new ResourceNotFoundException("Produit déjà présent dans le panier");
+        if(cart.getItems().contains(reference))  throw new ResourceConflictException("Produit déjà présent dans le panier");
         cart.getItems().add(reference);
         this.cartRepository.save(cart);
     }
