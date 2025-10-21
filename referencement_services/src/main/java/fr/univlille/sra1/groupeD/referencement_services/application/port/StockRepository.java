@@ -8,6 +8,8 @@ public interface StockRepository {
 	
 	public List<StockEntity> findAll();
 	
+	public StockEntity findByLot(String lot);
+	
 	public StockEntity findById(Long id);
 	
 	public StockEntity save(StockEntity stock);

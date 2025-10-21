@@ -2,7 +2,7 @@ package fr.univlille.sra1.groupeD.referencement_services.adapter.messaging.consu
 
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
-import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.StockRequest;
+import fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.UpdateStockRequest;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.messaging.dto.IdCommand;
 import fr.univlille.sra1.groupeD.referencement_services.adapter.messaging.dto.DeleteLotCommand;
 import fr.univlille.sra1.groupeD.referencement_services.application.service.StockService;
@@ -18,10 +18,10 @@ public class StockCommandConsumer {
       topics = "stock.update",
       groupId = "referencement",
       properties = {
-        "spring.json.value.default.type=fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.StockRequest"
+        "spring.json.value.default.type=fr.univlille.sra1.groupeD.referencement_services.adapter.controller.request.UpdateStockRequest"
       }
   )
-  public void onStockUpdate(StockRequest req) {
+  public void onStockUpdate(UpdateStockRequest req) {
     stockService.updateStock(req);
   }
 
