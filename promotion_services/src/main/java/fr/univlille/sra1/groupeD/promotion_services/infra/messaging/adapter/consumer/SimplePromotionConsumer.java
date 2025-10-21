@@ -5,7 +5,7 @@ import org.springframework.stereotype.Component;
 
 import fr.univlille.sra1.groupeD.promotion_services.application.mapper.SimplePromotionDtoMapper;
 import fr.univlille.sra1.groupeD.promotion_services.application.service.SimplePromotionService;
-import fr.univlille.sra1.groupeD.promotion_services.domain.model.marketing.SimplePromotion;
+import fr.univlille.sra1.groupeD.promotion_services.domain.model.SimplePromotion;
 import fr.univlille.sra1.groupeD.promotion_services.infra.dto.request.SimplePromotionDto;
 
 @Component

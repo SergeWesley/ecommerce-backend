@@ -14,6 +14,10 @@ import fr.univlille.sra1.groupeD.promotion_services.infra.persistence.jpa.Second
 import fr.univlille.sra1.groupeD.promotion_services.infra.persistence.mapper.SecondAtPercentagePromotionMapper;
 
 @Repository
+/**
+ * Adaptateur du repository pour la gestion des promotions "2ème à pourcentage".
+ * Permet de faire le lien entre la couche JPA et le domaine.
+ */
 public class SecondAtPercentagePromotionRepositoryAdapter implements SecondAtPercentagePromotionRepository {
 
     @Autowired
@@ -26,12 +30,21 @@ public class SecondAtPercentagePromotionRepositoryAdapter implements SecondAtPer
     }
 
     @Override
+    /**
+     * Recherche une promotion "2ème à pourcentage" par son identifiant.
+     * @param id identifiant de la promotion
+     * @return promotion trouvée ou vide si non trouvée
+     */
     public Optional<SecondAtPercentagePromotion> findById(Long id) {
         return jpaRepository.findById(id)
             .map(mapper::toDomain);
     }
 
     @Override
+    /**
+     * Récupère toutes les promotions "2ème à pourcentage".
+     * @return liste des promotions
+     */
     public List<SecondAtPercentagePromotion> findAll() {
         return jpaRepository.findAll().stream()
             .map(mapper::toDomain)
@@ -39,6 +52,11 @@ public class SecondAtPercentagePromotionRepositoryAdapter implements SecondAtPer
     }
 
     @Override
+    /**
+     * Sauvegarde une promotion "2ème à pourcentage".
+     * @param secondAtPercentagePromotion promotion à sauvegarder
+     * @return promotion sauvegardée
+     */
     public SecondAtPercentagePromotion save(SecondAtPercentagePromotion secondAtPercentagePromotion) {
         SecondAtPercentagePromotionEntity entity = mapper.toEntity(secondAtPercentagePromotion);
         SecondAtPercentagePromotionEntity savedEntity = jpaRepository.save(entity);
@@ -46,12 +64,10 @@ public class SecondAtPercentagePromotionRepositoryAdapter implements SecondAtPer
     }
 
     @Override
-    public void deleteById(Long id) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'deleteById'");
-    }
-
-    @Override
+    /**
+     * Récupère toutes les promotions "2ème à pourcentage" actives à la date courante.
+     * @return liste des promotions actives
+     */
     public List<SecondAtPercentagePromotion> findAllActive() {
         return jpaRepository.findActivePromotions(LocalDate.now()).stream()
             .map(mapper::toDomain)
@@ -59,6 +75,11 @@ public class SecondAtPercentagePromotionRepositoryAdapter implements SecondAtPer
     }
 
     @Override
+    /**
+     * Recherche une promotion "2ème à pourcentage" active par référence produit.
+     * @param productRef référence du produit
+     * @return promotion trouvée ou vide si aucune active
+     */
     public Optional<SecondAtPercentagePromotion> findByProductRefActive(String productRef) {
         return jpaRepository.findByProductRefActive(productRef)
             .stream()
