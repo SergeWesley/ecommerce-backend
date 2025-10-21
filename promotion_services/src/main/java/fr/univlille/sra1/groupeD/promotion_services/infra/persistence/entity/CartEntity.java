@@ -14,7 +14,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
-@Table(name = "panier", schema = "promotions")
+@Table(name = "cart", schema = "promotions")
 public class CartEntity {
 
     @Id
