@@ -10,8 +10,6 @@ import java.util.List;
 @Setter
 public class CartRequestDto {
 
-    private List<String> items;
-
     private UserDto user;
     
 }
