@@ -1,6 +1,7 @@
 package fr.univlille.sra1.groupeD.promotion_services.infra.messaging.adapter.consumer;
 
 import fr.univlille.sra1.groupeD.promotion_services.application.service.UserService;
+import fr.univlille.sra1.groupeD.promotion_services.exception.ResourceNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
@@ -30,7 +31,7 @@ public class CartConsumer {
     @KafkaListener(topics = "cart.create", groupId = "cart-service", containerFactory = "cartKafkaListenerContainerFactory")
     public void consumeCreate(CartRequestDto cartRequestDto) {
         Cart cart = mapper.toDomain(cartRequestDto);
-        if(!(this.userService.userExists(cart.getUser().getId()))) throw new IllegalArgumentException("User with id " + cart.getUser().getId() + " does not exist.");
+        if(!(this.userService.userExists(cart.getUser().getId()))) throw new ResourceNotFoundException("User with id " + cart.getUser().getId() + " does not exist.");
 
         cartService.createCart(cart);
     }
