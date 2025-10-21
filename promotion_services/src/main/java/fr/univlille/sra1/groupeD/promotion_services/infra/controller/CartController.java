@@ -5,7 +5,6 @@ import java.util.List;
 import fr.univlille.sra1.groupeD.promotion_services.application.mapper.CartDtoMapper;
 import fr.univlille.sra1.groupeD.promotion_services.application.service.CartService;
 
-import fr.univlille.sra1.groupeD.promotion_services.domain.model.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -53,8 +52,9 @@ public class CartController {
      * @param cartRequest DTO du panier à créer
      * @return le panier créé
      */
-    public Cart createCart(@RequestBody User user) {
-        return cartService.createCart(user);
+    public Cart createCart(@RequestBody CartRequestDto cartRequest) {
+        Cart cart = cartMapper.toDomain(cartRequest);
+        return cartService.createCart(cart);
     }
 
     @PostMapping("/{idCart}/product/{reference}")
