@@ -5,6 +5,7 @@ import java.util.List;
 import fr.univlille.sra1.groupeD.promotion_services.application.service.XforYAmountPromotionService;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.XforYAmountPromotion;
 import jakarta.validation.Valid;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -16,12 +17,12 @@ import org.springframework.web.bind.annotation.RestController;
 import fr.univlille.sra1.groupeD.promotion_services.application.service.SecondAtPercentagePromotionService;
 import fr.univlille.sra1.groupeD.promotion_services.application.service.XPlusOneFreePromotionService;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.XPlusOneFreePromotion;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
 
 import fr.univlille.sra1.groupeD.promotion_services.application.mapper.SecondAtPercentagePromotionDtoMapper;
+import fr.univlille.sra1.groupeD.promotion_services.application.mapper.XPlusOneFreePromotionDtoMapper;
 import fr.univlille.sra1.groupeD.promotion_services.domain.model.SecondAtPercentagePromotion;
 import fr.univlille.sra1.groupeD.promotion_services.infra.dto.request.SecondAtPercentagePromotionRequestDto;
+import fr.univlille.sra1.groupeD.promotion_services.infra.dto.request.XPlusOneFreeRequestPromotionDto;
 
 @RestController
 @RequestMapping("/promotion/advanced")
@@ -37,27 +38,26 @@ public class AdvancedPromotionController {
     private XPlusOneFreePromotionService  xPlusOneFreePromotionService;
 
     @Autowired
+    private XPlusOneFreePromotionDtoMapper xPlusOneFreePromotionDtoMapper;
+
+    @Autowired
     private XforYAmountPromotionService xforYAmountPromotionService;
 
-    @GetMapping
-    public void getAllAdvancedPromotions() {
-
-    }
 
     @GetMapping("/xplusonefree")
-    public void getAllActiveXPlusOneFreePromotions() {
-        this.xPlusOneFreePromotionService.findAll();
+    public List<XPlusOneFreePromotion> getAllActiveXPlusOneFreePromotions() {
+        return this.xPlusOneFreePromotionService.findAll();
     }
 
     @GetMapping("/xplusonefree/{id}")
-    public void getXPlusOneFreePromotionById(@PathVariable Long id) {
-
+    public XPlusOneFreePromotion getXPlusOneFreePromotionById(@PathVariable Long id) {
+        return this.xPlusOneFreePromotionService.findById(id);
     }
 
     @PostMapping("/xplusonefree")
-    public void addXPlusOneFreePromotion(@RequestBody XPlusOneFreePromotion promo) {
-        this.xPlusOneFreePromotionService.createXPlusOneFreePromotion(promo);
-
+    public void addXPlusOneFreePromotion(@RequestBody XPlusOneFreeRequestPromotionDto promo) {
+        XPlusOneFreePromotion promotion = xPlusOneFreePromotionDtoMapper.toDomain(promo);
+        this.xPlusOneFreePromotionService.createXPlusOneFreePromotion(promotion);
     }
 
     @GetMapping("/secondatpercentage")
@@ -66,8 +66,8 @@ public class AdvancedPromotionController {
     }
 
     @GetMapping("/secondatpercentage/{id}")
-    public void getSecondAtPercentagePromotionById(@PathVariable Long id) {
-        // return secondAtPercentagePromotionService.getSecondAtPercentagePromotionById(id);
+    public SecondAtPercentagePromotion getSecondAtPercentagePromotionById(@PathVariable Long id) {
+        return secondAtPercentagePromotionService.findById(id);
     }
 
     @PostMapping("/secondatpercentage")
@@ -75,7 +75,6 @@ public class AdvancedPromotionController {
         SecondAtPercentagePromotion promotion = secondAtPercentagePromotionDtoMapper.toDomain(dto);
         return this.secondAtPercentagePromotionService.createSecondAtPercentagePromotion(promotion);
     }
-    
 
     @GetMapping("/bundlefixedprice")
     public List<XforYAmountPromotion> getAllActiveBundleFixedPricePromotions() {

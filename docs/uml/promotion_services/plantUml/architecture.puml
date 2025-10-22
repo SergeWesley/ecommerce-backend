@@ -1,0 +1,434 @@
+@startuml
+skinparam dpi 50
+
+' ========== PACKAGE adapter.controller ==========
+
+package controler as "adapter.controller" {
+
+	class SimplePromotionController {
+		- simplePromotionService: SimplePromotionService
+		
+		+ getAllSimplePromotions(): List<SimplePromotionDTO>
+		+ getSimplePromotionById(id: Long): SimplePromotionDTO
+		+ createSimplePromotion(dto: SimplePromotionDTO): SimplePromotionDTO
+		+ updateSimplePromotion(id: Long, dto: SimplePromotionDTO): SimplePromotionDTO
+		+ deleteSimplePromotion(id: Long)
+	}
+	
+	class BulkPromotionController {
+		- bulkPromotionService: BulkPromotionService
+		
+		+ getAllBulkPromotions(): List<BulkPromotionDTO>
+		+ getBulkPromotionById(id: Long): BulkPromotionDTO
+		+ createBulkPromotion(dto: BulkPromotionDTO): BulkPromotionDTO
+		+ updateBulkPromotion(id: Long, dto: BulkPromotionDTO): BulkPromotionDTO
+		+ deleteBulkPromotion(id: Long)
+	}
+	
+	class AdvancedPromotionController {
+		- xPlusOneFreePromotionService: XPlusOneFreePromotionService
+		- xForYAmountPromotionService: XforYAmountPromotionService
+		- secondAtPercentagePromotionService: SecondAtPercentagePromotionService
+		
+		+ getAllXPlusOneFreePromotions(): List<XPlusOneFreePromotionDTO>
+		+ createXPlusOneFreePromotion(dto: XPlusOneFreePromotionDTO): XPlusOneFreePromotionDTO
+		+ getAllXforYAmountPromotions(): List<XforYAmountPromotionDTO>
+		+ createXforYAmountPromotion(dto: XforYAmountPromotionDTO): XforYAmountPromotionDTO
+		+ getAllSecondAtPercentagePromotions(): List<SecondAtPercentagePromotionDTO>
+		+ createSecondAtPercentagePromotion(dto: SecondAtPercentagePromotionDTO): SecondAtPercentagePromotionDTO
+	}
+	
+	class ProductPromotionController {
+		- productPromotionService: ProductPromotionService
+		
+		+ getAllProductPromotions(): List<ProductPromotionDTO>
+		+ getProductPromotionById(id: Long): ProductPromotionDTO
+		+ createProductPromotion(dto: ProductPromotionDTO): ProductPromotionDTO
+		+ updateProductPromotion(id: Long, dto: ProductPromotionDTO): ProductPromotionDTO
+		+ deleteProductPromotion(id: Long)
+	}
+	
+	class CartController {
+		- cartService: CartService
+		
+		+ getCartByUserId(userId: Long): CartDTO
+		+ addProductToCart(userId: Long, request: AddProductRequest): CartDTO
+		+ removeProductFromCart(userId: Long, productId: Long): CartDTO
+		+ clearCart(userId: Long)
+		+ applyPromotions(userId: Long): CartDTO
+	}
+
+}
+
+
+' ========== PACKAGE domain ==========
+
+package domain {
+
+	package domain.service {
+	
+		hide fields
+	
+		class PromotionDomainService {
+			+ validatePromotionDates(from: LocalDate, to: LocalDate): boolean
+			+ isPromotionActive(promotion: Promotion): boolean
+			+ calculateDiscountedPrice(price: BigDecimal, discountPercent: BigDecimal): BigDecimal
+		}
+		
+		class CartDomainService {
+			+ calculateCartTotal(cart: Cart): BigDecimal
+			+ applyPromotionToCart(cart: Cart, promotion: Promotion): BigDecimal
+			+ validateCartItems(cart: Cart): boolean
+		}
+	
+	}
+
+}
+
+
+' ========== PACKAGE application ==========
+
+package application {
+
+	' ========== PACKAGE application.mapper ==========
+
+	package mapper {
+	
+		hide fields
+		hide method
+		
+		interface SimplePromotionMapper
+		interface BulkPromotionMapper
+		interface ProductPromotionMapper
+		interface XPlusOneFreePromotionMapper
+		interface XforYAmountPromotionMapper
+		interface SecondAtPercentagePromotionMapper
+		interface CartMapper
+		interface PromotionEntityMapper
+	
+	}
+	
+	' ========== PACKAGE application.port ==========
+
+	package port {
+	
+		hide fields
+	
+		interface SimplePromotionRepository {
+			+ findById(id: Long): SimplePromotion
+			+ findAll(): List<SimplePromotion>
+			+ save(promotion: SimplePromotion): SimplePromotion
+			+ delete(id: Long)
+		}
+		
+		interface BulkPromotionRepository {
+			+ findById(id: Long): BulkPromotion
+			+ findAll(): List<BulkPromotion>
+			+ save(promotion: BulkPromotion): BulkPromotion
+			+ delete(id: Long)
+		}
+		
+		interface ProductPromotionRepository {
+			+ findById(id: Long): ProductPromotion
+			+ findAll(): List<ProductPromotion>
+			+ findByProductReference(reference: String): List<ProductPromotion>
+			+ save(promotion: ProductPromotion): ProductPromotion
+			+ delete(id: Long)
+		}
+		
+		interface XPlusOneFreePromotionRepository {
+			+ findById(id: Long): XPlusOneFreePromotion
+			+ findAll(): List<XPlusOneFreePromotion>
+			+ save(promotion: XPlusOneFreePromotion): XPlusOneFreePromotion
+			+ delete(id: Long)
+		}
+		
+		interface XforYAmountPromotionRepository {
+			+ findById(id: Long): XforYAmountPromotion
+			+ findAll(): List<XforYAmountPromotion>
+			+ save(promotion: XforYAmountPromotion): XforYAmountPromotion
+			+ delete(id: Long)
+		}
+		
+		interface SecondAtPercentagePromotionRepository {
+			+ findById(id: Long): SecondAtPercentagePromotion
+			+ findAll(): List<SecondAtPercentagePromotion>
+			+ save(promotion: SecondAtPercentagePromotion): SecondAtPercentagePromotion
+			+ delete(id: Long)
+		}
+		
+		interface CartRepository {
+			+ findByUserId(userId: Long): Cart
+			+ save(cart: Cart): Cart
+			+ delete(userId: Long)
+		}
+		
+		interface ProductServicePort {
+			+ getProductByReference(reference: String): Product
+			+ existsByReference(reference: String): boolean
+			+ applyPromotion(reference: String, promotionId: Long, percent: BigDecimal, value: BigDecimal, from: LocalDate, to: LocalDate)
+			+ removePromotion(promotionId: Long)
+		}
+		
+		interface PromotionEventPublisherPort {
+			+ publishPromotionCreated(promotionId: Long, type: String, productReferences: List<String>)
+			+ publishPromotionDeleted(promotionId: Long)
+		}
+	
+	}
+	
+	' ========== PACKAGE application.service ==========
+	
+	package service {
+	
+		class SimplePromotionService {
+			- simplePromotionRepository: SimplePromotionRepository
+			- simplePromotionMapper: SimplePromotionMapper
+			- promotionDomainService: PromotionDomainService
+			
+			+ getAllSimplePromotions(): List<SimplePromotionDTO>
+			+ getSimplePromotionById(id: Long): SimplePromotionDTO
+			+ createSimplePromotion(dto: SimplePromotionDTO): SimplePromotionDTO
+			+ updateSimplePromotion(id: Long, dto: SimplePromotionDTO): SimplePromotionDTO
+			+ deleteSimplePromotion(id: Long)
+		}
+		
+		class BulkPromotionService {
+			- bulkPromotionRepository: BulkPromotionRepository
+			- bulkPromotionMapper: BulkPromotionMapper
+			- promotionDomainService: PromotionDomainService
+			
+			+ getAllBulkPromotions(): List<BulkPromotionDTO>
+			+ getBulkPromotionById(id: Long): BulkPromotionDTO
+			+ createBulkPromotion(dto: BulkPromotionDTO): BulkPromotionDTO
+			+ updateBulkPromotion(id: Long, dto: BulkPromotionDTO): BulkPromotionDTO
+			+ deleteBulkPromotion(id: Long)
+		}
+		
+		class ProductPromotionService {
+			- productPromotionRepository: ProductPromotionRepository
+			- productPromotionMapper: ProductPromotionMapper
+			- productServicePort: ProductServicePort
+			- promotionEventPublisherPort: PromotionEventPublisherPort
+			- promotionDomainService: PromotionDomainService
+			
+			+ getAllProductPromotions(): List<ProductPromotionDTO>
+			+ getProductPromotionById(id: Long): ProductPromotionDTO
+			+ createProductPromotion(dto: ProductPromotionDTO): ProductPromotionDTO
+			+ updateProductPromotion(id: Long, dto: ProductPromotionDTO): ProductPromotionDTO
+			+ deleteProductPromotion(id: Long)
+		}
+		
+		class XPlusOneFreePromotionService {
+			- xPlusOneFreePromotionRepository: XPlusOneFreePromotionRepository
+			- xPlusOneFreePromotionMapper: XPlusOneFreePromotionMapper
+			- promotionDomainService: PromotionDomainService
+			
+			+ getAllXPlusOneFreePromotions(): List<XPlusOneFreePromotionDTO>
+			+ getXPlusOneFreePromotionById(id: Long): XPlusOneFreePromotionDTO
+			+ createXPlusOneFreePromotion(dto: XPlusOneFreePromotionDTO): XPlusOneFreePromotionDTO
+			+ deleteXPlusOneFreePromotion(id: Long)
+		}
+		
+		class XforYAmountPromotionService {
+			- xforYAmountPromotionRepository: XforYAmountPromotionRepository
+			- xforYAmountPromotionMapper: XforYAmountPromotionMapper
+			- promotionDomainService: PromotionDomainService
+			
+			+ getAllXforYAmountPromotions(): List<XforYAmountPromotionDTO>
+			+ getXforYAmountPromotionById(id: Long): XforYAmountPromotionDTO
+			+ createXforYAmountPromotion(dto: XforYAmountPromotionDTO): XforYAmountPromotionDTO
+			+ deleteXforYAmountPromotion(id: Long)
+		}
+		
+		class SecondAtPercentagePromotionService {
+			- secondAtPercentagePromotionRepository: SecondAtPercentagePromotionRepository
+			- secondAtPercentagePromotionMapper: SecondAtPercentagePromotionMapper
+			- promotionDomainService: PromotionDomainService
+			
+			+ getAllSecondAtPercentagePromotions(): List<SecondAtPercentagePromotionDTO>
+			+ getSecondAtPercentagePromotionById(id: Long): SecondAtPercentagePromotionDTO
+			+ createSecondAtPercentagePromotion(dto: SecondAtPercentagePromotionDTO): SecondAtPercentagePromotionDTO
+			+ deleteSecondAtPercentagePromotion(id: Long)
+		}
+		
+		class CartService {
+			- cartRepository: CartRepository
+			- cartMapper: CartMapper
+			- cartDomainService: CartDomainService
+			- productServicePort: ProductServicePort
+			
+			+ getCartByUserId(userId: Long): CartDTO
+			+ addProductToCart(userId: Long, request: AddProductRequest): CartDTO
+			+ removeProductFromCart(userId: Long, productId: Long): CartDTO
+			+ clearCart(userId: Long)
+			+ applyPromotions(userId: Long): CartDTO
+		}
+		
+		class UserService {
+			- userRepository: UserRepository
+			- userMapper: UserMapper
+			
+			+ getUserById(id: Long): UserDTO
+			+ createUser(dto: UserDTO): UserDTO
+		}
+	
+	}
+
+}
+
+
+' ========== PACKAGE adapter ==========
+
+package adapter {
+	
+	' ========== PACKAGE adapter.repository ==========
+	
+	package repository {
+	
+		hide method
+		
+		class SimplePromotionRepositoryAdapter implements application.port.SimplePromotionRepository {
+			- jpaRepo: SimplePromotionJPARepository
+			- entityMapper: PromotionEntityMapper
+		}
+		
+		class BulkPromotionRepositoryAdapter implements application.port.BulkPromotionRepository {
+			- jpaRepo: BulkPromotionJPARepository
+			- entityMapper: PromotionEntityMapper
+		}
+		
+		class ProductPromotionRepositoryAdapter implements application.port.ProductPromotionRepository {
+			- jpaRepo: ProductPromotionJPARepository
+			- entityMapper: PromotionEntityMapper
+		}
+		
+		class XPlusOneFreePromotionRepositoryAdapter implements application.port.XPlusOneFreePromotionRepository {
+			- jpaRepo: XPlusOneFreePromotionJPARepository
+			- entityMapper: PromotionEntityMapper
+		}
+		
+		class XforYAmountPromotionRepositoryAdapter implements application.port.XforYAmountPromotionRepository {
+			- jpaRepo: XforYAmountPromotionJPARepository
+			- entityMapper: PromotionEntityMapper
+		}
+		
+		class SecondAtPercentagePromotionRepositoryAdapter implements application.port.SecondAtPercentagePromotionRepository {
+			- jpaRepo: SecondAtPercentagePromotionJPARepository
+			- entityMapper: PromotionEntityMapper
+		}
+		
+		class CartRepositoryAdapter implements application.port.CartRepository {
+			- jpaRepo: CartJPARepository
+			- entityMapper: CartEntityMapper
+		}
+		
+		' ========== PACKAGE adapter.repository.jpaRepository ==========
+	
+		package jpaRepository {
+		
+			hide fields
+			
+			interface SimplePromotionJPARepository {
+			}
+			
+			interface BulkPromotionJPARepository {
+			}
+			
+			interface ProductPromotionJPARepository {
+				+ findByProductReference(reference: String): List<ProductPromotionEntity>
+			}
+			
+			interface XPlusOneFreePromotionJPARepository {
+			}
+			
+			interface XforYAmountPromotionJPARepository {
+			}
+			
+			interface SecondAtPercentagePromotionJPARepository {
+			}
+			
+			interface CartJPARepository {
+				+ findByUserId(userId: Long): Optional<CartEntity>
+			}
+			
+		}
+	
+	}
+	
+	' ========== PACKAGE adapter.client ==========
+	
+	package client {
+	
+		class ProductServiceClient implements application.port.ProductServicePort {
+			- webClient: WebClient
+			
+			+ getProductByReference(reference: String): Product
+			+ existsByReference(reference: String): boolean
+			+ applyPromotion(reference: String, promotionId: Long, percent: BigDecimal, value: BigDecimal, from: LocalDate, to: LocalDate)
+			+ removePromotion(promotionId: Long)
+		}
+	
+	}
+	
+	' ========== PACKAGE adapter.messaging ==========
+	
+	package messaging {
+	
+		class KafkaPromotionEventPublisher implements application.port.PromotionEventPublisherPort {
+			- kafkaTemplate: KafkaTemplate
+			
+			+ publishPromotionCreated(promotionId: Long, type: String, productReferences: List<String>)
+			+ publishPromotionDeleted(promotionId: Long)
+		}
+	
+	}
+
+}
+
+' ========== RELATIONS ==========
+
+SimplePromotionController *-- SimplePromotionService
+BulkPromotionController *-- BulkPromotionService
+AdvancedPromotionController *-- XPlusOneFreePromotionService
+AdvancedPromotionController *-- XforYAmountPromotionService
+AdvancedPromotionController *-- SecondAtPercentagePromotionService
+ProductPromotionController *-- ProductPromotionService
+CartController *-- CartService
+
+SimplePromotionService *-- PromotionDomainService
+BulkPromotionService *-- PromotionDomainService
+ProductPromotionService *-- PromotionDomainService
+XPlusOneFreePromotionService *-- PromotionDomainService
+XforYAmountPromotionService *-- PromotionDomainService
+SecondAtPercentagePromotionService *-- PromotionDomainService
+CartService *-- CartDomainService
+
+SimplePromotionService *-- application.port.SimplePromotionRepository
+BulkPromotionService *-- application.port.BulkPromotionRepository
+ProductPromotionService *-- application.port.ProductPromotionRepository
+ProductPromotionService *-- application.port.ProductServicePort
+ProductPromotionService *-- application.port.PromotionEventPublisherPort
+XPlusOneFreePromotionService *-- application.port.XPlusOneFreePromotionRepository
+XforYAmountPromotionService *-- application.port.XforYAmountPromotionRepository
+SecondAtPercentagePromotionService *-- application.port.SecondAtPercentagePromotionRepository
+CartService *-- application.port.CartRepository
+CartService *-- application.port.ProductServicePort
+
+SimplePromotionRepositoryAdapter *-- SimplePromotionJPARepository
+BulkPromotionRepositoryAdapter *-- BulkPromotionJPARepository
+ProductPromotionRepositoryAdapter *-- ProductPromotionJPARepository
+XPlusOneFreePromotionRepositoryAdapter *-- XPlusOneFreePromotionJPARepository
+XforYAmountPromotionRepositoryAdapter *-- XforYAmountPromotionJPARepository
+SecondAtPercentagePromotionRepositoryAdapter *-- SecondAtPercentagePromotionJPARepository
+CartRepositoryAdapter *-- CartJPARepository
+
+SimplePromotionJPARepository <|-- org.springframework.data.jpa.repository.JpaRepository
+BulkPromotionJPARepository <|-- org.springframework.data.jpa.repository.JpaRepository
+ProductPromotionJPARepository <|-- org.springframework.data.jpa.repository.JpaRepository
+XPlusOneFreePromotionJPARepository <|-- org.springframework.data.jpa.repository.JpaRepository
+XforYAmountPromotionJPARepository <|-- org.springframework.data.jpa.repository.JpaRepository
+SecondAtPercentagePromotionJPARepository <|-- org.springframework.data.jpa.repository.JpaRepository
+CartJPARepository <|-- org.springframework.data.jpa.repository.JpaRepository
+
+@enduml

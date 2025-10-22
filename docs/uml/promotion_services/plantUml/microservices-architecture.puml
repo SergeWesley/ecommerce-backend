@@ -1,0 +1,282 @@
+@startuml Microservices Architecture - Hexagonal
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+skinparam linetype ortho
+skinparam rectangle {
+    BorderColor #2980B9
+    BackgroundColor #ECF0F1
+}
+
+title Architecture Hexagonale - Communication entre Microservices
+
+' ==============================================================
+' LÉGENDE
+' ==============================================================
+rectangle "Légende" #FEFEFE {
+    rectangle "Domaine (Core Business)" #FFE6CC
+    rectangle "Application (Use Cases)" #D5E8D4
+    rectangle "Infrastructure (Adaptateurs)" #DAE8FC
+    rectangle "Communication HTTP" #FFF2CC
+    rectangle "Communication Kafka" #F8CECC
+}
+
+' ==============================================================
+' CLIENTS EXTERNES
+' ==============================================================
+actor "Client HTTP" as client #LightBlue
+cloud "Kafka Broker\nlocalhost:9092" as kafka #Orange
+
+' ==============================================================
+' PROMOTION SERVICES - ARCHITECTURE HEXAGONALE
+' ==============================================================
+package "Promotion Services\n(Port 8081)" #LightYellow {
+    
+    ' Infrastructure - Adaptateurs Entrée (Left Side)
+    package "Infrastructure\n(Adaptateurs Entrée)" #DAE8FC {
+        component "[REST Controllers]" as promo_controllers #SkyBlue
+        note right of promo_controllers
+            • CartController
+            • SimplePromotionController
+            • BulkPromotionController
+            • ProductPromotionController
+            • AdvancedPromotionController
+            **Exposition HTTP**
+        end note
+    }
+    
+    ' Application - Use Cases
+    package "Application\n(Services Applicatifs)" #D5E8D4 {
+        component "[Services]" as promo_services #LightGreen
+        note right of promo_services
+            • CartService
+            • PromotionService
+            • ProductPromotionService
+            • BulkPromotionService
+            • SimplePromotionService
+            • XPlusOneFreePromotionService
+            • XforYAmountPromotionService
+        end note
+        
+        component "[Mappers]" as promo_mappers #LightGreen
+    }
+    
+    ' Domain - Core Business
+    package "Domain\n(Logique Métier)" #FFE6CC {
+        component "[Modèles]" as promo_models #Orange
+        note right of promo_models
+            • Promotion
+            • ProductPromotion
+            • BulkPromotion
+            • Cart, CartItem
+            • Product
+            • User
+        end note
+        
+        component "[Ports]" as promo_ports #Orange
+        note right of promo_ports
+            **Ports de sortie:**
+            • PromotionEventPublisherPort
+            • ProductServicePort (API externe)
+            • CartRepository
+            • ProductPromotionRepository
+            • BulkPromotionRepository
+            • SimplePromotionRepository
+        end note
+    }
+    
+    ' Infrastructure - Adaptateurs Sortie (Right Side)
+    package "Infrastructure\n(Adaptateurs Sortie)" #DAE8FC {
+        component "[JPA Repositories]" as promo_repos #SkyBlue
+        
+        component "[Kafka Producer]" as promo_kafka_prod #Pink
+        note right of promo_kafka_prod
+            **PromotionEventPublisherAdapter**
+            Publie sur Kafka:
+            • promotion-created
+            • promotion-deleted
+        end note
+        
+        component "[HTTP Client]" as promo_http_client #Yellow
+        note right of promo_http_client
+            **ProductServiceClient**
+            WebClient REST
+            Appelle Referencement Service
+        end note
+    }
+    
+    ' Database
+    database "PostgreSQL\n(Promotions DB)" as promo_db #LightGray
+}
+
+' ==============================================================
+' REFERENCEMENT SERVICES - ARCHITECTURE HEXAGONALE
+' ==============================================================
+package "Referencement Services\n(Port 8080)" #LightCyan {
+    
+    ' Infrastructure - Adaptateurs Entrée
+    package "Infrastructure\n(Adaptateurs Entrée)" #DAE8FC {
+        component "[REST Controllers]" as ref_controllers #SkyBlue
+        note right of ref_controllers
+            • ProductController
+            • OrderController
+            • StockController
+            **Exposition HTTP**
+        end note
+        
+        component "[Kafka Consumers]" as ref_kafka_cons #Pink
+        note right of ref_kafka_cons
+            **Consumers Kafka:**
+            • PromotionEventConsumer
+            • ProductCommandConsumer
+            • OrderCommandConsumer
+            • StockCommandConsumer
+            
+            **Écoute les topics:**
+            • promotion-created
+            • promotion-deleted
+        end note
+    }
+    
+    ' Application - Use Cases
+    package "Application\n(Services Applicatifs)" #D5E8D4 {
+        component "[Services]" as ref_services #LightGreen
+        note right of ref_services
+            • ProductService
+            • OrderService
+            • StockService
+        end note
+    }
+    
+    ' Domain - Core Business
+    package "Domain\n(Logique Métier)" #FFE6CC {
+        component "[Modèles]" as ref_models #Orange
+        note right of ref_models
+            • Product
+            • Order, OrderLine
+            • Stock
+            • Category
+            • Type
+        end note
+        
+        component "[Services Domaine]" as ref_domain_services #Orange
+        note right of ref_domain_services
+            • ProductDomainService
+            • OrderDomainService
+            • StockDomainService
+        end note
+    }
+    
+    ' Infrastructure - Adaptateurs Sortie
+    package "Infrastructure\n(Adaptateurs Sortie)" #DAE8FC {
+        component "[JPA Repositories]" as ref_repos #SkyBlue
+        note right of ref_repos
+            • ProductRepositoryImpl
+            • OrderRepositoryImpl
+            • StockRepositoryImpl
+            • CategoryRepositoryImpl
+        end note
+    }
+    
+    ' Database
+    database "PostgreSQL\n(Referencement DB)" as ref_db #LightGray
+}
+
+' ==============================================================
+' CONNEXIONS - ARCHITECTURE HEXAGONALE INTERNE
+' ==============================================================
+
+' Promotion Service - Flux hexagonal
+client -down-> promo_controllers : HTTP Requests\n(REST API)
+promo_controllers -down-> promo_services
+promo_services -down-> promo_models
+promo_services --> promo_ports : utilise
+promo_ports <-right-> promo_kafka_prod : implémente\nPromotionEventPublisherPort
+promo_ports <-right-> promo_http_client : implémente\nProductServicePort
+promo_ports <-right-> promo_repos : implémente\nRepositories
+promo_repos -down-> promo_db
+
+' Referencement Service - Flux hexagonal
+client -down-> ref_controllers : HTTP Requests\n(REST API)
+ref_controllers -down-> ref_services
+ref_kafka_cons -down-> ref_services
+ref_services -down-> ref_domain_services
+ref_services -down-> ref_models
+ref_domain_services --> ref_repos
+ref_repos -down-> ref_db
+
+' ==============================================================
+' COMMUNICATIONS INTER-SERVICES
+' ==============================================================
+
+' Communication HTTP - Promotion -> Referencement
+promo_http_client -[#Gold,thickness=3]-> ref_controllers : **HTTP REST**\nGET /api/product/exists/reference/{ref}\nGET /api/product/search?promotionId=X
+note on link #FFF2CC
+    **Appel API Synchrone**
+    WebClient (Spring)
+    Vérifie l'existence de produits
+    Récupère produits par promotion
+end note
+
+' Communication Kafka - Promotion -> Referencement
+promo_kafka_prod -[#Red,thickness=3]-> kafka : **Publie Events**\npromotion-created\npromotion-deleted
+kafka -[#Red,thickness=3]-> ref_kafka_cons : **Consomme Events**\n@KafkaListener
+note on link #F8CECC
+    **Communication Asynchrone**
+    Events:
+    • PromotionCreatedEvent
+      (productRefs, promotionId,
+       discountPercentage, dates)
+    • PromotionDeletedEvent
+      (promotionId)
+    
+    Groupe: referencement
+end note
+
+' ==============================================================
+' NOTES EXPLICATIVES
+' ==============================================================
+
+note bottom of promo_services
+    **Pattern: Hexagonal Architecture**
+    
+    Les services applicatifs orchestrent
+    la logique métier et utilisent les ports
+    pour communiquer avec l'extérieur.
+    
+    Les dépendances vont toujours
+    de l'extérieur vers le domaine.
+end note
+
+note bottom of ref_services
+    **Pattern: Event-Driven + Hexagonal**
+    
+    Reçoit les événements de promotions
+    et met à jour les produits en conséquence.
+    
+    L'isolation du domaine permet de
+    tester la logique indépendamment
+    des adaptateurs.
+end note
+
+note bottom of kafka
+    **Kafka Topics:**
+    
+    • promotion-created
+      └─> Informe du nouveau produit en promo
+    
+    • promotion-deleted
+      └─> Supprime la promotion des produits
+    
+    Découplage temporel entre services
+end note
+
+legend right
+    |= Type |= Description |
+    | <#FFE6CC> Domain | Logique métier pure, indépendante |
+    | <#D5E8D4> Application | Orchestration des use cases |
+    | <#DAE8FC> Infrastructure | Adaptateurs techniques |
+    | <#Gold> HTTP | Communication synchrone REST |
+    | <#Red> Kafka | Communication asynchrone événementielle |
+endlegend
+
+@enduml

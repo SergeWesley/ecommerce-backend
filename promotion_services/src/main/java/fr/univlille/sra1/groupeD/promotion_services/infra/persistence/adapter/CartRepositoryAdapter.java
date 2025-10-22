@@ -13,6 +13,10 @@ import fr.univlille.sra1.groupeD.promotion_services.infra.persistence.jpa.CartJp
 import fr.univlille.sra1.groupeD.promotion_services.infra.persistence.mapper.CartMapper;
 
 @Repository
+/**
+ * Adaptateur du repository pour la gestion des paniers (Cart).
+ * Permet de faire le lien entre la couche JPA et le domaine.
+ */
 public class CartRepositoryAdapter implements CartRepository {
 
     private final CartJpaRepository cartJpaRepository;
@@ -24,12 +28,22 @@ public class CartRepositoryAdapter implements CartRepository {
     }
 
     @Override
+    /**
+     * Recherche un panier par son identifiant.
+     * @param id identifiant du panier
+     * @return panier trouvé ou vide si non trouvé
+     */
     public Optional<Cart> findById(Long id) {
         return cartJpaRepository.findById(id)
             .map(mapper::toDomain);
     }
 
     @Override
+    /**
+     * Recherche les paniers d'un utilisateur par son identifiant.
+     * @param userId identifiant de l'utilisateur
+     * @return liste des paniers de l'utilisateur
+     */
     public List<Cart> findByUserId(Long userId) {
         return cartJpaRepository.findByUserId(userId)
                 .stream()
@@ -37,8 +51,11 @@ public class CartRepositoryAdapter implements CartRepository {
                 .toList();
     }
 
-
     @Override
+    /**
+     * Récupère tous les paniers.
+     * @return liste des paniers
+     */
     public List<Cart> findAll() {
         return cartJpaRepository.findAll().stream()
             .map(mapper::toDomain)
@@ -46,6 +63,11 @@ public class CartRepositoryAdapter implements CartRepository {
     }
 
     @Override
+    /**
+     * Sauvegarde un panier.
+     * @param cart panier à sauvegarder
+     * @return panier sauvegardé
+     */
     public Cart save(Cart cart) {
         CartEntity entity = mapper.toEntity(cart);
         CartEntity savedEntity = cartJpaRepository.save(entity);
@@ -53,6 +75,10 @@ public class CartRepositoryAdapter implements CartRepository {
     }
 
     @Override
+    /**
+     * Supprime un panier par son identifiant.
+     * @param id identifiant du panier à supprimer
+     */
     public void deleteById(Long id) {
         cartJpaRepository.deleteById(id);
     }

@@ -81,6 +81,12 @@ public class BulkPromotionService {
         return promotion;
     }
 
+    /**
+     * Supprime une promotion en lot par son identifiant.
+     * Publie un événement de suppression.
+     * @param id identifiant de la promotion à supprimer
+     * @throws ResourceNotFoundException si la promotion n'est pas trouvée
+     */
     @Transactional
     public void deleteBulkPromotion(Long id) {
         BulkPromotion promotion = bulkPromtotionRepository.findById(id)

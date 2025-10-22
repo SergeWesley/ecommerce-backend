@@ -1,0 +1,296 @@
+@startuml
+hide methods
+skinparam dpi 100
+
+' ========== PACKAGE ENTITY ==========
+package entity {
+
+  class PromotionEntity {
+    - id: Long
+    - startDate: LocalDate
+    - endDate: LocalDate
+    - discountPercentage: BigDecimal
+    - discountValue: BigDecimal
+  }
+
+  class SimplePromotionEntity {
+    - codeRemaining: Integer
+    - code: Long
+    - carts: Set<CartEntity>
+  }
+
+  class BulkPromotionEntity {
+    - categories: List<String>
+    - brands: List<String>
+    - nearExpiration: boolean
+  }
+
+  class ProductPromotionEntity {
+    - productRefs: List<String>
+  }
+
+  class XPlusOneFreePromotionEntity {
+    - x: Integer
+  }
+
+  class XforYAmountPromotionEntity {
+    - y: Integer
+  }
+
+  class SecondAtPercentagePromotionEntity {
+  }
+
+  class CartEntity {
+    - id: Long
+    - user: UserEntity
+    - simplePromotion: Set<SimplePromotionEntity>
+    - items: Set<String>
+  }
+
+  class UserEntity {
+    - id: Long
+    - username: String
+    - password: String
+    - email: String
+    - role: Role
+    - createdAt: LocalDateTime
+  }
+
+  enum Role {
+    ADMIN
+    EMPLOYE
+    CLIENT
+  }
+
+  ' Relations internes
+  SimplePromotionEntity --|> PromotionEntity
+  BulkPromotionEntity --|> PromotionEntity
+  ProductPromotionEntity --|> PromotionEntity
+  XPlusOneFreePromotionEntity --|> PromotionEntity
+  XforYAmountPromotionEntity --|> XPlusOneFreePromotionEntity
+  SecondAtPercentagePromotionEntity --|> PromotionEntity
+  
+  CartEntity "0..*" -- "1" UserEntity
+  CartEntity "0..*" -- "0..*" SimplePromotionEntity
+  UserEntity -- Role
+}
+
+' ========== PACKAGE DOMAIN.MODEL ==========
+package domain.model {
+
+  abstract class Promotion {
+    # id: Long
+    # productRefs: List<String>
+    # startDate: LocalDate
+    # endDate: LocalDate
+    # discountPercentage: BigDecimal
+    # discountValue: BigDecimal
+    # products: List<Product>
+  }
+
+  class SimplePromotion {
+    - id: Long
+    - percentage: Integer
+    - discountPercentage: BigDecimal
+    - discountValue: BigDecimal
+    - codeRemaining: Integer
+    - code: Long
+    - startDate: LocalDate
+    - endDate: LocalDate
+  }
+
+  class BulkPromotion {
+    - categories: List<String>
+    - brands: List<String>
+    - nearExpiration: boolean
+  }
+
+  class ProductPromotion {
+  }
+
+  class XPlusOneFreePromotion {
+    - x: Integer
+  }
+
+  class XforYAmountPromotion {
+    - y: Integer
+  }
+
+  class SecondAtPercentagePromotion {
+  }
+
+  class Product {
+    - reference: String
+    - name: String
+    - price: float
+    - previousPrice: Float
+  }
+
+  class Cart {
+    - id: Long
+    - user: User
+    - amountBeforeDiscount: BigDecimal
+    - amountAfterDiscount: BigDecimal
+    - items: List<String>
+    - simplePromotions: List<SimplePromotion>
+  }
+
+  class User {
+    - id: Long
+    - username: String
+    - password: String
+    - email: String
+    - role: Role
+    - createdAt: LocalDateTime
+  }
+
+  enum Role {
+    ADMIN
+    EMPLOYE
+    CLIENT
+  }
+
+  class CartItem {
+    - id: Long
+    - productId: List<String>
+    - unitPrice: BigDecimal
+    - appliedDiscount: BigDecimal
+  }
+
+  ' Relations internes
+  BulkPromotion --|> Promotion
+  ProductPromotion --|> Promotion
+  XPlusOneFreePromotion --|> Promotion
+  XforYAmountPromotion --|> XPlusOneFreePromotion
+  SecondAtPercentagePromotion --|> Promotion
+  
+  Promotion "0..*" -- "0..*" Product
+  Cart "1" -- "1" User
+  Cart "0..*" -- "0..*" SimplePromotion
+  Cart "1" -- "0..*" CartItem
+  User -- Role
+}
+
+' ========== PACKAGE ADAPTER.CONTROLLER.REQUEST ==========
+package adapter.controller.request {
+
+  class SimplePromotionDto {
+    - percentage: Integer
+    - discountPercentage: BigDecimal
+    - discountValue: BigDecimal
+    - codeRemaining: Integer
+    - code: Long
+    - startDate: LocalDate
+    - endDate: LocalDate
+  }
+
+  class BulkPromotionRequestDto {
+    - startDate: LocalDate
+    - endDate: LocalDate
+    - discountPercentage: BigDecimal
+    - discountValue: BigDecimal
+    - categories: List<String>
+    - brands: List<String>
+    - nearExpiration: boolean
+  }
+
+  class ProductPromotionRequestDto {
+    - productRefs: List<String>
+    - startDate: LocalDate
+    - endDate: LocalDate
+    - discountPercentage: BigDecimal
+    - discountValue: BigDecimal
+  }
+
+  class XPlusOneFreePromotionDto {
+    - x: Integer
+    - startDate: LocalDate
+    - endDate: LocalDate
+    - discountPercentage: BigDecimal
+    - discountValue: BigDecimal
+    - productRefs: List<String>
+  }
+
+  class XforYAmountPromotionDto {
+    - x: Integer
+    - y: Integer
+    - startDate: LocalDate
+    - endDate: LocalDate
+    - discountPercentage: BigDecimal
+    - discountValue: BigDecimal
+    - productRefs: List<String>
+  }
+
+  class SecondAtPercentagePromotionDto {
+    - startDate: LocalDate
+    - endDate: LocalDate
+    - discountPercentage: BigDecimal
+    - discountValue: BigDecimal
+    - productRefs: List<String>
+  }
+
+  class CartRequestDto {
+    - user: UserDto
+  }
+
+  class CartItemRequestDto {
+    - productId: String
+    - quantite: Integer
+  }
+
+  class UserDto {
+    - id: Long
+  }
+
+}
+
+' ========== PACKAGE ADAPTER.CONTROLLER.RESPONSE ==========
+package adapter.controller.response {
+
+  class ProductResponseDto {
+    - id: Integer
+    - name: String
+    - price: float
+    - promotion: float
+    - priceOnSale: Float
+    - brandId: Integer
+    - expires: Date
+  }
+
+  class CartResponseDto {
+    - id: Long
+    - userId: Long
+    - amountBeforeDiscount: BigDecimal
+    - amountAfterDiscount: BigDecimal
+    - items: Set<String>
+  }
+
+  class PromotionDetailsResponse {
+    - promotionId: Long
+    - productRef: List<String>
+    - products: List<ProductResponseDto>
+  }
+
+  ' Relations
+  PromotionDetailsResponse "1" -- "0..*" ProductResponseDto
+}
+
+' ========== PACKAGE adapter.controller.messaging.dto ==========
+package adapter.controller.messaging.dto {
+
+  class PromotionCreatedEvent {
+    - promotionId: Long
+    - productRefs: List<String>
+    - startDate: LocalDate
+    - endDate: LocalDate
+    - discountPercentage: BigDecimal
+    - discountValue: BigDecimal
+  }
+
+  class PromotionDeletedEvent {
+    - promotionId: Long
+  }
+
+}
+
+@enduml

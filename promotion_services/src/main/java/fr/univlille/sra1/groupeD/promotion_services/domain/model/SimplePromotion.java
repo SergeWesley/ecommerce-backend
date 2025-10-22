@@ -1,4 +1,4 @@
-package fr.univlille.sra1.groupeD.promotion_services.domain.model.marketing;
+package fr.univlille.sra1.groupeD.promotion_services.domain.model;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

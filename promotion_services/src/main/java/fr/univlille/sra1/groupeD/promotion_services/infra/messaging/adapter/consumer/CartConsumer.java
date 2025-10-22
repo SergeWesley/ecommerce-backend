@@ -1,5 +1,8 @@
 package fr.univlille.sra1.groupeD.promotion_services.infra.messaging.adapter.consumer;
 
+import fr.univlille.sra1.groupeD.promotion_services.application.service.UserService;
+import fr.univlille.sra1.groupeD.promotion_services.exception.ResourceNotFoundException;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
@@ -11,20 +14,22 @@ import fr.univlille.sra1.groupeD.promotion_services.infra.dto.request.CartReques
 @Component
 public class CartConsumer {
 
+
     private final CartService cartService;
     private final CartDtoMapper mapper;
 
     public CartConsumer(
-        CartService cartService, 
+        CartService cartService,
         CartDtoMapper mapper
     ) {
         this.cartService = cartService;
         this.mapper = mapper;
     }
 
-    @KafkaListener(topics = "cart.create", groupId = "cart-service", containerFactory = "cartKafkaListenerContainerFactory")
+    @KafkaListener(topics = "cart.create", groupId = "promotion-service", containerFactory = "cartKafkaListenerContainerFactory")
     public void consumeCreate(CartRequestDto cartRequestDto) {
         Cart cart = mapper.toDomain(cartRequestDto);
+
         cartService.createCart(cart);
     }
 }
