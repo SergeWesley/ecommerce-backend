@@ -47,19 +47,15 @@ Cette architecture favorise :
 - La **flexibilité**, permettant d’ajouter facilement de nouveaux adaptateurs (ex : passer de Kafka à RabbitMQ, ou d’une base PostgreSQL à MongoDB).
 
 ### Promotion_service
-![models](./docs/uml/promotion_services/img/diagramsClass.png)
+![models](./docs/uml/promotion_services/img/models.svg)
+![class](./docs/uml/promotion_services/img/architecture.svg)
 
 ### Referencement_service
 ![Diagramme UML](./docs/uml/referencement/img/architecture.svg)
 
 #### Base de données
 Du fait des attributs communs des différentes promotions et des promotions spéciales, toutes les promotions étendent des parents communs qui étendent elles-mêmes la table **Promotion**  
-![models](./docs/uml/promotion_services/img/architecture.png)
-
-
-
-
-
+![models](./docs/uml/promotion_services/img/bdd.png)
 
 
 ## Microservices
