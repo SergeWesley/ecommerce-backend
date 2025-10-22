@@ -1,5 +1,6 @@
 {
-  "baseUrl": "http://localhost:8081",
+  "baseUrl": "http://localhost:8081/swagger-ui.html",
+  "service": "référencement",
   "examples": [
     {
       "name": "Get product by id (example)",

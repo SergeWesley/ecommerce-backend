@@ -129,6 +129,11 @@ Les deux services exposent une documentation OpenAPI/Swagger accessible via :
 - **Promotion Services:** http://localhost:8080/swagger-ui.html
 - **Référencement Services:** http://localhost:8081/swagger-ui.html
 
+Des scénatios de tests sont disponible en fichier json pour : 
+
+- [promotion](./promotion_services/api_exemples.json)
+- [referencement](./referencement_services/api_examples.json)
+
 ### Exemples d'endpoints
 
 #### Promotion Services (8080)
