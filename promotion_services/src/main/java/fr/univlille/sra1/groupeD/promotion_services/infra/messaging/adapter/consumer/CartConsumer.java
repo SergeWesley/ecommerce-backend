@@ -26,7 +26,7 @@ public class CartConsumer {
         this.mapper = mapper;
     }
 
-    @KafkaListener(topics = "cart.create", groupId = "cart-service", containerFactory = "cartKafkaListenerContainerFactory")
+    @KafkaListener(topics = "cart.create", groupId = "promotion-service", containerFactory = "cartKafkaListenerContainerFactory")
     public void consumeCreate(CartRequestDto cartRequestDto) {
         Cart cart = mapper.toDomain(cartRequestDto);
 
