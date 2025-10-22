@@ -1,0 +1,220 @@
+{
+    "baseUrl": "http://localhost:8080/swagger-ui.html",
+    "service": "promotion",
+    "exemples": [
+      {
+        "path": "/simplePromotion/onCart",
+        "method": "POST",
+        "description": "Ajoute une promotion simple sur le panier",
+        "request": {
+          "headers": { "Content-Type": "application/json" },
+          "bodyExample": {
+            "percentage": 10,
+            "valueToReduce": 0,
+            "codeRemaining": 100,
+            "code": 123456
+          }
+        }
+      },
+      {
+        "path": "/promotion/product",
+        "method": "GET",
+        "description": "Récupère toutes les promotions produits actives",
+        "request": { "headers": {} }
+      },
+      {
+        "path": "/promotion/product/{id}",
+        "method": "GET",
+        "description": "Récupère une promotion produit par son identifiant",
+        "request": { "paramsExample": { "id": 1 } }
+      },
+      {
+        "path": "/promotion/product",
+        "method": "POST",
+        "description": "Ajoute une nouvelle promotion produit",
+        "request": {
+          "headers": { "Content-Type": "application/json" },
+          "bodyExample": {
+            "productRefs": ["PROD-YN-001", "PROD-PP-003"],
+            "startDate": "2025-11-01",
+            "endDate": "2025-11-10",
+            "discountPercentage": 15.0,
+            "discountValue": 0.0
+          }
+        }
+      },
+      {
+        "path": "/promotion/product/{id}",
+        "method": "DELETE",
+        "description": "Supprime une promotion produit par son identifiant",
+        "request": { "paramsExample": { "id": 1 } }
+      },
+      {
+        "path": "/cart",
+        "method": "GET",
+        "description": "Récupère tous les paniers",
+        "request": {}
+      },
+      {
+        "path": "/cart/{idCart}",
+        "method": "GET",
+        "description": "Récupère un panier par son identifiant",
+        "request": { "paramsExample": { "idCart": 1 } }
+      },
+      {
+        "path": "/cart",
+        "method": "POST",
+        "description": "Crée un nouveau panier",
+        "request": {
+          "headers": { "Content-Type": "application/json" },
+          "bodyExample": {
+            "user": { "id": 3 },
+            "items": [ { "productId": "PROD-YN-001", "quantite": 2 }, { "productId": "PROD-PP-003", "quantite": 1 } ]
+          }
+        }
+      },
+      {
+        "path": "/cart/{idCart}/product/{reference}",
+        "method": "POST",
+        "description": "Ajoute un produit au panier par référence",
+        "request": { "paramsExample": { "idCart": 1, "reference": "PROD-YN-001" } }
+      },
+      {
+        "path": "/cart/{idCart}/product/{idProduct}",
+        "method": "DELETE",
+        "description": "Retire un produit du panier",
+        "request": { "paramsExample": { "idCart": 1, "idProduct": "PROD-YN-001" } }
+      },
+      {
+        "path": "/cart/{idCart}/price",
+        "method": "GET",
+        "description": "Récupère le prix total du panier",
+        "request": { "paramsExample": { "idCart": 1 } }
+      },
+      {
+        "path": "/cart/{idCart}/addPromo",
+        "method": "POST",
+        "description": "Ajoute une promotion au panier via code promo (query param)",
+        "request": {
+          "paramsExample": { "idCart": 1 },
+          "queryExample": { "promoCode": 123456 }
+        }
+      },
+      {
+        "path": "/promotion/bulk",
+        "method": "GET",
+        "description": "Récupère toutes les promotions de lot actives",
+        "request": {}
+      },
+      {
+        "path": "/promotion/bulk/{id}",
+        "method": "GET",
+        "description": "Récupère une promotion de lot par son identifiant",
+        "request": { "paramsExample": { "id": 1 } }
+      },
+      {
+        "path": "/promotion/bulk",
+        "method": "POST",
+        "description": "Ajoute une nouvelle promotion de lot",
+        "request": {
+          "headers": { "Content-Type": "application/json" },
+          "bodyExample": {
+            "startDate": "2025-11-01",
+            "endDate": "2025-11-30",
+            "discountPercentage": 10.0,
+            "discountValue": 0.0,
+            "categories": ["Épicerie"],
+            "brands": ["Barilla"],
+            "nearExpiration": false
+          }
+        }
+      },
+      {
+        "path": "/promotion/bulk/{id}",
+        "method": "DELETE",
+        "description": "Supprime une promotion de lot par son identifiant",
+        "request": { "paramsExample": { "id": 1 } }
+      },
+      {
+        "path": "/promotion/advanced/xplusonefree",
+        "method": "GET",
+        "description": "Récupère toutes les promotions X+1 gratuites",
+        "request": {}
+      },
+      {
+        "path": "/promotion/advanced/xplusonefree/{id}",
+        "method": "GET",
+        "description": "Récupère une promotion X+1 gratuite par id",
+        "request": { "paramsExample": { "id": 1 } }
+      },
+      {
+        "path": "/promotion/advanced/xplusonefree",
+        "method": "POST",
+        "description": "Ajoute une promotion X+1 gratuite",
+        "request": {
+          "headers": { "Content-Type": "application/json" },
+          "bodyExample": {
+            "productRefs": ["PROD-YN-001"],
+            "x": 2,
+            "startDate": "2025-11-01",
+            "endDate": "2025-11-15"
+          }
+        }
+      },
+      {
+        "path": "/promotion/advanced/secondatpercentage",
+        "method": "GET",
+        "description": "Récupère toutes les promotions du type 'second at percentage'",
+        "request": {}
+      },
+      {
+        "path": "/promotion/advanced/secondatpercentage/{id}",
+        "method": "GET",
+        "description": "Récupère une promotion 'second at percentage' par id",
+        "request": { "paramsExample": { "id": 1 } }
+      },
+      {
+        "path": "/promotion/advanced/secondatpercentage",
+        "method": "POST",
+        "description": "Ajoute une promotion 'second at percentage'",
+        "request": {
+          "headers": { "Content-Type": "application/json" },
+          "bodyExample": {
+            "productRefs": ["PROD-PP-003"],
+            "percentageDiscount": 50.0,
+            "startDate": "2025-11-01",
+            "endDate": "2025-11-30"
+          }
+        }
+      },
+      {
+        "path": "/promotion/advanced/bundlefixedprice",
+        "method": "GET",
+        "description": "Récupère toutes les promotions bundle à prix fixe",
+        "request": {}
+      },
+      {
+        "path": "/promotion/advanced/bundlefixedprice/{id}",
+        "method": "GET",
+        "description": "Récupère une promotion bundle par id",
+        "request": { "paramsExample": { "id": 1 } }
+      },
+      {
+        "path": "/promotion/advanced/bundlefixedprice",
+        "method": "POST",
+        "description": "Ajoute une promotion bundle à prix fixe",
+        "request": {
+          "headers": { "Content-Type": "application/json" },
+          "bodyExample": {
+            "/* This endpoint expects an XforYAmountPromotion domain object; example minimal: */": "",
+            "productRefs": ["PROD-YN-001", "PROD-PP-003"],
+            "x": 3,
+            "amount": 5.00,
+            "startDate": "2025-11-01",
+            "endDate": "2025-11-15"
+          }
+        }
+      }
+    ]
+  }
+  

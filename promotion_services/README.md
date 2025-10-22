@@ -30,6 +30,63 @@ Cette organisation permet d'isoler le coeur métier des détails d'infrastructur
 Tests
 -----
 Des tests unitaires sont présents sous `src/test/java`.
+Exemples rapides
+----------------
+Créer un cart :
+
+```json
+{
+	"user": [
+		{
+			"id": 1
+		}]
+}
+```
+
+Ajouter une simple promotion (percentage sera null si valueToReduce est utilisé et inversement) :
+
+```json
+{
+	"percentage": null,
+	"valueToReduce": 100,
+	"codeRemaining": 50,
+	"lot": "PROMO-123"
+}
+```
+
+
+Structures de réponse (exemples JSON)
+-----------------------------------
+
+
+1) `PromotionResponse` (exemple)
+
+```json
+{
+
+	"id": 1,
+	"productRefs": [
+		"PROD-123",
+		"PROD-456"
+	],
+	"startDate": "2025-10-01",
+	"endDate": "2025-10-31",
+	"discountPercentage": 0.20,
+	"discountValue": 15.50,
+	"products" : [{
+		"reference": "PROD-123",
+		"name": "Café en grains 1kg",
+		"price": 19.99,
+		"previousPrice": 24.99
+	},{
+		"reference": "PROD-153",
+		"name": "Eau",
+		"price": 15,
+		"previousPrice": 20
+	}]
+}
+```
+
 
 Endpoints REST
 --------------
