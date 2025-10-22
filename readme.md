@@ -13,7 +13,7 @@ Wesley Apedoamah
 
 > Projet universitaire - Master 2 SRA1 - Université de Lille - Groupe D
 
-## 📋 Table des matières
+## Table des matières
 - [Présentation du projet](#-présentation-du-projet)
 - [Technologies utilisées](#-technologies-utilisées)
 - [Architecture](#-architecture)
@@ -45,7 +45,7 @@ Ce projet implémente une architecture **microservices** pour la gestion d'un sy
 
 Les services communiquent entre eux via **Kafka** (événements asynchrones) et **REST API** (requêtes synchrones).
 
-## 🛠️ Technologies utilisées
+## Technologies utilisées
 
 | Technologie | Version | Usage |
 |-------------|---------|-------|
@@ -120,7 +120,7 @@ make start SERVICE=referencement
 - **Username:** `stock_user`
 - **Password:** `stock_password`
 
-## 📚 API Documentation
+## API Documentation
 
 Les deux services exposent une documentation OpenAPI/Swagger accessible via :
 
@@ -198,7 +198,7 @@ Les services communiquent via Kafka avec les topics suivants :
 - `PromotionCreatedEvent`
 - `PromotionDeletedEvent`
 
-## 🔍 Outils de monitoring
+## Outils de monitoring
 
 ### AKHQ - Interface Kafka
 Accès : http://localhost:3000
