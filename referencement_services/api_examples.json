@@ -11,14 +11,14 @@
     {
       "name": "Search products",
       "method": "GET",
-      "url": "/api/product/search?name=Yaourt&page=0",
+      "url": "/api/product/search?name=Yaourt&page=10",
       "headers": {},
       "description": "Recherche de produits contenant 'Yaourt' dans le nom."
     },
     {
       "name": "Search products by references",
       "method": "GET",
-      "url": "/api/product/searchRefOnly?references=PROD-YN-001&references=PROD-PP-003&page=0",
+      "url": "/api/product/searchRefOnly?references=PROD-YN-001&references=PROD-PP-003&page=10",
       "headers": {},
       "description": "Recherche par références (liste)."
     },
