@@ -30,7 +30,7 @@ public class ProductPromotionService extends PromotionService {
         ProductServicePort productServiceClient,
         PromotionEventPublisherPort promotionEventPublisher
     ) {
-        super(productServiceClient);
+        super(productServiceClient, promotionEventPublisher);
         this.productPromtotionRepository = productPromtotionRepository;
         this.productService = productServiceClient;
         this.promotionEventPublisher = promotionEventPublisher;
@@ -77,6 +77,12 @@ public class ProductPromotionService extends PromotionService {
         return promotion;
     }
 
+    /**
+     * Supprime une promotion produit par son identifiant.
+     * Publie un événement de suppression.
+     * @param id identifiant de la promotion à supprimer
+     * @throws ResourceNotFoundException si la promotion n'est pas trouvée
+     */
     @Transactional
     public void deleteProductPromotion(Long id) {
         ProductPromotion promotion = productPromtotionRepository.findById(id)

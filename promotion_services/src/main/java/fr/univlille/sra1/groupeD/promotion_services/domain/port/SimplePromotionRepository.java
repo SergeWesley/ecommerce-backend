@@ -1,9 +1,9 @@
 package fr.univlille.sra1.groupeD.promotion_services.domain.port;
 
-import fr.univlille.sra1.groupeD.promotion_services.domain.model.marketing.SimplePromotion;
-
 import java.util.List;
 import java.util.Optional;
+
+import fr.univlille.sra1.groupeD.promotion_services.domain.model.SimplePromotion;
 
 public interface SimplePromotionRepository {
     Optional<SimplePromotion> findById(Long id);
