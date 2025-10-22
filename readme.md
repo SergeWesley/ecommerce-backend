@@ -14,19 +14,21 @@ Wesley Apedoamah
 > Projet universitaire - Master 2 SRA1 - Université de Lille - Groupe D
 
 ## Table des matières
-- [Présentation du projet](#-présentation-du-projet)
-- [Technologies utilisées](#-technologies-utilisées)
-- [Architecture](#-architecture)
-- [Prérequis](#-prérequis)
-- [Installation et lancement](#-installation-et-lancement)
-- [Configuration des ports](#-configuration-des-ports)
-- [API Documentation](#-api-documentation)
+- [Présentation du projet](#présentation-du-projet)
+- [Technologies utilisées](#technologies-utilisées)
+- [Architecture](#architecture)
+- [Prérequis](#prérequis)
+- [Installation et lancement](#installation-et-lancement)
+- [Configuration des ports](#configuration-des-ports)
+- [API Documentation](#api-documentation)
 - [Données de test](#-données-de-test)
-- [Tests](#-tests)
-- [Kafka Topics](#-kafka-topics)
-- [Outils de monitoring](#-outils-de-monitoring)
-- [Commandes utiles](#-commandes-utiles)
-- [Troubleshooting](#-troubleshooting)
+- [Tests](#tests)
+- [Kafka Topics](#kafka-topics)
+- [Outils de monitoring](#outils-de-monitoring)
+- [Commandes utiles](#commandes-utiles)
+- [Troubleshooting](#troubleshooting)
+- [Détails de l'architecture](#détails-de-larchitecture)
+- [Communication Microservices](#communication-microservices)
 
 ## Présentation du projet
 
