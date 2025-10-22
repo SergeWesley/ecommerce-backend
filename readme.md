@@ -63,7 +63,7 @@ Les services communiquent entre eux via **Kafka** (événements asynchrones) et 
 Ce projet contient plusieurs services (`promotion_services` et `referencement_services`) qui peuvent être lancés à l'aide de **Docker** et **Maven**.  
 Un `Makefile` est fourni pour simplifier les commandes de démarrage.
 
-## ✅ Prérequis
+## Prérequis
 - [Docker](https://docs.docker.com/get-docker/) installé et en cours d’exécution
 - [Docker Compose](https://docs.docker.com/compose/install/) installé
 - [Maven](https://maven.apache.org/install.html) installé
@@ -225,7 +225,7 @@ Permet de :
 - Mot de passe : stock_password
 - Base de données : stock_db
 
-## 🛠️ Commandes utiles
+## Commandes utiles
 
 ### Docker
 ```bash
@@ -330,7 +330,7 @@ spring.sql.init.mode=always
 spring.jpa.defer-datasource-initialization=true
 ```
 
-## 🏗️ Détails de l'architecture
+## Détails de l'architecture
 
 Les services  ont été conçu selon le principe de l'**architecture hexagonale**.  
 Cette approche permet de séparer clairement le **cœur métier** (domaine et logique applicative) des **interfaces externes** (REST, bases de données, messaging, etc.).
