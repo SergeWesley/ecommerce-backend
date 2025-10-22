@@ -28,7 +28,7 @@ Wesley Apedoamah
 - [Commandes utiles](#-commandes-utiles)
 - [Troubleshooting](#-troubleshooting)
 
-## 🎯 Présentation du projet
+## Présentation du projet
 
 Ce projet implémente une architecture **microservices** pour la gestion d'un système e-commerce avec deux services principaux :
 
