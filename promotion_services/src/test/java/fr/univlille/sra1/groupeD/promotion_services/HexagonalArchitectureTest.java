@@ -18,12 +18,13 @@ public class HexagonalArchitectureTest {
     @ArchTest
     ArchRule hexagonal = onionArchitecture()
             .domainModels("fr.univlille.sra1.groupeD.promotion_services.domain.model..")
-            .domainServices("fr.univlille.sra1.groupeD.promotion_services.domain.port..")
+            .domainServices("fr.univlille.sra1.groupeD.promotion_services.domain.service..",
+                            "fr.univlille.sra1.groupeD.promotion_services.domain.port..")
             .applicationServices("fr.univlille.sra1.groupeD.promotion_services.application..")
-            .adapter("controller", "fr.univlille.sra1.groupeD.promotion_services.infra.controller..")
-            .adapter("persistence", "fr.univlille.sra1.groupeD.promotion_services.infra.persistence..")
-            .adapter("client", "fr.univlille.sra1.groupeD.promotion_services.infra.client..")
-            .adapter("messaging", "fr.univlille.sra1.groupeD.promotion_services.infra.messaging..");
+            .adapter("controller", "fr.univlille.sra1.groupeD.promotion_services.adapter.controller..")
+            .adapter("messaging", "fr.univlille.sra1.groupeD.promotion_services.adapter.messaging..")
+            .adapter("repository", "fr.univlille.sra1.groupeD.promotion_services.adapter.repository..")
+            .adapter("client", "fr.univlille.sra1.groupeD.promotion_services.adapter.client..");
 
     @ArchTest
     ArchRule domainShouldNotDependOnSpring = classes()

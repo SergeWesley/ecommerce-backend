@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 @SpringBootApplication
 @ComponentScan(basePackages = "fr.univlille.sra1.groupeD.promotion_services")
-@EntityScan("fr.univlille.sra1.groupeD.promotion_services.infra.persistence.entity")
+@EntityScan("fr.univlille.sra1.groupeD.promotion_services.adapter.repository.entity")
 @EnableJpaRepositories(basePackages = "fr.univlille.sra1.groupeD.promotion_services")
 public class PromotionServicesApplication {
 

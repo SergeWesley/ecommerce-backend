@@ -12,6 +12,8 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import org.mockito.Spy;
+import fr.univlille.sra1.groupeD.promotion_services.domain.service.CartPricingDomainService;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -30,6 +32,7 @@ class CartServiceTest {
     @Mock private XPlusOneFreePromotionService xPlusOneFreePromotionService;
     @Mock private XforYAmountPromotionService xforYAmountPromotionService;
     @Mock private SecondAtPercentagePromotionService secondAtPercentagePromotionService;
+    @Spy private CartPricingDomainService cartPricingDomainService = new CartPricingDomainService();
 
     @InjectMocks
     private CartService cartService;

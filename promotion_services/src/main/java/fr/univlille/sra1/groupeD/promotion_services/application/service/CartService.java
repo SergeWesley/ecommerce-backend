@@ -8,6 +8,11 @@ import fr.univlille.sra1.groupeD.promotion_services.domain.model.*;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.SimplePromotionRepository;
 import fr.univlille.sra1.groupeD.promotion_services.domain.port.external.ProductServicePort;
 
+import fr.univlille.sra1.groupeD.promotion_services.domain.service.CartPricingDomainService;
+import fr.univlille.sra1.groupeD.promotion_services.domain.service.SpecialPromotionRule;
+import fr.univlille.sra1.groupeD.promotion_services.domain.service.XPlusOneFreeRule;
+import fr.univlille.sra1.groupeD.promotion_services.domain.service.SecondAtPercentageRule;
+import fr.univlille.sra1.groupeD.promotion_services.domain.service.XforYAmountRule;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -45,6 +50,9 @@ public class CartService {
 
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private CartPricingDomainService cartPricingDomainService;
 
     /**
      * Récupère tous les paniers existants.
@@ -114,54 +122,31 @@ public class CartService {
                 return lastDash > 0 ? item.substring(0, lastDash) : item;
             }));
 
-        // recupère le prix individuel et applique les eventuels promo
         for (Map.Entry<String, List<String>> entry : groupedItems.entrySet()) {
-            String key = entry.getKey();               // ex: "PROD-YN"
-            List<String> items = entry.getValue();     // ex: ["PROD-YN-123", "PROD-YN-456"]
+            String key = entry.getKey();
+            List<String> items = entry.getValue();
 
             List<Product> products = this.productServicePort.searchProductByRefOnly(items);
 
-            //XPlusOneFreePromotion
             XPlusOneFreePromotion xPromo = this.xPlusOneFreePromotionService.findByProductRefActive(key);
-            if (xPromo != null && products.size() > xPromo.getX()) {
-                Product cheapestProduct = Collections.min(products, Comparator.comparing(Product::getPrice));
-                cheapestProduct.setPrice(0f);
-                products.remove(cheapestProduct);
-                productsToPay.add(cheapestProduct);
-
-                int toRemove = Math.min(xPromo.getX(), products.size()); // éviter IndexOutOfBounds
-                for (int i = 0; i < toRemove; i++) {
-                    productsToPay.add(products.removeFirst());
-                }
-            }
-
-            //SecondAtPercentagePromotion
             SecondAtPercentagePromotion secondeAtPromo = this.secondAtPercentagePromotionService.findByProductRefActive(key);
-            if(secondeAtPromo != null && products.size() >= 2){
-                Product cheapestProduct = Collections.min(products, Comparator.comparing(Product::getPrice));
-                cheapestProduct.setPrice(cheapestProduct.getPrice() * (1 - secondeAtPromo.getPercentageDiscount().floatValue() / 100));
-                productsToPay.add(cheapestProduct);
-                products.remove(cheapestProduct);
-                // Le suivant (le plus cher) reste à plein prix
-                productsToPay.add(products.removeFirst());
-            }
-            
-            //XforYAmountPromotion
             XforYAmountPromotion xyPromo = this.xforYAmountPromotionService.findByProductRefActive(key);
-            if (xPromo == null && xyPromo != null && products.size() >= xyPromo.getY()) {
-                int toRemove = Math.min(xyPromo.getX(), products.size());
-                Product removed = products.removeFirst();
-                removed.setPrice(xyPromo.getY());
-                productsToPay.add(removed);
-                for (int i = 1; i < toRemove; i++) {
-                    removed = products.removeFirst();
-                    removed.setPrice(0f);
-                    productsToPay.add(removed);
-                }
-            }
-            //on ajoute les derniers produits du groupe qui ont eu aucune promo
-            productsToPay.addAll(products);
 
+            List<SpecialPromotionRule> rules = new ArrayList<>();
+            if (xPromo != null) {
+                rules.add(new XPlusOneFreeRule(xPromo));
+            }
+            if (secondeAtPromo != null) {
+                rules.add(new SecondAtPercentageRule(secondeAtPromo));
+            }
+            if (xPromo == null && xyPromo != null) {
+                rules.add(new XforYAmountRule(xyPromo));
+            }
+
+            List<Product> processed = this.cartPricingDomainService.applySpecialPromotionsToFamily(
+                products, rules
+            );
+            productsToPay.addAll(processed);
         }
         return (float) productsToPay.stream()
             .mapToDouble(Product::getPrice)
@@ -178,28 +163,8 @@ public class CartService {
         Cart cart = cartRepository.findById(idCart)
             .orElseThrow(() -> new ResourceNotFoundException("Panier introuvable"));
 
-        float total = 0f;
-        Map<String, List<String>> groupedItems = cart.getItems().stream()
-        .collect(Collectors.groupingBy(item -> {
-            int lastDash = item.lastIndexOf('-');
-            return lastDash > 0 ? item.substring(0, lastDash) : item;
-        }));
-
-        // recupère le prix individuel et applique les eventuels promo
-        total = this.getPriceOfProductsAfterSpecialPromo(cart);
-
-        // applique les promo du Cart
-        if (cart.getSimplePromotions() != null) {
-            for (SimplePromotion promoOnCart : cart.getSimplePromotions()) {
-                if(promoOnCart.getDiscountValue() != null){
-                    total -= promoOnCart.getDiscountValue().floatValue();
-                } else {
-                    int discountPercentage = promoOnCart.getDiscountPercentage().intValue() ;
-                    total = total * (1 - (float) discountPercentage / 100);
-                }
-            }
-        }
-        return total;
+        float subTotal = this.getPriceOfProductsAfterSpecialPromo(cart);
+        return this.cartPricingDomainService.applyCartPromotions(subTotal, cart.getSimplePromotions());
     }
 
     /**
